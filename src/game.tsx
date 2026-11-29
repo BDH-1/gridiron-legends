@@ -15,7 +15,18 @@ interface Pack { id: PackId; name: string; hint: string; blurb: string; bg: stri
 interface Meta { daily: string; dailyN: number; sets: string[]; ach: string[]; seasonDay: string; seasonN: number }
 interface BestPull { name: string; value: number; packId: PackId; date: string; rarity: RarityId; playerId: string }
 interface Boosts { luckPacks: number; chasePacks: number; coinSells: number; freeSkips: number; seasonBonus: number; seasonBonusDay: string }
-interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts }
+type ShopId = "luck" | "chase" | "coin" | "skip" | "season";
+interface LifeStats { shopBuys: number; shopSpent: number; shopBought: Record<ShopId, number>; boostUsed: Record<ShopId, number>; multi20: number }
+const SHOP_IDS: ShopId[] = ["luck", "chase", "coin", "skip", "season"];
+const zeroShopN = (): Record<ShopId, number> => ({ luck: 0, chase: 0, coin: 0, skip: 0, season: 0 });
+const defaultLifeStats = (): LifeStats => ({ shopBuys: 0, shopSpent: 0, shopBought: zeroShopN(), boostUsed: zeroShopN(), multi20: 0 });
+const usedBoostsOf = (s: LifeStats): number => SHOP_IDS.reduce((n, id) => n + (s.boostUsed[id] ?? 0), 0);
+function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
+  if (n <= 0) return s;
+  return { ...s, boostUsed: { ...s.boostUsed, [id]: (s.boostUsed[id] ?? 0) + n } };
+}
+
+interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats }
 
 const SET = "Gridiron Legends";
 const VERSION = "2.47.00"; // visible version label
@@ -515,7 +526,19 @@ const SETS: SetDef[] = (() => {
 })();
 
 // ---- achievements ----
-interface AchCtx { packs: number; opened: Record<PackId, number>; cards: Card[]; value: number; unique: number; sets: number; daily: number; rebirth: number }
+const CLASS_2026: Record<HomeId, string[]> = {
+  rookie: ["Fernando Mendoza", "David Bailey", "Jeremiyah Love", "Carnell Tate", "Arvell Reese", "Mansoor Delane", "Sonny Styles", "Jordyn Tyson", "Spencer Fano", "Francis Mauigoa", "Caleb Downs", "Kadyn Proctor", "Ty Simpson", "Rueben Bain Jr.", "Kenyon Sadiq", "Makai Lemon", "Peter Woods", "Keldric Faulk", "Jadarian Price"],
+  stars: ["Keenan Allen", "Derek Stingley Jr.", "Dallas Goedert", "Rhamondre Stevenson", "Romeo Doubs", "Jessie Bates III", "Jaelan Phillips", "Christian Darrisaw", "Alex Highsmith", "Nick Bolton", "Wan'Dale Robinson", "Darnell Wright"],
+  legends: ["Terrell Owens", "Ronnie Lott", "Roger Staubach", "Franco Harris", "Steve Smith Sr.", "Junior Seau", "Richard Sherman", "Warren Moon"],
+};
+const CLASS_2026_IDS: Record<HomeId, Set<string>> = {
+  rookie: new Set(PLAYERS.filter((p) => p.packId === "rookie" && CLASS_2026.rookie.includes(p.name)).map((p) => p.id)),
+  stars: new Set(PLAYERS.filter((p) => p.packId === "stars" && CLASS_2026.stars.includes(p.name)).map((p) => p.id)),
+  legends: new Set(PLAYERS.filter((p) => p.packId === "legends" && CLASS_2026.legends.includes(p.name)).map((p) => p.id)),
+};
+const class2026Of = (cards: Card[], pack: HomeId): number => new Set(cards.filter((c) => CLASS_2026_IDS[pack].has(c.playerId)).map((c) => c.playerId)).size;
+const newRbOwned = (cards: Card[]): number => new Set(cards.filter((c) => isRebirthChaseCard(c) && RB_CHASE_IDS.has(c.playerId)).map((c) => c.playerId)).size;
+interface AchCtx { packs: number; opened: Record<PackId, number>; cards: Card[]; value: number; unique: number; sets: number; daily: number; rebirth: number; stats: LifeStats }
 interface AchDef { id: string; name: string; desc: string; reward: number; ok: (x: AchCtx) => boolean; prog?: (x: AchCtx) => [number, number] }
 const hasR = (x: AchCtx, r: RarityId): boolean => x.cards.some((c) => c.rarity === r);
 const dalOwned = (x: AchCtx): number => new Set(x.cards.filter((c) => playerOf(c.playerId).team.abbr === "DAL").map((c) => c.playerId)).size;
@@ -551,6 +574,39 @@ const ACH: AchDef[] = [
   { id: "rebirth3", name: "Third Life", desc: "Reach Rebirth 3.", reward: 2200, ok: (x) => x.rebirth >= 3 },
   { id: "rebirth5", name: "Five Lives", desc: "Reach Rebirth 5.", reward: 4450, ok: (x) => x.rebirth >= 5 },
   { id: "rbchase", name: "Rebirth Star ★", desc: "Pull an exclusive Rebirth chase 1/1.", reward: 5000, ok: (x) => x.cards.some(isRebirthChaseCard) },
+  cnt("Window Shopper", "shop1", "Buy something from the Coin Shop.", 150, 1, (x) => x.stats.shopBuys),
+  { id: "shopLuck", name: "Lucky Ticket", desc: "Buy a Luck Boost.", reward: 250, ok: (x) => x.stats.shopBought.luck > 0 },
+  { id: "shopChase", name: "Chase Shopper", desc: "Buy a Chase Boost.", reward: 400, ok: (x) => x.stats.shopBought.chase > 0 },
+  { id: "shopCoin", name: "Cash Out", desc: "Buy a Coin Boost.", reward: 200, ok: (x) => x.stats.shopBought.coin > 0 },
+  { id: "shopSkip", name: "Skip Ahead", desc: "Buy a Cooldown Skip.", reward: 200, ok: (x) => x.stats.shopBought.skip > 0 },
+  { id: "shopSeason", name: "Extra Ticket", desc: "Buy Extra Season Opens.", reward: 250, ok: (x) => x.stats.shopBought.season > 0 },
+  { id: "shopAll", name: "Fully Stocked", desc: "Buy every Coin Shop boost at least once.", reward: 1650, ok: (x) => SHOP_IDS.every((id) => x.stats.shopBought[id] > 0), prog: (x) => [SHOP_IDS.filter((id) => x.stats.shopBought[id] > 0).length, SHOP_IDS.length] },
+  cnt("Coin Shop Regular", "shopSpent1k", "Spend 1,000 coins in the Coin Shop.", 400, 1000, (x) => x.stats.shopSpent),
+  cnt("Coin Shop High Roller", "shopSpent5k", "Spend 5,000 coins in the Coin Shop.", 1650, 5000, (x) => x.stats.shopSpent),
+  cnt("Coin Shop Whale", "shopSpent15k", "Spend 15,000 coins in the Coin Shop.", 3350, 15000, (x) => x.stats.shopSpent),
+  cnt("Boosted", "boostUse1", "Use a Coin Shop boost.", 150, 1, (x) => usedBoostsOf(x.stats)),
+  { id: "boostUseLuck", name: "Hot Streak", desc: "Use a Luck Boost on a pack.", reward: 200, ok: (x) => x.stats.boostUsed.luck > 0 },
+  { id: "boostUseChase", name: "Chasing Odds", desc: "Use a Chase Boost on a pack.", reward: 325, ok: (x) => x.stats.boostUsed.chase > 0 },
+  { id: "boostUseCoin", name: "Markup", desc: "Use a Coin Boost on a sale.", reward: 200, ok: (x) => x.stats.boostUsed.coin > 0 },
+  { id: "boostUseSkip", name: "No Waiting", desc: "Use a Cooldown Skip on a Free Pack.", reward: 200, ok: (x) => x.stats.boostUsed.skip > 0 },
+  { id: "boostUseSeason", name: "Overtime", desc: "Use an Extra Season open.", reward: 250, ok: (x) => x.stats.boostUsed.season > 0 },
+  cnt("Boost Addict", "boostUse10", "Use 10 Coin Shop boosts.", 1000, 10, (x) => usedBoostsOf(x.stats)),
+  cnt("Boost Legend", "boostUse25", "Use 25 Coin Shop boosts.", 2500, 25, (x) => usedBoostsOf(x.stats)),
+  cnt("Bulk Order", "multiUnlock", "Unlock opening multiple packs at once (500 lifetime packs).", 1000, 500, (x) => x.packs),
+  cnt("Twenty at Once", "multi20", "Open 20 packs in a single rip.", 3350, 1, (x) => x.stats.multi20),
+  cnt("Hall Call", "legends1", "Open a Legends pack.", 250, 1, (x) => x.opened.legends ?? 0),
+  cnt("Canton Regular", "legends10", "Open 10 Legends packs.", 850, 10, (x) => x.opened.legends ?? 0),
+  cnt("Canton Favorite", "legends25", "Open 25 Legends packs.", 2200, 25, (x) => x.opened.legends ?? 0),
+  cnt("Class of 2026", "classRs1", "Pull a new 2026 Rising Stars player.", 150, 1, (x) => class2026Of(x.cards, "rookie")),
+  cnt("First-Round Haul", "classRs5", "Pull 5 different 2026 Rising Stars.", 850, 5, (x) => class2026Of(x.cards, "rookie")),
+  cnt("Draft Board", "classRsAll", "Pull all 19 of the 2026 Rising Stars class.", 3350, CLASS_2026.rookie.length, (x) => class2026Of(x.cards, "rookie")),
+  cnt("New Star", "classSt1", "Pull a new Stars class player.", 150, 1, (x) => class2026Of(x.cards, "stars")),
+  cnt("Star Recruits", "classSt5", "Pull 5 different new Stars additions.", 850, 5, (x) => class2026Of(x.cards, "stars")),
+  cnt("Star Class", "classStAll", "Pull all 12 of the new Stars additions.", 2500, CLASS_2026.stars.length, (x) => class2026Of(x.cards, "stars")),
+  cnt("New Legend", "classLg1", "Pull a new Legends addition.", 250, 1, (x) => class2026Of(x.cards, "legends")),
+  cnt("Legend Class", "classLgAll", "Pull all 8 of the new Legends additions.", 3350, CLASS_2026.legends.length, (x) => class2026Of(x.cards, "legends")),
+  cnt("New Rebirth ★", "newRb1", "Pull one of the new Rebirth chase 1/1s.", 2500, 1, (x) => newRbOwned(x.cards)),
+  cnt("Rebirth Six ★", "newRbAll", "Pull all 6 of the new Rebirth chase 1/1s.", 5000, 6, (x) => newRbOwned(x.cards)),
 ];
 
 const ATTRS: Record<string, string> = {
@@ -692,6 +748,24 @@ function applyShopBuy(id: ShopItem["id"], b: Boosts, now = Date.now()): Boosts {
   }
   return next;
 }
+function loadLifeStats(raw: unknown, seedBoosts?: Boosts): LifeStats {
+  const d = defaultLifeStats();
+  const n = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
+  const bag = (v: unknown): Record<ShopId, number> => {
+    const o = v && typeof v === "object" ? v as Record<string, unknown> : {};
+    const out = zeroShopN();
+    for (const id of SHOP_IDS) out[id] = n(o[id]);
+    return out;
+  };
+  if (raw && typeof raw === "object") {
+    const o = raw as Record<string, unknown>;
+    return { shopBuys: n(o.shopBuys), shopSpent: n(o.shopSpent), shopBought: bag(o.shopBought), boostUsed: bag(o.boostUsed), multi20: n(o.multi20) };
+  }
+  if (seedBoosts) {
+    for (const id of SHOP_IDS) if (shopHeld(id, seedBoosts) > 0) { d.shopBought[id] = 1; d.shopBuys += 1; }
+  }
+  return d;
+}
 function loadMeta(raw: unknown): Meta {
   const m = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const strs = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -743,7 +817,7 @@ function asPackId(v: unknown, fallback?: PackId): PackId | null {
   }
   return fallback && isPack(fallback) ? fallback : null;
 }
-const defaultSave = (): Save => ({ v: 2, collection: [], openedCounts: zeroCounts(), soundOn: true, cardSeq: 0, readyPack: null, balance: START_BAL, pulls: {}, supers: [], locked: true, meta: defaultMeta(), rebirth: 0, bestPull: null, bestCollection: 0, boosts: defaultBoosts() });
+const defaultSave = (): Save => ({ v: 2, collection: [], openedCounts: zeroCounts(), soundOn: true, cardSeq: 0, readyPack: null, balance: START_BAL, pulls: {}, supers: [], locked: true, meta: defaultMeta(), rebirth: 0, bestPull: null, bestCollection: 0, boosts: defaultBoosts(), stats: defaultLifeStats() });
 function saveScore(s: Save): number {
   let packs = 0, pullN = 0;
   for (const id of PIDS) packs += s.openedCounts[id] ?? 0;
@@ -751,7 +825,7 @@ function saveScore(s: Save): number {
   return packs * 1e7 + s.collection.length * 1e4 + pullN * 100 + s.cardSeq + s.meta.sets.length * 20 + s.meta.ach.length + s.meta.dailyN;
 }
 function compactOf(s: Save): Record<string, unknown> {
-  return { v: 2, c: s.collection.map((x) => [x.uid, x.playerId, x.rarity, x.packId, x.seq, x.via ?? null]), o: s.openedCounts, s: s.soundOn ? 1 : 0, q: s.cardSeq, b: s.balance, p: s.pulls, u: s.supers, l: s.locked ? 1 : 0, m: s.meta, rb: s.rebirth, bp: s.bestPull, bc: s.bestCollection, bo: s.boosts };
+  return { v: 2, c: s.collection.map((x) => [x.uid, x.playerId, x.rarity, x.packId, x.seq, x.via ?? null]), o: s.openedCounts, s: s.soundOn ? 1 : 0, q: s.cardSeq, b: s.balance, p: s.pulls, u: s.supers, l: s.locked ? 1 : 0, m: s.meta, rb: s.rebirth, bp: s.bestPull, bc: s.bestCollection, bo: s.boosts, st: s.stats };
 }
 function inflateRow(raw: string): Record<string, unknown> | null {
   try {
@@ -833,7 +907,8 @@ function loadSave(override?: string): Save {
     setLiveHeldRebirthChase(collection.filter(isRebirthChaseCard).map((c) => c.playerId));
     const boosts = loadBoosts(row.boosts);
     setLiveBoosts(boosts);
-    return { v: 2, collection, openedCounts: oc, soundOn: row.soundOn !== false, cardSeq: seq, readyPack, balance, pulls, supers: Array.from(sup), locked: row.locked !== false, meta, rebirth, bestPull, bestCollection, boosts };
+    const stats = loadLifeStats(row.stats, boosts);
+    return { v: 2, collection, openedCounts: oc, soundOn: row.soundOn !== false, cardSeq: seq, readyPack, balance, pulls, supers: Array.from(sup), locked: row.locked !== false, meta, rebirth, bestPull, bestCollection, boosts, stats };
   } catch { return defaultSave(); }
 }
 function parseBestPull(raw: unknown): BestPull | null {
@@ -1051,7 +1126,7 @@ function fullFromRow(c: Record<string, unknown>): string | null {
   if (!c || typeof c !== "object") return null;
   if ((c.v === 2 || c.v === 1) && Array.isArray(c.c) && !Array.isArray(c.collection)) {
     const rows = (c.c as unknown[][]).map((a) => ({ uid: a[0], playerId: a[1], rarity: a[2], packId: a[3], seq: a[4], via: a[5] }));
-    return JSON.stringify({ v: 2, collection: rows, openedCounts: c.o, soundOn: c.s !== 0, cardSeq: c.q, balance: c.b, pulls: c.p, supers: c.u, locked: c.l !== 0, readyPack: null, meta: c.m, rebirth: c.rb, bestPull: c.bp, bestCollection: c.bc, boosts: c.bo });
+    return JSON.stringify({ v: 2, collection: rows, openedCounts: c.o, soundOn: c.s !== 0, cardSeq: c.q, balance: c.b, pulls: c.p, supers: c.u, locked: c.l !== 0, readyPack: null, meta: c.m, rebirth: c.rb, bestPull: c.bp, bestCollection: c.bc, boosts: c.bo, stats: c.st });
   }
   if (c.v === 2 || c.v === 1 || Array.isArray(c.collection)) return JSON.stringify(c);
   return null;
@@ -1543,6 +1618,10 @@ html,body,#root{overflow-x:hidden;max-width:100%}
 .gl-tabs::-webkit-scrollbar{display:none}
 .gl-tab{flex:0 0 auto;appearance:none;-webkit-appearance:none;min-height:44px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#eef7fb;font:inherit;font-size:14px;font-weight:800;font-style:italic;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .gl-tab[aria-selected="true"]{background:linear-gradient(180deg,#ffe27a,#ffc83a);color:#2b1a02;border-color:#fff3b0;box-shadow:0 0 0 2px rgba(255,226,122,0.35)}
+.gl-ach-slide{display:flex;flex-wrap:nowrap;gap:6px;margin:10px 0 12px;padding:4px;border-radius:12px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:rgba(0,0,0,0.22);border:1px solid rgba(255,255,255,0.1)}
+.gl-ach-slide::-webkit-scrollbar{display:none}
+.gl-ach-btn{flex:1 1 0;appearance:none;-webkit-appearance:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid transparent;background:transparent;color:#eef7fb;font:inherit;font-size:12px;font-weight:800;font-style:italic;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gl-ach-btn[aria-selected="true"]{background:linear-gradient(180deg,#ffe27a,#ffc83a);color:#2b1a02;border-color:#fff3b0}
 .gl-tile{appearance:none;border:2px solid rgba(255,255,255,.12);background:linear-gradient(180deg,#14425a 0%,#0a2433 100%);color:inherit;border-radius:12px;padding:8px 8px 10px;cursor:pointer;text-align:center;width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;flex:1 1 auto;height:100%;min-height:0}.gl-tile-price{font-size:15px;font-weight:800;margin-top:auto;padding-top:6px;color:#ffe27a;width:100%;flex-shrink:0;line-height:1.2}
 .gl-tile.gl-sel{border-color:#35e0c8;box-shadow:0 0 0 1px #35e0c8,0 0 16px rgba(53,224,200,.4)}
 .gl-tile-name{font-style:italic;font-weight:800;text-transform:uppercase;font-size:12px;margin-top:6px;line-height:1.2}
@@ -2232,6 +2311,8 @@ export default function GridironLegends() {
   const [bestPull, setBestPull] = useState<BestPull | null>(boot.bestPull);
   const [bestCollection, setBestCollection] = useState(boot.bestCollection);
   const [boosts, setBoosts] = useState<Boosts>(boot.boosts);
+  const [stats, setStats] = useState<LifeStats>(boot.stats);
+  const [achFilter, setAchFilter] = useState<"todo" | "done">("todo");
   const [confirmRebirth, setConfirmRebirth] = useState(false);
   const [locked, setLocked] = useState(boot.locked);
   const [savedAt, setSavedAt] = useState<{ t: number; manual: boolean } | null>(null);
@@ -2270,7 +2351,7 @@ export default function GridironLegends() {
   const [inspectCard, setInspectCard] = useState<Card | null>(null);
   const soundRef = useRef(soundOn);
   soundRef.current = soundOn;
-  latestRef.current = { v: 2, collection, openedCounts, soundOn, cardSeq, readyPack, balance, pulls, supers, locked, meta, rebirth, bestPull, bestCollection, boosts };
+  latestRef.current = { v: 2, collection, openedCounts, soundOn, cardSeq, readyPack, balance, pulls, supers, locked, meta, rebirth, bestPull, bestCollection, boosts, stats };
   setLiveBoosts(boosts);
   setLiveRebirth(rebirth);
   setLiveHeldRebirthChase(collection.filter(isRebirthChaseCard).map((c) => c.playerId));
@@ -2302,7 +2383,7 @@ export default function GridironLegends() {
 
   useEffect(() => {
     if (!persistReady) return;
-    const ok = writeSave({ v: 2, collection, openedCounts, soundOn, cardSeq, readyPack, balance, pulls, supers, locked, meta, rebirth, bestPull, bestCollection, boosts });
+    const ok = writeSave({ v: 2, collection, openedCounts, soundOn, cardSeq, readyPack, balance, pulls, supers, locked, meta, rebirth, bestPull, bestCollection, boosts, stats });
     setPersistOk(ok);
     if (ok) setSavedAt({ t: Date.now(), manual: false });
     void lastIdbWrite.then((idb) => {
@@ -2476,6 +2557,16 @@ export default function GridironLegends() {
       setLiveBoosts(nextBoosts);
       latestRef.current = { ...latestRef.current, boosts: nextBoosts };
     }
+    let life = latestRef.current.stats;
+    if (b0.luckPacks > 0) life = addBoostUses(life, "luck", 1);
+    if (b0.chasePacks > 0) life = addBoostUses(life, "chase", 1);
+    if (id === "season") {
+      const usedBefore = seasonUsedToday(latestRef.current.meta);
+      // This open is already armed; usedBefore includes it if consume already ran. Count a bonus use when the pre-open count was at or over the base daily limit.
+      const pre = Math.max(0, usedBefore - 1);
+      if (pre >= SEASON_DAILY_LIMIT) life = addBoostUses(life, "season", 1);
+    }
+    if (life !== latestRef.current.stats) { setStats(life); latestRef.current = { ...latestRef.current, stats: life }; }
     genRef.current += 1;
     const gen = genRef.current;
     busyRef.current = true;
@@ -2540,6 +2631,17 @@ export default function GridironLegends() {
       setLiveBoosts(nextBoosts);
       latestRef.current = { ...latestRef.current, boosts: nextBoosts };
     }
+    let life = latestRef.current.stats;
+    life = addBoostUses(life, "luck", Math.min(cards.length, b0.luckPacks));
+    life = addBoostUses(life, "chase", Math.min(cards.length, b0.chasePacks));
+    if (id === "season") {
+      const usedAfter = seasonUsedToday(latestRef.current.meta);
+      const usedBefore = Math.max(0, usedAfter - cards.length);
+      const bonusUses = Math.max(0, Math.min(cards.length, usedBefore + cards.length - SEASON_DAILY_LIMIT));
+      life = addBoostUses(life, "season", bonusUses);
+    }
+    if (qty >= MULTI_MAX) life = { ...life, multi20: life.multi20 + 1 };
+    if (life !== latestRef.current.stats) { setStats(life); latestRef.current = { ...latestRef.current, stats: life }; }
     setReadyPack(null);
     setPackId(id);
     const nextCol = latestRef.current.collection.concat(cards);
@@ -2586,9 +2688,11 @@ export default function GridironLegends() {
     if (!armFreeClaim(dailyRaw, now)) { setDayTick((n) => n + 1); return; }
     if (!natural && latestRef.current.boosts.freeSkips > 0) {
       const nextBoosts: Boosts = { ...latestRef.current.boosts, freeSkips: Math.max(0, latestRef.current.boosts.freeSkips - 1) };
+      const nextStats = addBoostUses(latestRef.current.stats, "skip", 1);
       setBoosts(nextBoosts);
       setLiveBoosts(nextBoosts);
-      latestRef.current = { ...latestRef.current, boosts: nextBoosts };
+      setStats(nextStats);
+      latestRef.current = { ...latestRef.current, boosts: nextBoosts, stats: nextStats };
     }
     const nextMeta = { ...latestRef.current.meta, daily: String(now), dailyN: latestRef.current.meta.dailyN + 1 };
     latestRef.current = { ...latestRef.current, meta: nextMeta };
@@ -2664,6 +2768,7 @@ export default function GridironLegends() {
     setLiveHeldRebirthChase([]);
     setBoosts(defaultBoosts());
     setLiveBoosts(defaultBoosts());
+    setStats(defaultLifeStats());
     const reset = defaultSave();
     const keptMeta = mergeSeasonMeta(mergeFreeMeta({ ...reset.meta, daily: latestRef.current.meta.daily, dailyN: latestRef.current.meta.dailyN, seasonDay: latestRef.current.meta.seasonDay, seasonN: latestRef.current.meta.seasonN }));
     writeSave({ ...reset, meta: keptMeta }, true);
@@ -2706,6 +2811,7 @@ export default function GridironLegends() {
     setLiveHeldRebirthChase([]);
     setBoosts(fresh.boosts);
     setLiveBoosts(fresh.boosts);
+    setStats(fresh.stats);
     setPendingRestore(null);
     setRestoreText("");
     setBackupCode("");
@@ -2754,7 +2860,13 @@ export default function GridironLegends() {
     const nextCol = latestRef.current.collection.filter((c) => !ids.has(c.uid));
     const nextBal = Math.round(latestRef.current.balance + total);
     const nextBoosts: Boosts = { ...latestRef.current.boosts, coinSells: left };
-    if (boosted > 0) { setBoosts(nextBoosts); setLiveBoosts(nextBoosts); latestRef.current = { ...latestRef.current, boosts: nextBoosts }; }
+    if (boosted > 0) {
+      const nextStats = addBoostUses(latestRef.current.stats, "coin", boosted);
+      setBoosts(nextBoosts);
+      setLiveBoosts(nextBoosts);
+      setStats(nextStats);
+      latestRef.current = { ...latestRef.current, boosts: nextBoosts, stats: nextStats };
+    }
     setCollection(nextCol);
     setMulti((prev) => prev.filter((c) => !ids.has(c.uid)));
     setBalance(nextBal);
@@ -2805,7 +2917,7 @@ export default function GridironLegends() {
     setReadyPack({ packId }); setSelectedPack(packId);
   };
 
-  const snapshot = (): Save => ({ v: 2, collection, openedCounts, soundOn, cardSeq, readyPack, balance, pulls, supers, locked, meta, rebirth, bestPull, bestCollection, boosts });
+  const snapshot = (): Save => ({ v: 2, collection, openedCounts, soundOn, cardSeq, readyPack, balance, pulls, supers, locked, meta, rebirth, bestPull, bestCollection, boosts, stats });
 
   useEffect(() => {
     let live = true;
@@ -2874,6 +2986,7 @@ export default function GridironLegends() {
     const restoredBoosts = loadBoosts(restored.boosts);
     setBoosts(restoredBoosts);
     setLiveBoosts(restoredBoosts);
+    setStats(loadLifeStats(restored.stats, restoredBoosts));
     setReadyPack(null); setStage("idle"); resetView(); clearBusy(); setSelectedPack(null); setOddsPack(null); setInspectCard(null);
     setPendingRestore(null); setRestoreText(""); setBackupCode("");
     setTeamFilter("ALL"); setRarityFilter("ALL"); setPackFilter("ALL"); setQuery("");
@@ -2890,7 +3003,9 @@ export default function GridironLegends() {
     setBoosts(nextBoosts);
     setLiveBoosts(nextBoosts);
     setBalance(nextBal);
-    latestRef.current = { ...latestRef.current, boosts: nextBoosts, balance: nextBal };
+    const nextStats: LifeStats = { ...latestRef.current.stats, shopBuys: latestRef.current.stats.shopBuys + 1, shopSpent: latestRef.current.stats.shopSpent + item.price, shopBought: { ...latestRef.current.stats.shopBought, [item.id]: (latestRef.current.stats.shopBought[item.id] ?? 0) + 1 } };
+    setStats(nextStats);
+    latestRef.current = { ...latestRef.current, boosts: nextBoosts, balance: nextBal, stats: nextStats };
     setNotice("Bought ✓ " + item.name + " for " + money(item.price) + ".");
     if (persistReadyRef.current) writeSave(latestRef.current);
     setDayTick((n) => n + 1);
@@ -2967,7 +3082,7 @@ export default function GridironLegends() {
   };
   const seasonLeft = seasonLeftToday(meta);
   const seasonLimit = seasonLimitToday(boosts);
-  const achCtx: AchCtx = { packs: totalPacks, opened: openedCounts, cards: collection, value: binderValue, unique: uniquePlayers, sets: meta.sets.length, daily: meta.dailyN, rebirth };
+  const achCtx: AchCtx = { packs: totalPacks, opened: openedCounts, cards: collection, value: binderValue, unique: uniquePlayers, sets: meta.sets.length, daily: meta.dailyN, rebirth, stats };
   const revealPending = stage === "tearing" || (stage === "reveal" && reveal !== null && !reveal.flipped);
   useEffect(() => {
     if (revealPending) return;
@@ -2989,6 +3104,10 @@ export default function GridironLegends() {
   // Tapping a toast dismisses it, switches to its tab, smooth-scrolls to the item and pulses it for about 1.5s.
   const openToast = (t: AppToast): void => {
     setToastQ((q) => q.filter((x) => x.token !== t.token));
+    if (t.tab === "achievements" && t.target.slice(0, 4) === "ach-") {
+      const id = t.target.slice(4);
+      setAchFilter(latestRef.current.meta.ach.includes(id) || achDone.current.has(id) ? "done" : "todo");
+    }
     pickTab(t.tab, false);
     let tries = 0;
     const go = (): void => {
@@ -3400,8 +3519,15 @@ export default function GridironLegends() {
           { value: ACH.filter((d) => meta.ach.includes(d.id)).length + "/" + ACH.length, label: "Unlocked", detail: "Coin rewards" },
           { value: money(ACH.filter((d) => meta.ach.includes(d.id)).reduce((n, d) => n + d.reward, 0)), label: "Coins earned", detail: "From achievements" },
         ]} />
+        {(() => { const doneN = ACH.filter((d) => meta.ach.includes(d.id)).length; const leftN = ACH.length - doneN; const shown = ACH.filter((d) => achFilter === "done" ? meta.ach.includes(d.id) : !meta.ach.includes(d.id)); return (
+        <>
+        <div className="gl-ach-slide" role="tablist" aria-label="Achievement status">
+          <button type="button" role="tab" aria-selected={achFilter === "todo"} className="gl-ach-btn" onClick={() => setAchFilter("todo")}>Not Completed ({leftN})</button>
+          <button type="button" role="tab" aria-selected={achFilter === "done"} className="gl-ach-btn" onClick={() => setAchFilter("done")}>Completed ({doneN})</button>
+        </div>
+        {shown.length === 0 ? <Text>{achFilter === "done" ? "No completed achievements yet." : "You've completed them all."}</Text> : null}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 8 }}>
-          {ACH.map((d) => {
+          {shown.map((d) => {
             const on = meta.ach.includes(d.id), pr = d.prog ? d.prog(achCtx) : null;
             return (
               <div key={d.id} id={"ach-" + d.id} className={hi === "ach-" + d.id ? "gl-hi" : undefined} style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid " + (on ? "#d9a521" : theme.border.default), background: on ? "rgba(240,196,64,0.14)" : undefined, opacity: on ? 1 : 0.78 }}>
@@ -3415,6 +3541,8 @@ export default function GridironLegends() {
             );
           })}
         </div>
+        </>
+        ); })()}
       </Section>
       ) : null}
       <BackToTop />
