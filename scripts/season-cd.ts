@@ -10,7 +10,7 @@ const save = defaultSave();
 let meta = save.meta;
 const now = Date.now();
 
-// 20 rapid claims → 10 opens
+// 20 rapid claims → SEASON_DAILY_LIMIT opens
 let opened = 0;
 for (let i = 0; i < 20; i++) {
   if (!armSeasonClaim(meta, 1, now)) continue;
@@ -39,6 +39,6 @@ assert(rolled.n === SEASON_DAILY_LIMIT, "clock rollback kept " + rolled.n);
 const tomorrow = now + 36 * 60 * 60 * 1000;
 const nxt = peekSeasonUsed(meta.seasonDay, meta.seasonN, tomorrow);
 assert(nxt.n === 0, "next day reset, got " + nxt.n + " day " + nxt.day);
-assert(seasonLeftToday({ ...meta, seasonDay: nxt.day, seasonN: nxt.n }, tomorrow) === SEASON_DAILY_LIMIT, "full 10 tomorrow");
+assert(seasonLeftToday({ ...meta, seasonDay: nxt.day, seasonN: nxt.n }, tomorrow) === SEASON_DAILY_LIMIT, "full limit tomorrow");
 
 console.log("ALL_SEASON_CD_OK", opened + "/" + SEASON_DAILY_LIMIT);
