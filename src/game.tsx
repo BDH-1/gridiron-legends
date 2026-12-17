@@ -29,7 +29,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.50.00"; // visible version label
+const VERSION = "2.50.00b"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -505,6 +505,19 @@ function MarketTag(p: { name: string; size?: number }): ReactNode {
   const tag = marketTag(p.name);
   if (!tag) return null;
   return <span style={{ color: marketColor(p.name), fontWeight: 800, fontSize: p.size, whiteSpace: "nowrap" }}>{" " + tag}</span>;
+}
+// Top Movers: the biggest market risers since the last update (current players only), up to five.
+function topMovers(limit = 5): { player: Player; pct: number }[] {
+  const out: { player: Player; pct: number; m: number }[] = [];
+  for (const [name, v] of Object.entries(liveMarket.players)) {
+    if (LEGEND_NAMES.has(name)) continue;
+    const pct = v[1] > 0 ? Math.round((v[0] / v[1] - 1) * 100) : 0;
+    if (pct <= 0) continue;
+    const player = PLAYERS.find((x) => x.name === name);
+    if (player) out.push({ player, pct, m: v[0] });
+  }
+  out.sort((a, b) => b.pct - a.pct || b.m - a.m || a.player.name.localeCompare(b.player.name));
+  return out.slice(0, limit).map((x) => ({ player: x.player, pct: x.pct }));
 }
 const fmtMarketDate = (iso: string): string => {
   const [y, mo, d] = iso.split("-").map((x) => Number(x));
@@ -2300,8 +2313,8 @@ function SetRow(p: { def: SetDef; n: number; claimed: boolean; onClaim: () => vo
 }
 
 // ---- tabs ----
-type TabId = "store" | "shop" | "collection" | "achievements" | "chase";
-const TABS: [TabId, string][] = [["store", "Store"], ["shop", "Coin Shop"], ["collection", "Collection"], ["achievements", "Achievements"], ["chase", "Chase Cards"]];
+type TabId = "store" | "shop" | "collection" | "achievements" | "chase" | "movers";
+const TABS: [TabId, string][] = [["store", "Store"], ["shop", "Coin Shop"], ["collection", "Collection"], ["achievements", "Achievements"], ["chase", "Chase Cards"], ["movers", "Top Movers"]];
 const TAB_KEY = "gl-legends-tab";
 const FILTER_KEY = "gl-legends-filters";
 interface BinderFilters { team: string; rarity: string; pack: string; query: string }
@@ -3594,6 +3607,36 @@ export default function GridironLegends() {
             ) : null}
           </>
         ) : <Text>Open a pack in the Store to start your binder. The Rising Stars, Stars, and Legends packs never share a player.</Text>}
+      </Section>
+      ) : null}
+      {tab === "movers" ? (
+      <Section heading="Top Movers">
+        <div style={{ fontSize: 12, fontWeight: 800, opacity: 0.85 }} data-market={marketAsOf}>Week of {fmtMarketDate(liveMarket.asOf)}{liveMarket.week ? " · NFL week " + liveMarket.week : ""}</div>
+        <Text>The biggest price jumps this week, ranked by real NFL performance. Prices shown are for the base card; every version of the card moves by the same percent.</Text>
+        {(() => {
+          const movers = topMovers(5);
+          if (movers.length === 0) return <div style={{ marginTop: 10, fontSize: 13, opacity: 0.8 }}>No players rose in this market update.</div>;
+          return (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 12, marginTop: 10 }}>
+              {movers.map((mv, i) => {
+                const card: Card = { uid: "mv-" + mv.player.id, playerId: mv.player.id, rarity: "base", packId: mv.player.packId, seq: 0 };
+                const owned = collection.filter((c) => playerOf(c.playerId).name === mv.player.name).length;
+                return (
+                  <div key={mv.player.id} style={{ position: "relative", padding: 8, borderRadius: 14, background: "rgba(31,157,85,0.10)", border: "1px solid rgba(31,157,85,0.45)" }}>
+                    <div style={{ position: "absolute", top: 4, left: 6, zIndex: 3, fontSize: 13, fontWeight: 900, background: "#1f9d55", color: "#ffffff", borderRadius: 999, minWidth: 24, height: 24, display: "flex", alignItems: "center", justifyContent: "center" }}>#{i + 1}</div>
+                    <div style={{ height: 196, borderRadius: 12 }}><CardFace card={card} compact /></div>
+                    <div style={{ fontSize: 12, textAlign: "center", marginTop: 6, lineHeight: 1.35 }}>
+                      <div style={{ fontWeight: 800 }}>{mv.player.name}</div>
+                      <div style={{ opacity: 0.8 }}>{mv.player.team.name} · {PB[mv.player.packId].name}</div>
+                      <div style={{ fontWeight: 700, marginTop: 2 }}>{money(cardVal(card))} <span style={{ color: "#1f9d55", fontWeight: 900 }}>▲{mv.pct}%</span></div>
+                      <div style={{ marginTop: 2, fontWeight: 700, opacity: owned ? 1 : 0.65 }}>{owned ? "✓ You own " + owned : "Not owned"}</div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })()}
       </Section>
       ) : null}
       {tab === "chase" ? (
