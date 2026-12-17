@@ -1968,7 +1968,7 @@ function ChaseRow(p: { packId: PackId; supers: string[]; season?: SeasonId }): R
   );
 }
 
-function MiniCard(p: { card: Card; count?: number; onRemove?: (c: Card) => void; onInspect: (c: Card) => void }): ReactNode {
+function MiniCard(p: { card: Card; count?: number; onRemove?: (c: Card) => void; onInspect: (c: Card) => void; onQuickSell?: (c: Card) => void; quickConfirm?: boolean; onQuickCancel?: () => void }): ReactNode {
   const name = playerOf(p.card.playerId).name;
   return (
     <div style={{ position: "relative" }}>
@@ -1978,6 +1978,8 @@ function MiniCard(p: { card: Card; count?: number; onRemove?: (c: Card) => void;
       {p.count !== undefined && p.count > 1 ? <div style={{ position: "absolute", top: -6, right: -4, minWidth: 22, height: 22, padding: "0 5px", borderRadius: 11, background: "#041E42", color: "#fff", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.3)" }}>×{p.count}</div> : null}
       <div style={{ fontSize: 10, textAlign: "center", marginTop: 4, lineHeight: 1.3, opacity: 0.85 }}>{name}<div style={{ fontSize: 9, marginTop: 2, opacity: 0.75 }}>Value {money(cardVal(p.card))} · Tap to enlarge</div><div style={{ fontSize: 9, marginTop: 2, fontWeight: 700, opacity: 0.9 }}>{chanceText(p.card)}</div></div>
       {p.onRemove ? <button type="button" className="gl-sell" onClick={() => p.onRemove?.(p.card)}>Remove</button> : null}
+      {p.onQuickSell ? <button type="button" className="gl-sell" aria-label={(p.quickConfirm ? "Confirm sell " : "Sell ") + name + " for " + money(sellVal(p.card))} onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); p.onQuickSell?.(p.card); }}>{(p.quickConfirm ? "Confirm sell · " : "Sell ") + money(sellVal(p.card))}</button> : null}
+      {p.onQuickSell && p.quickConfirm ? <button type="button" className="gl-sell" onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); p.onQuickCancel?.(); }}>Cancel</button> : null}
     </div>
   );
 }
@@ -2323,6 +2325,7 @@ export default function GridironLegends() {
   const [kept, setKept] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
   const [confirmSell, setConfirmSell] = useState("");
+  const [quickSellAsk, setQuickSellAsk] = useState("");
   const [openedCounts, setOpenedCounts] = useState<Record<PackId, number>>(boot.openedCounts);
   const [readyPack, setReadyPack] = useState<{ packId: PackId } | null>(boot.readyPack);
   const [selectedPack, setSelectedPack] = useState<PackId | null>(boot.readyPack?.packId ?? null);
@@ -2873,6 +2876,19 @@ export default function GridironLegends() {
     setConfirmSell("");
     setNotice("Sold ✓ " + (first && cards.length === 1 ? playerOf(first.playerId).name : cards.length + " cards") + " for " + money(total) + (boosted ? " (Coin Boost)" : "") + ".");
     flushSave({ collection: nextCol, balance: nextBal, boosts: nextBoosts });
+  };
+
+  const quickSellKey = (c: Card): string => c.playerId + "|" + c.rarity;
+  const quickSellOne = (card: Card): void => {
+    const key = quickSellKey(card);
+    const copies = latestRef.current.collection.filter((c) => c.playerId === card.playerId && c.rarity === card.rarity);
+    if (copies.length === 0) { setQuickSellAsk(""); return; }
+    const target = copies.find((c) => c.uid === card.uid) ?? copies.slice().sort((a, b) => b.seq - a.seq)[0];
+    if (!target) return;
+    const needsConfirm = isChaseCard(target) || target.rarity === "super" || copies.length <= 1;
+    if (needsConfirm && quickSellAsk !== key) { setQuickSellAsk(key); return; }
+    setQuickSellAsk("");
+    sellCards([target]);
   };
 
   const sellRevealed = (): void => {
@@ -3484,7 +3500,7 @@ export default function GridironLegends() {
             </div>
             {binder.length === 0 ? <Text>No cards match those filters or search.</Text> : (
               <div className="gl-cards">
-                {binder.map((e) => <MiniCard key={e.card.playerId + e.card.rarity} card={e.card} count={e.count} onInspect={setInspectCard} />)}
+                {binder.map((e) => <MiniCard key={e.card.playerId + e.card.rarity} card={e.card} count={e.count} onInspect={setInspectCard} onQuickSell={() => quickSellOne(e.card)} quickConfirm={quickSellAsk === e.card.playerId + "|" + e.card.rarity} onQuickCancel={() => setQuickSellAsk("")} />)}
               </div>
             )}
             {shownList.length > 0 ? (
