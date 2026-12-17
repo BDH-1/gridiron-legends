@@ -16,10 +16,10 @@ interface Meta { daily: string; dailyN: number; sets: string[]; ach: string[]; s
 interface BestPull { name: string; value: number; packId: PackId; date: string; rarity: RarityId; playerId: string }
 interface Boosts { luckPacks: number; chasePacks: number; coinSells: number; freeSkips: number; seasonBonus: number; seasonBonusDay: string }
 type ShopId = "luck" | "chase" | "coin" | "skip" | "season";
-interface LifeStats { shopBuys: number; shopSpent: number; shopBought: Record<ShopId, number>; boostUsed: Record<ShopId, number>; multi20: number }
+interface LifeStats { shopBuys: number; shopSpent: number; shopBought: Record<ShopId, number>; boostUsed: Record<ShopId, number>; multi20: number; soldUp: number }
 const SHOP_IDS: ShopId[] = ["luck", "chase", "coin", "skip", "season"];
 const zeroShopN = (): Record<ShopId, number> => ({ luck: 0, chase: 0, coin: 0, skip: 0, season: 0 });
-const defaultLifeStats = (): LifeStats => ({ shopBuys: 0, shopSpent: 0, shopBought: zeroShopN(), boostUsed: zeroShopN(), multi20: 0 });
+const defaultLifeStats = (): LifeStats => ({ shopBuys: 0, shopSpent: 0, shopBought: zeroShopN(), boostUsed: zeroShopN(), multi20: 0, soldUp: 0 });
 const usedBoostsOf = (s: LifeStats): number => SHOP_IDS.reduce((n, id) => n + (s.boostUsed[id] ?? 0), 0);
 function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
   if (n <= 0) return s;
@@ -29,7 +29,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.49.00"; // visible version label
+const VERSION = "2.50.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -432,17 +432,85 @@ const originPack = (c: Card): PackId => {
   return (p.packId === "season" || p.season) ? "season" : p.packId;
 };
 
-const cardVal = (c: Card): number => {
+const baseCardVal = (c: Card): number => {
   if (isChaseCard(c)) return valueOf(playerOf(c.playerId), c.rarity, originPack(c));
   const via = sourceOf(c);
   return valueOf(playerOf(c.playerId), c.rarity, via === "free" ? playerOf(c.playerId).packId : via);
 };
+// Market price: the card's base value times its player's live market multiplier.
+const cardVal = (c: Card): number => Math.max(1, Math.round(baseCardVal(c) * marketMult(playerOf(c.playerId).name)));
 function sellVal(c: Card, boosts: Boosts = liveBoosts): number {
   const base = cardVal(c);
   if (isChaseCard(c) || boosts.coinSells <= 0) return base;
   return base + Math.min(COIN_BOOST_CAP, Math.round(base * COIN_BOOST_PCT));
 }
 const money = (n: number): string => "🪙 " + Math.round(n).toLocaleString("en-US");
+// ---- Live card market (2.50.00) ----
+// Current players: multipliers from real 2026 NFL stats (scripts/update-market.py writes market.json and the bundled fallback below).
+// Legends: a seeded random walk that moves every few days, pulls back toward 1.00x, and stays within 0.75x to 1.40x.
+interface MarketData { asOf: string; week: number; source: string; players: Record<string, [number, number]> }
+// MARKET-DATA-BEGIN
+const MARKET_BUNDLED: MarketData = {"asOf":"2026-12-16","week":14,"source":"ESPN 2026 regular-season game logs, rosters, schedules and injury report through week 14","players":{"Marvin Harrison Jr.":[0.89,1.0],"Trey Benson":[1.0,1.0],"Michael Penix Jr.":[0.65,1.0],"Jalon Walker":[1.0,1.0],"Zay Flowers":[1.4,1.0],"Nate Wiggins":[0.65,1.0],"Dalton Kincaid":[0.95,1.0],"Keon Coleman":[0.55,1.0],"Bryce Young":[1.14,1.0],"Tetairoa McMillan":[1.41,1.0],"Caleb Williams":[1.1,1.0],"Rome Odunze":[1.41,1.0],"Chase Brown":[0.98,1.0],"Amarius Mims":[1.0,1.0],"Mason Graham":[1.05,1.0],"Quinshon Judkins":[0.91,1.0],"Tyler Guyton":[1.0,1.0],"James Pearce Jr.":[0.53,1.0],"Troy Franklin":[0.5,1.0],"Jonah Elliss":[0.5,1.0],"Terrion Arnold":[1.0,1.0],"Ennis Rakestraw Jr.":[0.5,1.0],"Jayden Reed":[0.5,1.0],"Edgerrin Cooper":[0.66,1.0],"Kamari Lassiter":[1.22,1.0],"Calen Bullock":[0.93,1.0],"Adonai Mitchell":[1.01,1.0],"Laiatu Latu":[0.98,1.0],"Brian Thomas Jr.":[0.56,1.0],"Travis Hunter":[0.5,1.0],"Xavier Worthy":[0.74,1.0],"Rashee Rice":[0.89,1.0],"Ashton Jeanty":[1.19,1.0],"Jack Bech":[0.85,1.0],"Ladd McConkey":[1.26,1.0],"Omarion Hampton":[1.03,1.0],"Jared Verse":[0.91,1.0],"Blake Corum":[1.28,1.0],"Chop Robinson":[0.83,1.0],"Jaylen Wright":[0.5,1.0],"J.J. McCarthy":[0.86,1.0],"Jordan Addison":[0.69,1.0],"Drake Maye":[0.6,1.0],"Will Campbell":[1.0,1.0],"Spencer Rattler":[0.76,1.0],"Kool-Aid McKinstry":[0.99,1.0],"Jaxson Dart":[0.5,1.0],"Tyrone Tracy Jr.":[0.5,1.0],"Braelon Allen":[0.88,1.0],"Olu Fashanu":[1.0,1.0],"Cooper DeJean":[1.16,1.0],"Quinyon Mitchell":[0.92,1.0],"Payton Wilson":[0.98,1.0],"Kaleb Johnson":[0.5,1.0],"Ricky Pearsall":[1.0,1.0],"Isaac Guerendo":[1.0,1.0],"Byron Murphy II":[1.37,1.0],"AJ Barner":[0.93,1.0],"Bucky Irving":[1.39,1.0],"Emeka Egbuka":[1.05,1.0],"Cam Ward":[1.18,1.0],"Tyjae Spears":[0.5,1.0],"Jer'Zhan Newton":[0.85,1.0],"Ben Sinnott":[0.5,1.0],"Michael Wilson":[0.68,1.0],"Kyle Pitts":[0.86,1.0],"Isaiah Likely":[1.33,1.0],"Ray Davis":[0.5,1.0],"Xavier Legette":[0.5,1.0],"Gervon Dexter":[1.0,1.0],"Andrei Iosivas":[0.56,1.0],"Shedeur Sanders":[0.73,1.0],"Luke Schoonmaker":[0.5,1.0],"Marvin Mims Jr.":[0.5,1.0],"Sam LaPorta":[1.06,1.0],"Luke Musgrave":[1.0,1.0],"Tank Dell":[0.85,1.0],"Anthony Richardson":[0.76,1.0],"Tank Bigsby":[0.5,1.0],"Leo Chenal":[0.5,1.0],"Michael Mayer":[0.95,1.0],"Joe Alt":[1.0,1.0],"Kyren Williams":[0.91,1.0],"Jaylen Waddle":[0.97,1.0],"Jalen Nailor":[0.5,1.0],"TreVeyon Henderson":[0.5,1.0],"Taliese Fuaga":[1.0,1.0],"Abdul Carter":[0.62,1.0],"Breece Hall":[1.0,1.0],"Jalen Carter":[1.61,1.0],"Broderick Jones":[1.0,1.0],"Brock Purdy":[1.13,1.0],"Kenneth Walker III":[1.12,1.0],"Rachaad White":[0.5,1.0],"Will Levis":[1.0,1.0],"Brian Robinson Jr.":[0.5,1.0],"Colston Loveland":[0.68,1.0],"Luther Burden III":[1.03,1.0],"Tyler Warren":[0.91,1.0],"Matthew Golden":[1.46,1.0],"Armand Membou":[1.0,1.0],"Mason Taylor":[0.86,1.0],"Mykel Williams":[0.76,1.0],"Kelvin Banks Jr.":[1.0,1.0],"Tyler Shough":[0.74,1.0],"Dillon Gabriel":[1.0,1.0],"Jalen Milroe":[0.5,1.0],"Cam Skattebo":[0.75,1.0],"RJ Harvey":[0.86,1.0],"Jayden Higgins":[1.0,1.0],"Tre Harris":[0.7,1.0],"Harold Fannin Jr.":[1.29,1.0],"Carson Schwesinger":[1.07,1.0],"Malaki Starks":[1.09,1.0],"Jahdae Barron":[0.5,1.0],"Will Johnson":[0.55,1.0],"Walter Nolen":[1.06,1.0],"Shemar Stewart":[0.5,1.0],"Nick Emmanwori":[0.93,1.0],"Luke McCaffrey":[0.5,1.0],"Mike Sainristil":[0.5,1.0],"Dallas Turner":[0.58,1.0],"Troy Fautanu":[1.0,1.0],"JC Latham":[1.0,1.0],"Theo Johnson":[0.5,1.0],"Cole Bishop":[1.04,1.0],"Tyler Nubin":[0.64,1.0],"Jalen McMillan":[0.5,1.0],"Brenton Strange":[0.76,1.0],"Jack Campbell":[0.54,1.0],"Josh Downs":[0.89,1.0],"Christian Watson":[1.41,1.0],"Brian Branch":[1.27,1.0],"Jaylen Warren":[0.93,1.0],"Zach Charbonnet":[1.19,1.0],"Dontayvion Wicks":[0.55,1.0],"Fernando Mendoza":[0.86,1.0],"David Bailey":[1.01,1.0],"Jeremiyah Love":[0.5,1.0],"Carnell Tate":[1.57,1.0],"Arvell Reese":[1.03,1.0],"Mansoor Delane":[0.74,1.0],"Sonny Styles":[1.07,1.0],"Jordyn Tyson":[0.83,1.0],"Spencer Fano":[1.0,1.0],"Francis Mauigoa":[1.0,1.0],"Caleb Downs":[1.17,1.0],"Kadyn Proctor":[1.0,1.0],"Ty Simpson":[1.0,1.0],"Rueben Bain Jr.":[0.54,1.0],"Kenyon Sadiq":[0.65,1.0],"Makai Lemon":[0.86,1.0],"Peter Woods":[0.5,1.0],"Keldric Faulk":[0.65,1.0],"Jadarian Price":[0.5,1.0],"Kyler Murray":[0.5,1.0],"Trey McBride":[1.4,1.0],"Bijan Robinson":[1.35,1.0],"Drake London":[1.49,1.0],"Lamar Jackson":[0.5,1.0],"Derrick Henry":[1.17,1.0],"Josh Allen":[1.14,1.0],"James Cook":[1.42,1.0],"Derrick Brown":[1.14,1.0],"Chuba Hubbard":[1.74,1.0],"DJ Moore":[1.19,1.0],"Montez Sweat":[0.95,1.0],"Joe Burrow":[1.11,1.0],"Ja'Marr Chase":[1.32,1.0],"Myles Garrett":[0.68,1.0],"Denzel Ward":[1.17,1.0],"Dak Prescott":[1.27,1.0],"CeeDee Lamb":[1.68,1.0],"Bo Nix":[0.9,1.0],"Patrick Surtain II":[0.65,1.0],"Jahmyr Gibbs":[1.69,1.0],"Amon-Ra St. Brown":[1.49,1.0],"Jordan Love":[1.1,1.0],"Micah Parsons":[1.07,1.0],"C.J. Stroud":[1.09,1.0],"Nico Collins":[1.23,1.0],"Jonathan Taylor":[1.34,1.0],"DeForest Buckner":[1.26,1.0],"Trevor Lawrence":[0.93,1.0],"Josh Hines-Allen":[1.47,1.0],"Patrick Mahomes":[1.01,1.0],"Travis Kelce":[1.44,1.0],"Maxx Crosby":[1.17,1.0],"Brock Bowers":[1.05,1.0],"Justin Herbert":[0.94,1.0],"Derwin James":[0.56,1.0],"Matthew Stafford":[0.82,1.0],"Puka Nacua":[0.85,1.0],"Jameson Williams":[1.39,1.0],"De'Von Achane":[0.5,1.0],"Justin Jefferson":[1.49,1.0],"Aaron Jones":[1.05,1.0],"Stefon Diggs":[1.02,1.0],"Christian Gonzalez":[1.1,1.0],"Alvin Kamara":[0.61,1.0],"Chris Olave":[1.4,1.0],"Malik Nabers":[1.17,1.0],"Dexter Lawrence":[1.01,1.0],"Garrett Wilson":[1.1,1.0],"Sauce Gardner":[0.59,1.0],"Jalen Hurts":[0.58,1.0],"Saquon Barkley":[0.99,1.0],"T.J. Watt":[0.8,1.0],"DK Metcalf":[0.98,1.0],"Christian McCaffrey":[1.37,1.0],"Nick Bosa":[1.04,1.0],"Jaxon Smith-Njigba":[1.89,1.0],"Devon Witherspoon":[1.12,1.0],"Baker Mayfield":[1.06,1.0],"Mike Evans":[1.11,1.0],"Jeffery Simmons":[1.49,1.0],"Calvin Ridley":[0.61,1.0],"Jayden Daniels":[0.85,1.0],"Terry McLaurin":[0.55,1.0],"Budda Baker":[1.11,1.0],"A.J. Terrell":[1.03,1.0],"Roquan Smith":[0.95,1.0],"Khalil Shakir":[1.24,1.0],"Jaycee Horn":[0.5,1.0],"Tremaine Edmunds":[0.59,1.0],"Trey Hendrickson":[0.77,1.0],"Jerry Jeudy":[0.93,1.0],"Trevon Diggs":[0.5,1.0],"Courtland Sutton":[0.5,1.0],"Aidan Hutchinson":[0.65,1.0],"Josh Jacobs":[0.92,1.0],"Will Anderson Jr.":[1.13,1.0],"Michael Pittman Jr.":[0.5,1.0],"Travon Walker":[1.23,1.0],"Chris Jones":[1.05,1.0],"Jakobi Meyers":[1.24,1.0],"Rashawn Slater":[0.85,1.0],"Davante Adams":[0.7,1.0],"Zach Sieler":[0.59,1.0],"Harrison Smith":[0.6,1.0],"Hunter Henry":[0.99,1.0],"Demario Davis":[0.85,1.0],"Brian Burns":[0.5,1.0],"Quinnen Williams":[1.83,1.0],"A.J. Brown":[0.5,1.0],"Cameron Heyward":[1.3,1.0],"George Kittle":[1.46,1.0],"Sam Darnold":[0.89,1.0],"Antoine Winfield Jr.":[0.59,1.0],"Tony Pollard":[1.21,1.0],"Zaire Franklin":[0.67,1.0],"Aaron Rodgers":[0.7,1.0],"Tua Tagovailoa":[0.7,1.0],"Jared Goff":[1.12,1.0],"Kirk Cousins":[0.9,1.0],"Geno Smith":[0.9,1.0],"Jameis Winston":[0.54,1.0],"Daniel Jones":[0.5,1.0],"Justin Fields":[0.5,1.0],"Cooper Kupp":[0.92,1.0],"Brandon Aiyuk":[0.75,1.0],"George Pickens":[1.52,1.0],"Chris Godwin":[0.64,1.0],"Tee Higgins":[1.04,1.0],"DeVonta Smith":[1.43,1.0],"Deebo Samuel":[1.11,1.0],"Jauan Jennings":[0.7,1.0],"Mark Andrews":[0.8,1.0],"T.J. Hockenson":[1.24,1.0],"Jake Ferguson":[0.5,1.0],"David Njoku":[0.64,1.0],"David Montgomery":[0.81,1.0],"Javonte Williams":[1.34,1.0],"James Conner":[1.0,1.0],"Isiah Pacheco":[0.61,1.0],"Travis Etienne Jr.":[0.99,1.0],"D'Andre Swift":[1.1,1.0],"Penei Sewell":[0.85,1.0],"Lane Johnson":[0.7,1.0],"Tristan Wirfs":[1.0,1.0],"Trent Williams":[1.0,1.0],"Tyler Smith":[1.0,1.0],"Danielle Hunter":[0.81,1.0],"Fred Warner":[1.02,1.0],"Kyle Hamilton":[1.33,1.0],"Minkah Fitzpatrick":[1.12,1.0],"Jalen Ramsey":[1.09,1.0],"Marlon Humphrey":[0.88,1.0],"Trent McDuffie":[0.89,1.0],"Kayvon Thibodeaux":[1.06,1.0],"Rashan Gary":[0.89,1.0],"Foyesade Oluokun":[0.97,1.0],"Patrick Queen":[0.89,1.0],"Vita Vea":[0.71,1.0],"Leonard Williams":[0.95,1.0],"Xavier McKinney":[1.3,1.0],"Jonathan Greenard":[0.68,1.0],"Nik Bonitto":[1.13,1.0],"Pat Freiermuth":[1.01,1.0],"Evan Engram":[0.79,1.0],"Jordan Mailata":[1.0,1.0],"Keenan Allen":[0.99,1.0],"Derek Stingley Jr.":[0.9,1.0],"Dallas Goedert":[0.7,1.0],"Rhamondre Stevenson":[1.2,1.0],"Romeo Doubs":[0.73,1.0],"Jessie Bates III":[1.19,1.0],"Jaelan Phillips":[1.02,1.0],"Christian Darrisaw":[1.0,1.0],"Alex Highsmith":[1.09,1.0],"Nick Bolton":[1.11,1.0],"Wan'Dale Robinson":[0.53,1.0],"Darnell Wright":[1.0,1.0]}};
+// MARKET-DATA-END
+let liveMarket: MarketData = MARKET_BUNDLED;
+const isMarketData = (v: unknown): v is MarketData => {
+  if (!v || typeof v !== "object") return false;
+  const o = v as Record<string, unknown>;
+  return typeof o.asOf === "string" && !!o.players && typeof o.players === "object";
+};
+const setLiveMarket = (m: MarketData): boolean => {
+  if (m.asOf < liveMarket.asOf) return false;
+  const players: Record<string, [number, number]> = {};
+  for (const [k, v] of Object.entries(m.players)) {
+    if (!Array.isArray(v)) continue;
+    const a = Number(v[0]), b = Number(v[1]);
+    if (Number.isFinite(a) && a > 0) players[k] = [Math.max(0.5, Math.min(2, a)), Number.isFinite(b) && b > 0 ? Math.max(0.5, Math.min(2, b)) : a];
+  }
+  liveMarket = { asOf: m.asOf, week: Number(m.week) || 0, source: String(m.source || ""), players };
+  return true;
+};
+const LEGEND_EPOCH = Math.floor(Date.UTC(2026, 11, 1) / 86400000);
+const marketDay = (now = Date.now()): number => Math.floor(now / 86400000);
+const legendCache: Record<string, { day: number; m: number; prev: number; moved: number }> = {};
+function legendWalk(name: string, day: number = marketDay()): { m: number; prev: number; moved: number } {
+  const hit = legendCache[name];
+  if (hit && hit.day === day) return hit;
+  let m = 1, prev = 1, moved = LEGEND_EPOCH;
+  for (let d = LEGEND_EPOCH + 1; d <= day; d++) {
+    const h = hashStr(name + "|mkt|" + d);
+    if (h % 3 !== 0) continue; // about one day in three
+    const size = 0.03 + ((Math.floor(h / 7) % 1000) / 1000) * 0.12;
+    const pUp = Math.max(0.15, Math.min(0.85, 0.5 + (1 - m) * 1.5));
+    const up = (Math.floor(h / 7001) % 1000) / 1000 < pUp;
+    prev = m;
+    m = Math.round(Math.max(0.75, Math.min(1.4, m * (up ? 1 + size : 1 - size))) * 1000) / 1000;
+    moved = d;
+  }
+  const out = { day, m, prev, moved };
+  legendCache[name] = out;
+  return out;
+}
+const LEGEND_NAMES = new Set(PLAYERS.filter((x) => x.packId === "legends").map((x) => x.name));
+const marketOf = (name: string): { m: number; prev: number } => {
+  if (LEGEND_NAMES.has(name)) { const w = legendWalk(name); return { m: w.m, prev: w.prev }; }
+  const v = liveMarket.players[name];
+  return v ? { m: v[0], prev: v[1] } : { m: 1, prev: 1 };
+};
+const marketMult = (name: string): number => marketOf(name).m;
+// Percent change since the last market update (rounded to whole percent).
+const marketChange = (name: string): number => { const x = marketOf(name); return x.prev > 0 ? Math.round((x.m / x.prev - 1) * 100) : 0; };
+const marketTag = (name: string): string => { const ch = marketChange(name); return ch > 0 ? "▲" + ch + "%" : ch < 0 ? "▼" + Math.abs(ch) + "%" : ""; };
+const marketColor = (name: string): string => (marketChange(name) > 0 ? "#1f9d55" : "#d64545");
+function MarketTag(p: { name: string; size?: number }): ReactNode {
+  const tag = marketTag(p.name);
+  if (!tag) return null;
+  return <span style={{ color: marketColor(p.name), fontWeight: 800, fontSize: p.size, whiteSpace: "nowrap" }}>{" " + tag}</span>;
+}
+const fmtMarketDate = (iso: string): string => {
+  const [y, mo, d] = iso.split("-").map((x) => Number(x));
+  if (!y || !mo || !d) return iso;
+  return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][mo - 1] + " " + d + ", " + y;
+};
 // The Free Pack rolls its own odds, then picks a (player, source pack) among every pack that can actually produce that rarity except Boom or Bust, so values stay consistent with the source pack.
 type FreePull = { player: Player; via: PackId };
 const sourcePacksOf = (r: RarityId): PackId[] => SOURCE_PIDS.filter((id) => id !== "boom" && (RB[r].tenths[id] ?? 0) > 0);
@@ -594,6 +662,8 @@ const ACH: AchDef[] = [
   cnt("Boost Legend", "boostUse25", "Use 25 Coin Shop boosts.", 2500, 25, (x) => usedBoostsOf(x.stats)),
   cnt("Bulk Order", "multiUnlock", "Unlock opening multiple packs at once (500 lifetime packs).", 1000, 500, (x) => x.packs),
   cnt("Twenty at Once", "multi20", "Open 20 packs in a single rip.", 3350, 1, (x) => x.stats.multi20),
+  cnt("Sell High", "soldUp1", "Sell a card while its market price is up (▲).", 250, 1, (x) => x.stats.soldUp),
+  cnt("Market Maker", "soldUp25", "Sell 25 cards while their market price is up (▲).", 1500, 25, (x) => x.stats.soldUp),
   cnt("Hall Call", "legends1", "Open a Legends pack.", 250, 1, (x) => x.opened.legends ?? 0),
   cnt("Canton Regular", "legends10", "Open 10 Legends packs.", 850, 10, (x) => x.opened.legends ?? 0),
   cnt("Canton Favorite", "legends25", "Open 25 Legends packs.", 2200, 25, (x) => x.opened.legends ?? 0),
@@ -759,7 +829,7 @@ function loadLifeStats(raw: unknown, seedBoosts?: Boosts): LifeStats {
   };
   if (raw && typeof raw === "object") {
     const o = raw as Record<string, unknown>;
-    return { shopBuys: n(o.shopBuys), shopSpent: n(o.shopSpent), shopBought: bag(o.shopBought), boostUsed: bag(o.boostUsed), multi20: n(o.multi20) };
+    return { shopBuys: n(o.shopBuys), shopSpent: n(o.shopSpent), shopBought: bag(o.shopBought), boostUsed: bag(o.boostUsed), multi20: n(o.multi20), soldUp: n(o.soldUp) };
   }
   if (seedBoosts) {
     for (const id of SHOP_IDS) if (shopHeld(id, seedBoosts) > 0) { d.shopBought[id] = 1; d.shopBuys += 1; }
@@ -1794,7 +1864,7 @@ function CardStats(p: { card: Card; compact?: boolean }): ReactNode {
         <div style={{ fontSize: c ? 8 : 10, marginTop: c ? 4 : 6, opacity: 0.85, lineHeight: 1.35 }}>
           <div>{player.team.name}</div>
           <div><span style={badgeStyle(card.rarity, c)}>{RB[card.rarity].short}</span> {r.name} · {PB[originPack(card)].name} · {overallOf(player, card.rarity)} OVR</div>
-          <div>Value {money(cardVal(card))} · Pull chance {chanceText(card)}</div>
+          <div>Value {money(cardVal(card))}<MarketTag name={player.name} /> · Pull chance {chanceText(card)}</div>
         </div>
         <div style={{ marginTop: c ? 6 : 8, fontSize: c ? 8 : 9, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase" }}>Game ratings</div>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: c ? 3 : 5, marginTop: 4 }}>
@@ -1958,7 +2028,7 @@ function ChaseRow(p: { packId: PackId; supers: string[]; season?: SeasonId }): R
               <div style={{ height: 196, borderRadius: 12, boxShadow: gone || locked ? "none" : "0 0 0 2px #ffd76a, 0 0 22px rgba(255,80,200,0.7), 0 0 36px rgba(80,200,255,0.45)", animation: gone || locked ? undefined : "glChaseGlow " + sp("1.8s", "3.6s") + " ease-in-out infinite" }}><CardFace card={card} compact /></div>
               <div style={{ marginTop: 6, textAlign: "center", fontSize: 10, lineHeight: 1.35 }}>
                 <div style={{ fontWeight: 800 }}><span style={{ color: "#ffd76a" }}>★</span> 1 of 1 · {gone ? "Pulled" : locked ? "Rebirth " + rebirthChaseUnlockAt(pl.id) + " to unlock" : "Available"}</div>
-                <div style={{ opacity: 0.85 }}>{locked ? "Exclusive Rebirth chase" : money(cardVal(card)) + " · " + formatPct(pullChance(card))}</div>
+                <div style={{ opacity: 0.85 }}>{locked ? "Exclusive Rebirth chase" : money(cardVal(card)) + (marketTag(playerOf(card.playerId).name) ? " " + marketTag(playerOf(card.playerId).name) : "") + " · " + formatPct(pullChance(card))}</div>
               </div>
             </div>
           );
@@ -1976,9 +2046,9 @@ function MiniCard(p: { card: Card; count?: number; onRemove?: (c: Card) => void;
         <div style={{ height: 196, borderRadius: 12, animation: isChaseCard(p.card) ? "glChaseGlow " + sp("1.8s", "3.6s") + " ease-in-out infinite" : p.card.rarity === "phenom" ? "glPhenomGlow " + sp("1.6s", "3.2s") + " ease-in-out infinite" : undefined }}><CardFace card={p.card} compact /></div>
       </button>
       {p.count !== undefined && p.count > 1 ? <div style={{ position: "absolute", top: -6, right: -4, minWidth: 22, height: 22, padding: "0 5px", borderRadius: 11, background: "#041E42", color: "#fff", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.3)" }}>×{p.count}</div> : null}
-      <div style={{ fontSize: 10, textAlign: "center", marginTop: 4, lineHeight: 1.3, opacity: 0.85 }}>{name}<div style={{ fontSize: 9, marginTop: 2, opacity: 0.75 }}>Value {money(cardVal(p.card))} · Tap to enlarge</div><div style={{ fontSize: 9, marginTop: 2, fontWeight: 700, opacity: 0.9 }}>{chanceText(p.card)}</div></div>
+      <div style={{ fontSize: 10, textAlign: "center", marginTop: 4, lineHeight: 1.3, opacity: 0.85 }}>{name}<div style={{ fontSize: 9, marginTop: 2, opacity: 0.75 }}>Value {money(cardVal(p.card))}<MarketTag name={playerOf(p.card.playerId).name} /> · Tap to enlarge</div><div style={{ fontSize: 9, marginTop: 2, fontWeight: 700, opacity: 0.9 }}>{chanceText(p.card)}</div></div>
       {p.onRemove ? <button type="button" className="gl-sell" onClick={() => p.onRemove?.(p.card)}>Remove</button> : null}
-      {p.onQuickSell ? <button type="button" className="gl-sell" aria-label={(p.quickConfirm ? "Confirm sell " : "Sell ") + name + " for " + money(sellVal(p.card))} onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); p.onQuickSell?.(p.card); }}>{(p.quickConfirm ? "Confirm sell · " : "Sell ") + money(sellVal(p.card))}</button> : null}
+      {p.onQuickSell ? <button type="button" className="gl-sell" aria-label={(p.quickConfirm ? "Confirm sell " : "Sell ") + name + " for " + money(sellVal(p.card))} onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); p.onQuickSell?.(p.card); }}>{(p.quickConfirm ? "Confirm sell · " : "Sell ") + money(sellVal(p.card))}<MarketTag name={playerOf(p.card.playerId).name} /></button> : null}
       {p.onQuickSell && p.quickConfirm ? <button type="button" className="gl-sell" onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); p.onQuickCancel?.(); }}>Cancel</button> : null}
     </div>
   );
@@ -2006,7 +2076,7 @@ function InspectModal(p: { card: Card; onClose: () => void; onSell: (c: Card) =>
       <div onClick={(e: { stopPropagation: () => void }) => e.stopPropagation()} style={{ width: "min(280px, 92vw)", position: "relative" }}>
         <FlipCard card={{ ...p.card, flipped: true }} inspect />
         <div style={{ textAlign: "center", marginTop: 10, color: "#eef7fb", fontSize: 12, fontWeight: 600, fontFamily: theme.font.family }}>Tap the card to flip between the front and game ratings</div>
-        <div style={{ display: "flex", justifyContent: "center", gap: 8, flexWrap: "wrap", marginTop: 10 }}><Button label={(ask ? "Confirm sell · " : "Sell · ") + money(sellVal(p.card))} onClick={() => { if (!ask) { setAsk(true); return; } p.onSell(p.card); }} />{ask ? <Button label="Cancel" onClick={() => setAsk(false)} /> : null}<Button label="Close" onClick={onClose} /></div>
+        <div style={{ display: "flex", justifyContent: "center", gap: 8, flexWrap: "wrap", marginTop: 10 }}><Button label={(ask ? "Confirm sell · " : "Sell · ") + money(sellVal(p.card)) + (marketTag(playerOf(p.card.playerId).name) ? " " + marketTag(playerOf(p.card.playerId).name) : "")} onClick={() => { if (!ask) { setAsk(true); return; } p.onSell(p.card); }} />{ask ? <Button label="Cancel" onClick={() => setAsk(false)} /> : null}<Button label="Close" onClick={onClose} /></div>
       </div>
     </div>
   );
@@ -2324,6 +2394,17 @@ export default function GridironLegends() {
   const codeRef = useRef<HTMLTextAreaElement | null>(null);
   const [kept, setKept] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
+  const [marketAsOf, setMarketAsOf] = useState(liveMarket.asOf);
+  useEffect(() => {
+    let alive = true;
+    try {
+      if (typeof fetch !== "function") return;
+      fetch("./market.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d: unknown) => {
+        if (alive && isMarketData(d) && setLiveMarket(d)) setMarketAsOf(liveMarket.asOf + "#" + Date.now());
+      }).catch(() => { /* offline: keep the bundled market */ });
+    } catch { /* ignore */ }
+    return () => { alive = false; };
+  }, []);
   const [confirmSell, setConfirmSell] = useState("");
   const [quickSellAsk, setQuickSellAsk] = useState("");
   const [openedCounts, setOpenedCounts] = useState<Record<PackId, number>>(boot.openedCounts);
@@ -2860,13 +2941,14 @@ export default function GridironLegends() {
       if (use) { left -= 1; boosted += 1; }
     }
     const first = cards[0];
+    const upCount = cards.filter((c) => marketChange(playerOf(c.playerId).name) > 0).length;
     const nextCol = latestRef.current.collection.filter((c) => !ids.has(c.uid));
     const nextBal = Math.round(latestRef.current.balance + total);
     const nextBoosts: Boosts = { ...latestRef.current.boosts, coinSells: left };
-    if (boosted > 0) {
-      const nextStats = addBoostUses(latestRef.current.stats, "coin", boosted);
-      setBoosts(nextBoosts);
-      setLiveBoosts(nextBoosts);
+    if (boosted > 0 || upCount > 0) {
+      let nextStats = boosted > 0 ? addBoostUses(latestRef.current.stats, "coin", boosted) : latestRef.current.stats;
+      if (upCount > 0) nextStats = { ...nextStats, soldUp: nextStats.soldUp + upCount };
+      if (boosted > 0) { setBoosts(nextBoosts); setLiveBoosts(nextBoosts); }
       setStats(nextStats);
       latestRef.current = { ...latestRef.current, boosts: nextBoosts, stats: nextStats };
     }
@@ -3346,9 +3428,9 @@ export default function GridironLegends() {
                 </div>
               ) : null}
               {reveal.flipped && isBust(reveal) ? <div style={{ position: "relative", zIndex: 2, textAlign: "center", marginTop: 6, fontSize: 11, fontWeight: 700, letterSpacing: 3, textTransform: "uppercase", opacity: 0.5 }}>Bust</div> : null}
-              {reveal.flipped ? <div style={{ position: "relative", zIndex: 2, textAlign: "center", marginTop: 8, fontSize: 12, fontWeight: 600, color: theme.text.secondary }}>Value {money(cardVal(reveal))} · {chanceText(reveal)}</div> : null}
+              {reveal.flipped ? <div style={{ position: "relative", zIndex: 2, textAlign: "center", marginTop: 8, fontSize: 12, fontWeight: 600, color: theme.text.secondary }}>Value {money(cardVal(reveal))}<MarketTag name={playerOf(reveal.playerId).name} /> · {chanceText(reveal)}</div> : null}
               <div style={{ position: "relative", zIndex: 2, display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12, justifyContent: "center" }}>
-                {reveal.flipped ? <div style={{ display: "flex", gap: 8, justifyContent: "center", width: "100%", flexWrap: "wrap" }}><Button label="✓ Keep" variant="primary" onClick={keepRevealed} /><Button label={(confirmSell === "rev" ? "Confirm sell · " : "Sell · ") + money(sellVal(reveal))} onClick={() => { if (confirmSell !== "rev") { setConfirmSell("rev"); return; } sellRevealed(); }} /></div> : null}
+                {reveal.flipped ? <div style={{ display: "flex", gap: 8, justifyContent: "center", width: "100%", flexWrap: "wrap" }}><Button label="✓ Keep" variant="primary" onClick={keepRevealed} /><Button label={(confirmSell === "rev" ? "Confirm sell · " : "Sell · ") + money(sellVal(reveal)) + (marketTag(playerOf(reveal.playerId).name) ? " " + marketTag(playerOf(reveal.playerId).name) : "")} onClick={() => { if (confirmSell !== "rev") { setConfirmSell("rev"); return; } sellRevealed(); }} /></div> : null}
                 {packId !== "free" ? <Button label="Open another" onClick={() => backToStore(true)} disabled={opening} /> : null}
                 <Button label="Back to store" onClick={() => backToStore(false)} disabled={opening} />
               </div>
@@ -3364,7 +3446,7 @@ export default function GridironLegends() {
                   {multi.map((c) => <div key={c.uid} style={{ animation: RB[c.rarity].rank >= 3 ? "glGlowPulse 1.6s ease-in-out 2" : undefined }}><MiniCard card={c} onInspect={setInspectCard} />
                     <div style={{ display: "flex", flexDirection: "column" }}>
                       <button type="button" className="gl-sell" disabled={kept.includes(c.uid)} style={{ background: "#1f9d55", color: "#ffffff", opacity: kept.includes(c.uid) ? 0.7 : 1 }} onClick={() => keepOne(c)}>{kept.includes(c.uid) ? "Kept ✓" : "✓ Keep"}</button>
-                      <button type="button" className="gl-sell" onClick={() => sellCards([c])}>Sell {money(sellVal(c))}</button>
+                      <button type="button" className="gl-sell" onClick={() => sellCards([c])}>Sell {money(sellVal(c))}<MarketTag name={playerOf(c.playerId).name} /></button>
                     </div>
                   </div>)}
                 </div>
@@ -3422,6 +3504,7 @@ export default function GridironLegends() {
       {tab === "collection" ? (
       <Section heading="Collection">
         <Text>Your binder, records, and Rebirth progress.</Text>
+        <div style={{ fontSize: 11, opacity: 0.75, marginTop: 4 }} data-market={marketAsOf}>Market updated {fmtMarketDate(liveMarket.asOf)}{liveMarket.week ? " · NFL week " + liveMarket.week : ""} · <span style={{ color: "#1f9d55", fontWeight: 800 }}>▲</span>/<span style={{ color: "#d64545", fontWeight: 800 }}>▼</span> show the change since the last update. Legends move every few days.</div>
         <div style={{ margin: "8px 0 14px", padding: "12px 14px", borderRadius: 12, background: "rgba(40,16,70,0.35)", border: "1px solid rgba(226,200,255,0.35)" }}>
           <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 8 }}>Records & Rebirth</div>
           <Metrics metrics={[

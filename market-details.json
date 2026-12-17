@@ -1,0 +1,9040 @@
+{
+ "asOf": "2026-12-16",
+ "week": 14,
+ "source": "ESPN 2026 regular-season game logs, rosters, schedules and injury report through week 14",
+ "groupMedians": {
+  "QB": 15.96,
+  "RB": 10.29,
+  "WR": 7.95,
+  "TE": 6.75,
+  "DL": 4.32,
+  "LB": 9.88,
+  "DB": 6.23
+ },
+ "players": {
+  "Marvin Harrison Jr.": {
+   "team": "HOU",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4432708",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 10,
+   "ppg": 5.94,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.85,
+   "score": 6.49,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.89,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 24.0,
+    "receivingYards": 294.0,
+    "receivingTouchdowns": 3.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Trey Benson": {
+   "team": "ARI",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4429275",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Michael Penix Jr.": {
+   "team": "ATL",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4360423",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 10,
+   "ppg": 11.33,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 5.26,
+   "score": 7.69,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.65,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 1905.0,
+    "passingTouchdowns": 10.0,
+    "interceptions": 10.0,
+    "sacks": 16.0,
+    "rushingYards": 111.0,
+    "rushingTouchdowns": 1.0
+   }
+  },
+  "Jalon Walker": {
+   "team": "ATL",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "4685597",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": 9.88,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Zay Flowers": {
+   "team": "BAL",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4429615",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 12,
+   "ppg": 13.59,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 14.28,
+   "score": 14.0,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.4,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 66.0,
+    "receivingYards": 999.0,
+    "receivingTouchdowns": 5.0,
+    "rushingYards": 42.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Nate Wiggins": {
+   "team": "BAL",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4601278",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 12,
+   "ppg": 3.5,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 2.75,
+   "score": 3.05,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.65,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 31.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 6.0
+   }
+  },
+  "Dalton Kincaid": {
+   "team": "BUF",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4385690",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 12,
+   "ppg": 7.91,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 5.05,
+   "score": 6.19,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.95,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 42.0,
+    "receivingYards": 579.0,
+    "receivingTouchdowns": 3.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Keon Coleman": {
+   "team": "BUF",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4635008",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 12,
+   "ppg": 5.52,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 1.18,
+   "score": 2.92,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.55,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 27.0,
+    "receivingYards": 347.0,
+    "receivingTouchdowns": 3.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Bryce Young": {
+   "team": "CAR",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4685720",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 18.55,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 20.62,
+   "score": 19.79,
+   "groupMedianPPG": 15.96,
+   "multiplier": 1.14,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 3522.0,
+    "passingTouchdowns": 26.0,
+    "interceptions": 7.0,
+    "sacks": 39.0,
+    "rushingYards": 43.0,
+    "rushingTouchdowns": 1.0
+   }
+  },
+  "Tetairoa McMillan": {
+   "team": "CAR",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4685472",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 12.83,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 15.07,
+   "score": 14.17,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.41,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 71.0,
+    "receivingYards": 973.0,
+    "receivingTouchdowns": 6.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Caleb Williams": {
+   "team": "CHI",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4431611",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 10,
+   "ppg": 18.6,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 18.92,
+   "score": 18.79,
+   "groupMedianPPG": 15.96,
+   "multiplier": 1.1,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 2528.0,
+    "passingTouchdowns": 17.0,
+    "interceptions": 7.0,
+    "sacks": 22.0,
+    "rushingYards": 189.0,
+    "rushingTouchdowns": 2.0
+   }
+  },
+  "Rome Odunze": {
+   "team": "CHI",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4431299",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 10.67,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 16.48,
+   "score": 14.16,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.41,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 51.0,
+    "receivingYards": 852.0,
+    "receivingTouchdowns": 5.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Chase Brown": {
+   "team": "CIN",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4362238",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 11.01,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 9.22,
+   "score": 9.94,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.98,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 580.0,
+    "rushingTouchdowns": 2.0,
+    "receptions": 61.0,
+    "receivingYards": 346.0,
+    "receivingTouchdowns": 2.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Amarius Mims": {
+   "team": "CIN",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4431571",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Mason Graham": {
+   "team": "CLE",
+   "pos": "DT",
+   "group": "DL",
+   "espnId": "4873232",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 11,
+   "ppg": 5.23,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 4.38,
+   "score": 4.72,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.05,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 33.0,
+    "sacks": 4.5,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Quinshon Judkins": {
+   "team": "CLE",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4685702",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 11,
+   "ppg": 10.25,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 7.9,
+   "score": 8.84,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.91,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 522.0,
+    "rushingTouchdowns": 4.0,
+    "receptions": 29.0,
+    "receivingYards": 220.0,
+    "receivingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Tyler Guyton": {
+   "team": "DAL",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4609048",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "James Pearce Jr.": {
+   "team": "ATL",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "5081394",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 5,
+   "ppg": 1.3,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 1.62,
+   "score": 1.49,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.53,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 5.0,
+    "sacks": 0.5,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Troy Franklin": {
+   "team": "DEN",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4431280",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 1.67,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 1.68,
+   "score": 1.68,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 12.0,
+    "receivingYards": 152.0,
+    "receivingTouchdowns": 0.0,
+    "rushingYards": 5.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jonah Elliss": {
+   "team": "DEN",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "4687592",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 6,
+   "ppg": 2.83,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 1.13,
+   "groupMedianPPG": 9.88,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 12.0,
+    "sacks": 1.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 1.0
+   }
+  },
+  "Terrion Arnold": {
+   "team": "SEA",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4592837",
+   "rosterStatus": "News",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": 6.23,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Ennis Rakestraw Jr.": {
+   "team": "DET",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4566092",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 7,
+   "ppg": 2.36,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 0.94,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 11.0,
+    "sacks": 0.0,
+    "fumblesForced": 1.0,
+    "interceptions": 0.0,
+    "passesDefended": 2.0
+   }
+  },
+  "Jayden Reed": {
+   "team": "GB",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4362249",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 2,
+   "ppg": 2.2,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 0.88,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 4.0,
+    "receivingYards": 24.0,
+    "receivingTouchdowns": 0.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Edgerrin Cooper": {
+   "team": "GB",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "4430438",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 4,
+   "ppg": 12.5,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 5.0,
+   "groupMedianPPG": 9.88,
+   "multiplier": 0.66,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 30.0,
+    "sacks": 3.0,
+    "fumblesForced": 0.0,
+    "interceptions": 1.0,
+    "passesDefended": 1.0
+   }
+  },
+  "Kamari Lassiter": {
+   "team": "HOU",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4602699",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 8.42,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 8.88,
+   "score": 8.7,
+   "groupMedianPPG": 6.23,
+   "multiplier": 1.22,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 72.0,
+    "sacks": 1.0,
+    "fumblesForced": 0.0,
+    "interceptions": 2.0,
+    "passesDefended": 14.0
+   }
+  },
+  "Calen Bullock": {
+   "team": "HOU",
+   "pos": "S",
+   "group": "DB",
+   "espnId": "4431517",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 6.23,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 5.12,
+   "score": 5.56,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.93,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 59.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 2.0,
+    "passesDefended": 8.0
+   }
+  },
+  "Adonai Mitchell": {
+   "team": "NYJ",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4597500",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 9,
+   "ppg": 8.06,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 8.0,
+   "score": 8.02,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.01,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 25.0,
+    "receivingYards": 420.0,
+    "receivingTouchdowns": 3.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Laiatu Latu": {
+   "team": "IND",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "4426473",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 4.0,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 4.25,
+   "score": 4.15,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.98,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 30.0,
+    "sacks": 5.0,
+    "fumblesForced": 1.0,
+    "interceptions": 0.0,
+    "passesDefended": 2.0
+   }
+  },
+  "Brian Thomas Jr.": {
+   "team": "JAX",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4432773",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 3.39,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 2.75,
+   "score": 3.01,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.56,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 16.0,
+    "receivingYards": 181.0,
+    "receivingTouchdowns": 3.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Travis Hunter": {
+   "team": "JAX",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4685415",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 1.94,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 1.62,
+   "score": 1.75,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 12.0,
+    "receivingYards": 123.0,
+    "receivingTouchdowns": 1.0,
+    "rushingYards": 29.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Xavier Worthy": {
+   "team": "KC",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4683062",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 5.24,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 4.45,
+   "score": 4.77,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.74,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 38.0,
+    "receivingYards": 371.0,
+    "receivingTouchdowns": 2.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Rashee Rice": {
+   "team": "KC",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4428331",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 11,
+   "ppg": 7.89,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 5.6,
+   "score": 6.52,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.89,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 45.0,
+    "receivingYards": 523.0,
+    "receivingTouchdowns": 2.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Ashton Jeanty": {
+   "team": "LV",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4890973",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 13.44,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 14.1,
+   "score": 13.84,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.19,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 555.0,
+    "rushingTouchdowns": 1.0,
+    "receptions": 58.0,
+    "receivingYards": 602.0,
+    "receivingTouchdowns": 4.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jack Bech": {
+   "team": "LV",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4603186",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 9,
+   "ppg": 4.74,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 7.0,
+   "score": 6.1,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.85,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 19.0,
+    "receivingYards": 212.0,
+    "receivingTouchdowns": 2.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Ladd McConkey": {
+   "team": "LAC",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4612826",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 10,
+   "ppg": 9.53,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 13.05,
+   "score": 11.64,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.26,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 36.0,
+    "receivingYards": 533.0,
+    "receivingTouchdowns": 4.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Omarion Hampton": {
+   "team": "LAC",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4685382",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 9.67,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 11.5,
+   "score": 10.77,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.03,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 764.0,
+    "rushingTouchdowns": 6.0,
+    "receptions": 16.0,
+    "receivingYards": 93.0,
+    "receivingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jared Verse": {
+   "team": "CLE",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "4578085",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 13,
+   "ppg": 3.0,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 4.12,
+   "score": 3.67,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.91,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 27.0,
+    "sacks": 2.5,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 1.0
+   }
+  },
+  "Blake Corum": {
+   "team": "LAR",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4429096",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 12.32,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 17.62,
+   "score": 15.5,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.28,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 931.0,
+    "rushingTouchdowns": 6.0,
+    "receptions": 18.0,
+    "receivingYards": 160.0,
+    "receivingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Chop Robinson": {
+   "team": "MIA",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "4431586",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 12,
+   "ppg": 6.21,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 8.0,
+   "score": 7.28,
+   "groupMedianPPG": 9.88,
+   "multiplier": 0.83,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 36.0,
+    "sacks": 7.0,
+    "fumblesForced": 1.0,
+    "interceptions": 0.0,
+    "passesDefended": 3.0
+   }
+  },
+  "Jaylen Wright": {
+   "team": "MIA",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4682745",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 11,
+   "ppg": 2.07,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 4.05,
+   "score": 3.26,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 71.0,
+    "rushingTouchdowns": 1.0,
+    "receptions": 8.0,
+    "receivingYards": 57.0,
+    "receivingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "J.J. McCarthy": {
+   "team": "NYG",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4433970",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 9,
+   "ppg": 11.34,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 13.25,
+   "score": 12.49,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.86,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 1760.0,
+    "passingTouchdowns": 7.0,
+    "interceptions": 6.0,
+    "sacks": 21.0,
+    "rushingYards": 157.0,
+    "rushingTouchdowns": 0.0
+   }
+  },
+  "Jordan Addison": {
+   "team": "MIN",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4429205",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 9,
+   "ppg": 6.11,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 3.02,
+   "score": 4.26,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.69,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 26.0,
+    "receivingYards": 358.0,
+    "receivingTouchdowns": 1.0,
+    "rushingYards": 2.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Drake Maye": {
+   "team": "NE",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4431452",
+   "rosterStatus": "Active",
+   "injury": "Out",
+   "gp": 10,
+   "ppg": 18.42,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.76,
+   "score": 7.82,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.6,
+   "previous": 1.0,
+   "note": "out x0.92",
+   "seasonTotals": {
+    "passingYards": 2330.0,
+    "passingTouchdowns": 18.0,
+    "interceptions": 11.0,
+    "sacks": 21.0,
+    "rushingYards": 230.0,
+    "rushingTouchdowns": 3.0
+   }
+  },
+  "Will Campbell": {
+   "team": "NE",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4685298",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Spencer Rattler": {
+   "team": "NO",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4426339",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 5,
+   "ppg": 8.79,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 10.98,
+   "score": 10.1,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.76,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 441.0,
+    "passingTouchdowns": 4.0,
+    "interceptions": 3.0,
+    "sacks": 7.0,
+    "rushingYards": 43.0,
+    "rushingTouchdowns": 2.0
+   }
+  },
+  "Kool-Aid McKinstry": {
+   "team": "NO",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4433975",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 5.42,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.62,
+   "score": 6.14,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.99,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 54.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 11.0
+   }
+  },
+  "Jaxson Dart": {
+   "team": "NYG",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4689114",
+   "rosterStatus": "Day-To-Day",
+   "injury": "Injured Reserve",
+   "gp": 2,
+   "ppg": 13.7,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 5.48,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "injured reserve x0.85",
+   "seasonTotals": {
+    "passingYards": 250.0,
+    "passingTouchdowns": 3.0,
+    "interceptions": 0.0,
+    "sacks": 2.0,
+    "rushingYards": 54.0,
+    "rushingTouchdowns": 0.0
+   }
+  },
+  "Tyrone Tracy Jr.": {
+   "team": "NYG",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4360516",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 8,
+   "ppg": 3.89,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.42,
+   "score": 1.81,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 60.0,
+    "rushingTouchdowns": 2.0,
+    "receptions": 6.0,
+    "receivingYards": 61.0,
+    "receivingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Braelon Allen": {
+   "team": "NYJ",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4685247",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 9.63,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 7.42,
+   "score": 8.3,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.88,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 829.0,
+    "rushingTouchdowns": 3.0,
+    "receptions": 23.0,
+    "receivingYards": 148.0,
+    "receivingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Olu Fashanu": {
+   "team": "NYJ",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4431809",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Cooper DeJean": {
+   "team": "PHI",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4682618",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 7.85,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 8.12,
+   "score": 8.01,
+   "groupMedianPPG": 6.23,
+   "multiplier": 1.16,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 74.0,
+    "sacks": 1.0,
+    "fumblesForced": 1.0,
+    "interceptions": 1.0,
+    "passesDefended": 7.0
+   }
+  },
+  "Quinyon Mitchell": {
+   "team": "PHI",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4686273",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 6.04,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 5.0,
+   "score": 5.42,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.92,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 52.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 1.0,
+    "passesDefended": 13.0
+   }
+  },
+  "Payton Wilson": {
+   "team": "PIT",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "4361652",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 10.92,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 8.62,
+   "score": 9.54,
+   "groupMedianPPG": 9.88,
+   "multiplier": 0.98,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 118.0,
+    "sacks": 1.0,
+    "fumblesForced": 0.0,
+    "interceptions": 1.0,
+    "passesDefended": 4.0
+   }
+  },
+  "Kaleb Johnson": {
+   "team": "GB",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4819231",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 10,
+   "ppg": 3.18,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 2.27,
+   "score": 2.63,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 239.0,
+    "rushingTouchdowns": 1.0,
+    "receptions": 2.0,
+    "receivingYards": 29.0,
+    "receivingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Ricky Pearsall": {
+   "team": "SF",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4428209",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Isaac Guerendo": {
+   "team": "SF",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4372561",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Byron Murphy II": {
+   "team": "SEA",
+   "pos": "DT",
+   "group": "DL",
+   "espnId": "4570040",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 6.15,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 8.0,
+   "score": 7.26,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.37,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 51.0,
+    "sacks": 7.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "AJ Barner": {
+   "team": "SEA",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4576297",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 5.84,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.15,
+   "score": 6.03,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.93,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 32.0,
+    "receivingYards": 289.0,
+    "receivingTouchdowns": 1.0,
+    "rushingYards": 10.0,
+    "rushingTouchdowns": 4.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Bucky Irving": {
+   "team": "TB",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4596448",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 13,
+   "ppg": 17.03,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 18.32,
+   "score": 17.8,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.39,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 1170.0,
+    "rushingTouchdowns": 10.0,
+    "receptions": 34.0,
+    "receivingYards": 194.0,
+    "receivingTouchdowns": 2.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Emeka Egbuka": {
+   "team": "TB",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4567750",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 11,
+   "ppg": 8.8,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 8.57,
+   "score": 8.66,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.05,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 50.0,
+    "receivingYards": 466.0,
+    "receivingTouchdowns": 3.0,
+    "rushingYards": 12.0,
+    "rushingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Cam Ward": {
+   "team": "TEN",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4688380",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 16.3,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 24.07,
+   "score": 20.96,
+   "groupMedianPPG": 15.96,
+   "multiplier": 1.18,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 2756.0,
+    "passingTouchdowns": 15.0,
+    "interceptions": 6.0,
+    "sacks": 26.0,
+    "rushingYards": 237.0,
+    "rushingTouchdowns": 5.0
+   }
+  },
+  "Tyjae Spears": {
+   "team": "TEN",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4428557",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 7,
+   "ppg": 3.27,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 1.31,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 94.0,
+    "rushingTouchdowns": 0.0,
+    "receptions": 16.0,
+    "receivingYards": 75.0,
+    "receivingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jer'Zhan Newton": {
+   "team": "WAS",
+   "pos": "DT",
+   "group": "DL",
+   "espnId": "4430560",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 6,
+   "ppg": 3.0,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 3.5,
+   "score": 3.3,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.85,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 13.0,
+    "sacks": 1.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Ben Sinnott": {
+   "team": "WAS",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4690923",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 1.32,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.97,
+   "score": 1.11,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 7.0,
+    "receivingYards": 77.0,
+    "receivingTouchdowns": 1.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Michael Wilson": {
+   "team": "ARI",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4360761",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 9,
+   "ppg": 10.54,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 0.0,
+   "score": 4.22,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.68,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 51.0,
+    "receivingYards": 546.0,
+    "receivingTouchdowns": 2.0,
+    "rushingYards": 28.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Kyle Pitts": {
+   "team": "ATL",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4360248",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 13,
+   "ppg": 5.97,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 4.78,
+   "score": 5.26,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.86,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 39.0,
+    "receivingYards": 361.0,
+    "receivingTouchdowns": 4.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Isaiah Likely": {
+   "team": "NYG",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4361050",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 12.75,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 9.7,
+   "score": 10.92,
+   "groupMedianPPG": 6.75,
+   "multiplier": 1.33,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 71.0,
+    "receivingYards": 763.0,
+    "receivingTouchdowns": 9.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 1.0
+   }
+  },
+  "Ray Davis": {
+   "team": "BUF",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4429501",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 1.02,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.65,
+   "score": 0.8,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 67.0,
+    "rushingTouchdowns": 0.0,
+    "receptions": 4.0,
+    "receivingYards": 46.0,
+    "receivingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Xavier Legette": {
+   "team": "CAR",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4430034",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 5,
+   "ppg": 1.48,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 0.59,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 2.0,
+    "receivingYards": 64.0,
+    "receivingTouchdowns": 0.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Gervon Dexter": {
+   "team": "ATL",
+   "pos": "DT",
+   "group": "DL",
+   "espnId": "4429014",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 13,
+   "ppg": 4.15,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 4.38,
+   "score": 4.29,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 36.0,
+    "sacks": 3.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 1.0
+   }
+  },
+  "Andrei Iosivas": {
+   "team": "CIN",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4368003",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 5,
+   "ppg": 3.1,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 3.02,
+   "score": 3.05,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.56,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 8.0,
+    "receivingYards": 115.0,
+    "receivingTouchdowns": 0.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Shedeur Sanders": {
+   "team": "CLE",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4432762",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 7,
+   "ppg": 8.9,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 9.89,
+   "score": 9.49,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.73,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 743.0,
+    "passingTouchdowns": 5.0,
+    "interceptions": 0.0,
+    "sacks": 8.0,
+    "rushingYards": 126.0,
+    "rushingTouchdowns": 0.0
+   }
+  },
+  "Luke Schoonmaker": {
+   "team": "DAL",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4372096",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 11,
+   "ppg": 0.88,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 1.3,
+   "score": 1.13,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 6.0,
+    "receivingYards": 67.0,
+    "receivingTouchdowns": 0.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Marvin Mims Jr.": {
+   "team": "DEN",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4686472",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 10,
+   "ppg": 2.45,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 2.33,
+   "score": 2.38,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 14.0,
+    "receivingYards": 169.0,
+    "receivingTouchdowns": 0.0,
+    "rushingYards": 26.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Sam LaPorta": {
+   "team": "DET",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4430027",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 8.15,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 7.05,
+   "score": 7.49,
+   "groupMedianPPG": 6.75,
+   "multiplier": 1.06,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 49.0,
+    "receivingYards": 572.0,
+    "receivingTouchdowns": 4.0,
+    "rushingYards": 2.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Luke Musgrave": {
+   "team": "GB",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4428085",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": 6.75,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Tank Dell": {
+   "team": "HOU",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4366031",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 7,
+   "ppg": 6.96,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 5.4,
+   "score": 6.02,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.85,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 22.0,
+    "receivingYards": 315.0,
+    "receivingTouchdowns": 1.0,
+    "rushingYards": 2.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Anthony Richardson": {
+   "team": "IND",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4429084",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 5,
+   "ppg": 8.93,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 10.98,
+   "score": 10.16,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.76,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 416.0,
+    "passingTouchdowns": 3.0,
+    "interceptions": 1.0,
+    "sacks": 3.0,
+    "rushingYards": 120.0,
+    "rushingTouchdowns": 1.0
+   }
+  },
+  "Tank Bigsby": {
+   "team": "PHI",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4429013",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 5,
+   "ppg": 3.22,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.12,
+   "score": 1.36,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 96.0,
+    "rushingTouchdowns": 1.0,
+    "receptions": 3.0,
+    "receivingYards": 10.0,
+    "receivingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Leo Chenal": {
+   "team": "WAS",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "4426901",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 3,
+   "ppg": 6.83,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 2.73,
+   "groupMedianPPG": 9.88,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 18.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Michael Mayer": {
+   "team": "LV",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4429086",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 6.62,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 5.92,
+   "score": 6.2,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.95,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 50.0,
+    "receivingYards": 508.0,
+    "receivingTouchdowns": 2.0,
+    "rushingYards": 2.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Joe Alt": {
+   "team": "LAC",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4683487",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Kyren Williams": {
+   "team": "LAR",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4430737",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 13,
+   "ppg": 12.72,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.05,
+   "score": 8.72,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.91,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 711.0,
+    "rushingTouchdowns": 7.0,
+    "receptions": 43.0,
+    "receivingYards": 287.0,
+    "receivingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jaylen Waddle": {
+   "team": "DEN",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4372016",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 7.25,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 7.8,
+   "score": 7.58,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.97,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 47.0,
+    "receivingYards": 552.0,
+    "receivingTouchdowns": 2.0,
+    "rushingYards": 35.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jalen Nailor": {
+   "team": "LV",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4382466",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 12,
+   "ppg": 2.41,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 0.93,
+   "score": 1.52,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 17.0,
+    "receivingYards": 144.0,
+    "receivingTouchdowns": 1.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "TreVeyon Henderson": {
+   "team": "NE",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4432710",
+   "rosterStatus": "Day-To-Day",
+   "injury": "Injured Reserve",
+   "gp": 6,
+   "ppg": 5.22,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 2.09,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "injured reserve x0.85",
+   "seasonTotals": {
+    "rushingYards": 203.0,
+    "rushingTouchdowns": 1.0,
+    "receptions": 5.0,
+    "receivingYards": 45.0,
+    "receivingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Taliese Fuaga": {
+   "team": "NO",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4606711",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Abdul Carter": {
+   "team": "NYG",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "4725996",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 12,
+   "ppg": 4.42,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 4.5,
+   "score": 4.47,
+   "groupMedianPPG": 9.88,
+   "multiplier": 0.62,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 33.0,
+    "sacks": 4.0,
+    "fumblesForced": 1.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Breece Hall": {
+   "team": "NYJ",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4427366",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 8,
+   "ppg": 10.93,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 9.93,
+   "score": 10.33,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 415.0,
+    "rushingTouchdowns": 1.0,
+    "receptions": 23.0,
+    "receivingYards": 224.0,
+    "receivingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jalen Carter": {
+   "team": "PHI",
+   "pos": "DT",
+   "group": "DL",
+   "espnId": "4685759",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 13,
+   "ppg": 7.88,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 10.62,
+   "score": 9.52,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.61,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 38.0,
+    "sacks": 8.0,
+    "fumblesForced": 6.0,
+    "interceptions": 1.0,
+    "passesDefended": 4.0
+   }
+  },
+  "Broderick Jones": {
+   "team": "DAL",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4428990",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Brock Purdy": {
+   "team": "SF",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4361741",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 12,
+   "ppg": 22.5,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 17.75,
+   "score": 19.65,
+   "groupMedianPPG": 15.96,
+   "multiplier": 1.13,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 3149.0,
+    "passingTouchdowns": 29.0,
+    "interceptions": 5.0,
+    "sacks": 18.0,
+    "rushingYards": 260.0,
+    "rushingTouchdowns": 2.0
+   }
+  },
+  "Kenneth Walker III": {
+   "team": "KC",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4567048",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 10,
+   "ppg": 20.99,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.62,
+   "score": 12.37,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.12,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 991.0,
+    "rushingTouchdowns": 8.0,
+    "receptions": 32.0,
+    "receivingYards": 228.0,
+    "receivingTouchdowns": 4.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Rachaad White": {
+   "team": "WAS",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4697815",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 12,
+   "ppg": 5.96,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 1.27,
+   "score": 3.15,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 308.0,
+    "rushingTouchdowns": 1.0,
+    "receptions": 21.0,
+    "receivingYards": 142.0,
+    "receivingTouchdowns": 2.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Will Levis": {
+   "team": "NYJ",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4361418",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": 15.96,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Brian Robinson Jr.": {
+   "team": "ATL",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4241474",
+   "rosterStatus": "Day-To-Day",
+   "injury": "Injured Reserve",
+   "gp": 6,
+   "ppg": 8.43,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 3.37,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "injured reserve x0.85",
+   "seasonTotals": {
+    "rushingYards": 211.0,
+    "rushingTouchdowns": 4.0,
+    "receptions": 5.0,
+    "receivingYards": 30.0,
+    "receivingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Colston Loveland": {
+   "team": "CHI",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4723086",
+   "rosterStatus": "Active",
+   "injury": "Out",
+   "gp": 11,
+   "ppg": 6.75,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 2.35,
+   "score": 4.11,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.68,
+   "previous": 1.0,
+   "note": "out x0.92",
+   "seasonTotals": {
+    "receptions": 41.0,
+    "receivingYards": 397.0,
+    "receivingTouchdowns": 3.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Luther Burden III": {
+   "team": "CHI",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4685278",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 10.71,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.85,
+   "score": 8.39,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.03,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 61.0,
+    "receivingYards": 794.0,
+    "receivingTouchdowns": 5.0,
+    "rushingYards": 33.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Tyler Warren": {
+   "team": "IND",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4431459",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 11,
+   "ppg": 7.58,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 4.58,
+   "score": 5.78,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.91,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 50.0,
+    "receivingYards": 395.0,
+    "receivingTouchdowns": 2.0,
+    "rushingYards": 9.0,
+    "rushingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Matthew Golden": {
+   "team": "GB",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4701936",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 15.02,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 14.97,
+   "score": 14.99,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.46,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 69.0,
+    "receivingYards": 1122.0,
+    "receivingTouchdowns": 8.0,
+    "rushingYards": 6.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Armand Membou": {
+   "team": "NYJ",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4789907",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Mason Taylor": {
+   "team": "NYJ",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4808766",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 11,
+   "ppg": 5.19,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 5.35,
+   "score": 5.29,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.86,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 31.0,
+    "receivingYards": 296.0,
+    "receivingTouchdowns": 2.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Mykel Williams": {
+   "team": "SF",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "4685623",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 9,
+   "ppg": 2.72,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 2.75,
+   "score": 2.74,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.76,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 16.0,
+    "sacks": 2.5,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Kelvin Banks Jr.": {
+   "team": "NO",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4685260",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Tyler Shough": {
+   "team": "NO",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4360689",
+   "rosterStatus": "Active",
+   "injury": "Out",
+   "gp": 11,
+   "ppg": 17.37,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.88,
+   "score": 11.08,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.74,
+   "previous": 1.0,
+   "note": "out x0.92",
+   "seasonTotals": {
+    "passingYards": 2633.0,
+    "passingTouchdowns": 17.0,
+    "interceptions": 9.0,
+    "sacks": 31.0,
+    "rushingYards": 238.0,
+    "rushingTouchdowns": 2.0
+   }
+  },
+  "Dillon Gabriel": {
+   "team": "CLE",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4427238",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": 15.96,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Jalen Milroe": {
+   "team": "SEA",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4432734",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 1,
+   "ppg": 0.0,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 0.0,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 0.0,
+    "passingTouchdowns": 0.0,
+    "interceptions": 0.0,
+    "sacks": 0.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0
+   }
+  },
+  "Cam Skattebo": {
+   "team": "NYG",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4696981",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 11,
+   "ppg": 9.76,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 4.2,
+   "score": 6.42,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.75,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 628.0,
+    "rushingTouchdowns": 4.0,
+    "receptions": 19.0,
+    "receivingYards": 151.0,
+    "receivingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "RJ Harvey": {
+   "team": "DEN",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4568490",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 8,
+   "ppg": 10.2,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.67,
+   "score": 8.08,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.86,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 119.0,
+    "rushingTouchdowns": 1.0,
+    "receptions": 37.0,
+    "receivingYards": 332.0,
+    "receivingTouchdowns": 2.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jayden Higgins": {
+   "team": "HOU",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4877706",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Tre Harris": {
+   "team": "LAC",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4686612",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 11,
+   "ppg": 5.65,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 3.6,
+   "score": 4.42,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.7,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 36.0,
+    "receivingYards": 442.0,
+    "receivingTouchdowns": 0.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Harold Fannin Jr.": {
+   "team": "CLE",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "5083076",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 13,
+   "ppg": 9.72,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 10.65,
+   "score": 10.28,
+   "groupMedianPPG": 6.75,
+   "multiplier": 1.29,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 61.0,
+    "receivingYards": 702.0,
+    "receivingTouchdowns": 5.0,
+    "rushingYards": -3.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Carson Schwesinger": {
+   "team": "CLE",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "4876017",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 12,
+   "ppg": 12.67,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 10.12,
+   "score": 11.14,
+   "groupMedianPPG": 9.88,
+   "multiplier": 1.07,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 120.0,
+    "sacks": 5.0,
+    "fumblesForced": 3.0,
+    "interceptions": 0.0,
+    "passesDefended": 2.0
+   }
+  },
+  "Malaki Starks": {
+   "team": "BAL",
+   "pos": "S",
+   "group": "DB",
+   "espnId": "4685530",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 7.38,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 7.12,
+   "score": 7.22,
+   "groupMedianPPG": 6.23,
+   "multiplier": 1.09,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 81.0,
+    "sacks": 1.0,
+    "fumblesForced": 1.0,
+    "interceptions": 0.0,
+    "passesDefended": 2.0
+   }
+  },
+  "Jahdae Barron": {
+   "team": "DEN",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4430925",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 3.23,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 1.12,
+   "score": 1.96,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 37.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 3.0
+   }
+  },
+  "Will Johnson": {
+   "team": "ARI",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4685408",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 2,
+   "ppg": 5.75,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 0.0,
+   "score": 2.3,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.55,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 8.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 1.0
+   }
+  },
+  "Walter Nolen": {
+   "team": "ARI",
+   "pos": "DT",
+   "group": "DL",
+   "espnId": "4685503",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 11,
+   "ppg": 4.14,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 5.12,
+   "score": 4.73,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.06,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 33.0,
+    "sacks": 3.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Shemar Stewart": {
+   "team": "CIN",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "4685562",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 10,
+   "ppg": 0.7,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.25,
+   "score": 0.43,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 4.0,
+    "sacks": 1.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Nick Emmanwori": {
+   "team": "SEA",
+   "pos": "S",
+   "group": "DB",
+   "espnId": "4869523",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 12,
+   "ppg": 5.58,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 5.5,
+   "score": 5.53,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.93,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 52.0,
+    "sacks": 2.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 4.0
+   }
+  },
+  "Luke McCaffrey": {
+   "team": "WAS",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4426948",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 8,
+   "ppg": 0.14,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 0.06,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 1.0,
+    "receivingYards": 6.0,
+    "receivingTouchdowns": 0.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Mike Sainristil": {
+   "team": "WAS",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4428414",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 1.85,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 1.25,
+   "score": 1.49,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 23.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Dallas Turner": {
+   "team": "MIN",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "4565190",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 5.81,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 2.75,
+   "score": 3.97,
+   "groupMedianPPG": 9.88,
+   "multiplier": 0.58,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 35.0,
+    "sacks": 8.5,
+    "fumblesForced": 2.0,
+    "interceptions": 0.0,
+    "passesDefended": 4.0
+   }
+  },
+  "Troy Fautanu": {
+   "team": "PIT",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4427170",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "JC Latham": {
+   "team": "TEN",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4431437",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Theo Johnson": {
+   "team": "NYG",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4429148",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 8,
+   "ppg": 2.1,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.5,
+   "score": 1.14,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 6.0,
+    "receivingYards": 78.0,
+    "receivingTouchdowns": 1.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Cole Bishop": {
+   "team": "BUF",
+   "pos": "S",
+   "group": "DB",
+   "espnId": "4676004",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 6.92,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.38,
+   "score": 6.6,
+   "groupMedianPPG": 6.23,
+   "multiplier": 1.04,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 74.0,
+    "sacks": 1.0,
+    "fumblesForced": 1.0,
+    "interceptions": 0.0,
+    "passesDefended": 5.0
+   }
+  },
+  "Tyler Nubin": {
+   "team": "NYG",
+   "pos": "S",
+   "group": "DB",
+   "espnId": "4430261",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 11,
+   "ppg": 3.55,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 2.62,
+   "score": 2.99,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.64,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 33.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 4.0
+   }
+  },
+  "Jalen McMillan": {
+   "team": "TB",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4430834",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 4,
+   "ppg": 2.42,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 2.42,
+   "score": 2.42,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 3.0,
+    "receivingYards": 22.0,
+    "receivingTouchdowns": 1.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Brenton Strange": {
+   "team": "JAX",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4430539",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 12,
+   "ppg": 6.33,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 2.85,
+   "score": 4.24,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.76,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 40.0,
+    "receivingYards": 439.0,
+    "receivingTouchdowns": 2.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jack Campbell": {
+   "team": "DET",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "4569465",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 7,
+   "ppg": 8.79,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 3.52,
+   "groupMedianPPG": 9.88,
+   "multiplier": 0.54,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 57.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Josh Downs": {
+   "team": "KC",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4688813",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 14,
+   "ppg": 6.92,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.25,
+   "score": 6.52,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.89,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 52.0,
+    "receivingYards": 582.0,
+    "receivingTouchdowns": 2.0,
+    "rushingYards": 7.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Christian Watson": {
+   "team": "GB",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4248528",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 15.71,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 12.95,
+   "score": 14.05,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.41,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 66.0,
+    "receivingYards": 1132.0,
+    "receivingTouchdowns": 10.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Brian Branch": {
+   "team": "DET",
+   "pos": "S",
+   "group": "DB",
+   "espnId": "4692025",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 8,
+   "ppg": 8.62,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 9.62,
+   "score": 9.22,
+   "groupMedianPPG": 6.23,
+   "multiplier": 1.27,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 48.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 1.0,
+    "passesDefended": 6.0
+   }
+  },
+  "Jaylen Warren": {
+   "team": "PIT",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4569987",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 12.46,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.77,
+   "score": 9.05,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.93,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 898.0,
+    "rushingTouchdowns": 2.0,
+    "receptions": 39.0,
+    "receivingYards": 367.0,
+    "receivingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Zach Charbonnet": {
+   "team": "SEA",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4426385",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 6,
+   "ppg": 12.13,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 14.82,
+   "score": 13.74,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.19,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 428.0,
+    "rushingTouchdowns": 2.0,
+    "receptions": 11.0,
+    "receivingYards": 65.0,
+    "receivingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Dontayvion Wicks": {
+   "team": "PHI",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4428850",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 6,
+   "ppg": 7.32,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 2.93,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.55,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 19.0,
+    "receivingYards": 284.0,
+    "receivingTouchdowns": 1.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Fernando Mendoza": {
+   "team": "LV",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4837248",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 7,
+   "ppg": 8.76,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 14.78,
+   "score": 12.37,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.86,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 843.0,
+    "passingTouchdowns": 4.0,
+    "interceptions": 1.0,
+    "sacks": 22.0,
+    "rushingYards": 76.0,
+    "rushingTouchdowns": 1.0
+   }
+  },
+  "David Bailey": {
+   "team": "NYJ",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "4685248",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 12,
+   "ppg": 10.33,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 9.75,
+   "score": 9.98,
+   "groupMedianPPG": 9.88,
+   "multiplier": 1.01,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 60.0,
+    "sacks": 12.5,
+    "fumblesForced": 6.0,
+    "interceptions": 0.0,
+    "passesDefended": 4.0
+   }
+  },
+  "Jeremiyah Love": {
+   "team": "ARI",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4870808",
+   "rosterStatus": "Day-To-Day",
+   "injury": "Injured Reserve",
+   "gp": 6,
+   "ppg": 7.98,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 0.0,
+   "score": 3.19,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "injured reserve x0.85",
+   "seasonTotals": {
+    "rushingYards": 268.0,
+    "rushingTouchdowns": 1.0,
+    "receptions": 11.0,
+    "receivingYards": 36.0,
+    "receivingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Carnell Tate": {
+   "team": "TEN",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4871023",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 11,
+   "ppg": 12.65,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 19.7,
+   "score": 16.88,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.57,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 56.0,
+    "receivingYards": 911.0,
+    "receivingTouchdowns": 4.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Arvell Reese": {
+   "team": "NYG",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "4950400",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 11.65,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 9.5,
+   "score": 10.36,
+   "groupMedianPPG": 9.88,
+   "multiplier": 1.03,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 113.0,
+    "sacks": 4.5,
+    "fumblesForced": 1.0,
+    "interceptions": 1.0,
+    "passesDefended": 6.0
+   }
+  },
+  "Mansoor Delane": {
+   "team": "KC",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4880124",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 10,
+   "ppg": 5.8,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 2.38,
+   "score": 3.75,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.74,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 38.0,
+    "sacks": 0.5,
+    "fumblesForced": 0.0,
+    "interceptions": 1.0,
+    "passesDefended": 7.0
+   }
+  },
+  "Sonny Styles": {
+   "team": "WAS",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "5081807",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 11.12,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 10.88,
+   "score": 10.98,
+   "groupMedianPPG": 9.88,
+   "multiplier": 1.07,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 110.0,
+    "sacks": 1.0,
+    "fumblesForced": 1.0,
+    "interceptions": 2.0,
+    "passesDefended": 8.0
+   }
+  },
+  "Jordyn Tyson": {
+   "team": "NO",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4880281",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 6,
+   "ppg": 6.37,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 5.42,
+   "score": 5.8,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.83,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 24.0,
+    "receivingYards": 218.0,
+    "receivingTouchdowns": 1.0,
+    "rushingYards": 4.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Spencer Fano": {
+   "team": "CLE",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4870723",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Francis Mauigoa": {
+   "team": "NYG",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4870914",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Caleb Downs": {
+   "team": "DAL",
+   "pos": "S",
+   "group": "DB",
+   "espnId": "4870706",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 8.31,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 7.88,
+   "score": 8.05,
+   "groupMedianPPG": 6.23,
+   "multiplier": 1.17,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 84.0,
+    "sacks": 2.0,
+    "fumblesForced": 2.0,
+    "interceptions": 1.0,
+    "passesDefended": 4.0
+   }
+  },
+  "Kadyn Proctor": {
+   "team": "MIA",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4870976",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Ty Simpson": {
+   "team": "LAR",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4685522",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": 15.96,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Rueben Bain Jr.": {
+   "team": "TB",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "4870617",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 11,
+   "ppg": 2.05,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 1.25,
+   "score": 1.57,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.54,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 13.0,
+    "sacks": 1.5,
+    "fumblesForced": 1.0,
+    "interceptions": 0.0,
+    "passesDefended": 1.0
+   }
+  },
+  "Kenyon Sadiq": {
+   "team": "NYJ",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "5083315",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 4.22,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 2.65,
+   "score": 3.28,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.65,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 29.0,
+    "receivingYards": 301.0,
+    "receivingTouchdowns": 1.0,
+    "rushingYards": 3.0,
+    "rushingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Makai Lemon": {
+   "team": "PHI",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4870795",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 6.15,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.17,
+   "score": 6.16,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.86,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 50.0,
+    "receivingYards": 434.0,
+    "receivingTouchdowns": 2.0,
+    "rushingYards": -5.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Peter Woods": {
+   "team": "KC",
+   "pos": "DT",
+   "group": "DL",
+   "espnId": "4871063",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 9,
+   "ppg": 2.06,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.62,
+   "score": 1.2,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 15.0,
+    "sacks": 0.5,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 1.0
+   }
+  },
+  "Keldric Faulk": {
+   "team": "TEN",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "4870707",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 1.85,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 2.25,
+   "score": 2.09,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.65,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 16.0,
+    "sacks": 2.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Jadarian Price": {
+   "team": "SEA",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4685512",
+   "rosterStatus": "Day-To-Day",
+   "injury": "Injured Reserve",
+   "gp": 8,
+   "ppg": 5.16,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 3.7,
+   "score": 4.28,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "injured reserve x0.85",
+   "seasonTotals": {
+    "rushingYards": 235.0,
+    "rushingTouchdowns": 1.0,
+    "receptions": 12.0,
+    "receivingYards": 98.0,
+    "receivingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Kyler Murray": {
+   "team": "MIN",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "3917315",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 6,
+   "ppg": 11.93,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 4.77,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 1022.0,
+    "passingTouchdowns": 5.0,
+    "interceptions": 3.0,
+    "sacks": 15.0,
+    "rushingYards": 167.0,
+    "rushingTouchdowns": 0.0
+   }
+  },
+  "Trey McBride": {
+   "team": "ARI",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4361307",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 13.11,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 11.03,
+   "score": 11.86,
+   "groupMedianPPG": 6.75,
+   "multiplier": 1.4,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 96.0,
+    "receivingYards": 820.0,
+    "receivingTouchdowns": 7.0,
+    "rushingYards": 4.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Bijan Robinson": {
+   "team": "ATL",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4430807",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 17.74,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 16.52,
+   "score": 17.01,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.35,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 1151.0,
+    "rushingTouchdowns": 7.0,
+    "receptions": 46.0,
+    "receivingYards": 385.0,
+    "receivingTouchdowns": 2.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Drake London": {
+   "team": "ATL",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4426502",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 12.82,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 17.28,
+   "score": 15.5,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.49,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 72.0,
+    "receivingYards": 1123.0,
+    "receivingTouchdowns": 3.0,
+    "rushingYards": 4.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Lamar Jackson": {
+   "team": "BAL",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "3916387",
+   "rosterStatus": "Day-To-Day",
+   "injury": "Injured Reserve",
+   "gp": 5,
+   "ppg": 16.22,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 6.49,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "injured reserve x0.85",
+   "seasonTotals": {
+    "passingYards": 967.0,
+    "passingTouchdowns": 6.0,
+    "interceptions": 1.0,
+    "sacks": 7.0,
+    "rushingYards": 144.0,
+    "rushingTouchdowns": 1.0
+   }
+  },
+  "Derrick Henry": {
+   "team": "BAL",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "3043078",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 14.28,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 12.82,
+   "score": 13.4,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.17,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 902.0,
+    "rushingTouchdowns": 12.0,
+    "receptions": 22.0,
+    "receivingYards": 105.0,
+    "receivingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Josh Allen": {
+   "team": "BUF",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "3918298",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 22.65,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 18.13,
+   "score": 19.94,
+   "groupMedianPPG": 15.96,
+   "multiplier": 1.14,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 3081.0,
+    "passingTouchdowns": 20.0,
+    "interceptions": 13.0,
+    "sacks": 23.0,
+    "rushingYards": 452.0,
+    "rushingTouchdowns": 12.0
+   }
+  },
+  "James Cook": {
+   "team": "BUF",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4379399",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 18.29,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 18.43,
+   "score": 18.37,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.42,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 1326.0,
+    "rushingTouchdowns": 13.0,
+    "receptions": 20.0,
+    "receivingYards": 152.0,
+    "receivingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Derrick Brown": {
+   "team": "CAR",
+   "pos": "DT",
+   "group": "DL",
+   "espnId": "4035495",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 13,
+   "ppg": 4.96,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 5.62,
+   "score": 5.36,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.14,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 44.0,
+    "sacks": 2.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 7.0
+   }
+  },
+  "Chuba Hubbard": {
+   "team": "CAR",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4241416",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 21.62,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 28.93,
+   "score": 26.01,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.74,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 1254.0,
+    "rushingTouchdowns": 15.0,
+    "receptions": 41.0,
+    "receivingYards": 331.0,
+    "receivingTouchdowns": 2.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "DJ Moore": {
+   "team": "BUF",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "3915416",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 11,
+   "ppg": 10.09,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 10.9,
+   "score": 10.58,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.19,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 44.0,
+    "receivingYards": 614.0,
+    "receivingTouchdowns": 5.0,
+    "rushingYards": 16.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Montez Sweat": {
+   "team": "CHI",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "3134690",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 11,
+   "ppg": 3.86,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 4.0,
+   "score": 3.94,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.95,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 24.0,
+    "sacks": 4.0,
+    "fumblesForced": 1.0,
+    "interceptions": 0.0,
+    "passesDefended": 2.0
+   }
+  },
+  "Joe Burrow": {
+   "team": "CIN",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "3915511",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 23.1,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 16.49,
+   "score": 19.13,
+   "groupMedianPPG": 15.96,
+   "multiplier": 1.11,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 3759.0,
+    "passingTouchdowns": 30.0,
+    "interceptions": 7.0,
+    "sacks": 28.0,
+    "rushingYards": 139.0,
+    "rushingTouchdowns": 5.0
+   }
+  },
+  "Ja'Marr Chase": {
+   "team": "CIN",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4362628",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 15.7,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 10.57,
+   "score": 12.62,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.32,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 89.0,
+    "receivingYards": 1176.0,
+    "receivingTouchdowns": 7.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 1.0
+   }
+  },
+  "Myles Garrett": {
+   "team": "LAR",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "3122132",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 6,
+   "ppg": 3.42,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 1.5,
+   "score": 2.27,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.68,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 7.0,
+    "sacks": 3.0,
+    "fumblesForced": 1.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Denzel Ward": {
+   "team": "CLE",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "3915535",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 7.54,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 8.38,
+   "score": 8.04,
+   "groupMedianPPG": 6.23,
+   "multiplier": 1.17,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 48.0,
+    "sacks": 0.0,
+    "fumblesForced": 2.0,
+    "interceptions": 4.0,
+    "passesDefended": 18.0
+   }
+  },
+  "Dak Prescott": {
+   "team": "DAL",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "2577417",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 20.7,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 25.92,
+   "score": 23.83,
+   "groupMedianPPG": 15.96,
+   "multiplier": 1.27,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 3533.0,
+    "passingTouchdowns": 28.0,
+    "interceptions": 9.0,
+    "sacks": 20.0,
+    "rushingYards": 158.0,
+    "rushingTouchdowns": 3.0
+   }
+  },
+  "CeeDee Lamb": {
+   "team": "DAL",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4241389",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 18.58,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 19.17,
+   "score": 18.93,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.68,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 100.0,
+    "receivingYards": 1341.0,
+    "receivingTouchdowns": 10.0,
+    "rushingYards": -6.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Bo Nix": {
+   "team": "DEN",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4426338",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 13.95,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 13.13,
+   "score": 13.46,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.9,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 2696.0,
+    "passingTouchdowns": 16.0,
+    "interceptions": 8.0,
+    "sacks": 19.0,
+    "rushingYards": 135.0,
+    "rushingTouchdowns": 2.0
+   }
+  },
+  "Patrick Surtain II": {
+   "team": "DEN",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4372012",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 10,
+   "ppg": 4.5,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 2.12,
+   "score": 3.07,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.65,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 40.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 3.0
+   }
+  },
+  "Jahmyr Gibbs": {
+   "team": "DET",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4429795",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 12,
+   "ppg": 27.12,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 23.12,
+   "score": 24.72,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.69,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 1337.0,
+    "rushingTouchdowns": 17.0,
+    "receptions": 55.0,
+    "receivingYards": 542.0,
+    "receivingTouchdowns": 2.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Amon-Ra St. Brown": {
+   "team": "DET",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4374302",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 16.19,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 14.9,
+   "score": 15.42,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.49,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 93.0,
+    "receivingYards": 1091.0,
+    "receivingTouchdowns": 9.0,
+    "rushingYards": 9.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jordan Love": {
+   "team": "GB",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4036378",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 19.65,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 18.12,
+   "score": 18.73,
+   "groupMedianPPG": 15.96,
+   "multiplier": 1.1,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 3662.0,
+    "passingTouchdowns": 27.0,
+    "interceptions": 10.0,
+    "sacks": 28.0,
+    "rushingYards": 30.0,
+    "rushingTouchdowns": 3.0
+   }
+  },
+  "Micah Parsons": {
+   "team": "GB",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "4361423",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 3,
+   "ppg": 5.67,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 4.25,
+   "score": 4.82,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.07,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 6.0,
+    "sacks": 3.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "C.J. Stroud": {
+   "team": "HOU",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4432577",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 19.74,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 17.52,
+   "score": 18.41,
+   "groupMedianPPG": 15.96,
+   "multiplier": 1.09,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 3494.0,
+    "passingTouchdowns": 26.0,
+    "interceptions": 6.0,
+    "sacks": 28.0,
+    "rushingYards": 188.0,
+    "rushingTouchdowns": 1.0
+   }
+  },
+  "Nico Collins": {
+   "team": "HOU",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4258173",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 11,
+   "ppg": 12.62,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 10.32,
+   "score": 11.24,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.23,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 56.0,
+    "receivingYards": 736.0,
+    "receivingTouchdowns": 6.0,
+    "rushingYards": 12.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jonathan Taylor": {
+   "team": "IND",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4242335",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 16.12,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 17.23,
+   "score": 16.79,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.34,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 1000.0,
+    "rushingTouchdowns": 10.0,
+    "receptions": 39.0,
+    "receivingYards": 320.0,
+    "receivingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "DeForest Buckner": {
+   "team": "SF",
+   "pos": "DT",
+   "group": "DL",
+   "espnId": "2971282",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 6.27,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.38,
+   "score": 6.34,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.26,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 53.0,
+    "sacks": 6.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 4.0
+   }
+  },
+  "Trevor Lawrence": {
+   "team": "JAX",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4360310",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 13,
+   "ppg": 17.3,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 12.23,
+   "score": 14.26,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.93,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 3167.0,
+    "passingTouchdowns": 23.0,
+    "interceptions": 11.0,
+    "sacks": 20.0,
+    "rushingYards": 162.0,
+    "rushingTouchdowns": 2.0
+   }
+  },
+  "Josh Hines-Allen": {
+   "team": "JAX",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "3915239",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 6.54,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 9.38,
+   "score": 8.24,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.47,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 49.0,
+    "sacks": 5.5,
+    "fumblesForced": 2.0,
+    "interceptions": 0.0,
+    "passesDefended": 4.0
+   }
+  },
+  "Patrick Mahomes": {
+   "team": "KC",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "3139477",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 13,
+   "ppg": 18.36,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 14.81,
+   "score": 16.23,
+   "groupMedianPPG": 15.96,
+   "multiplier": 1.01,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 3441.0,
+    "passingTouchdowns": 24.0,
+    "interceptions": 8.0,
+    "sacks": 16.0,
+    "rushingYards": 150.0,
+    "rushingTouchdowns": 1.0
+   }
+  },
+  "Travis Kelce": {
+   "team": "KC",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "15847",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 10.82,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 13.47,
+   "score": 12.41,
+   "groupMedianPPG": 6.75,
+   "multiplier": 1.44,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 55.0,
+    "receivingYards": 771.0,
+    "receivingTouchdowns": 5.0,
+    "rushingYards": 1.0,
+    "rushingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Maxx Crosby": {
+   "team": "LV",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "3916655",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 5.38,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 5.75,
+   "score": 5.6,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.17,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 37.0,
+    "sacks": 5.5,
+    "fumblesForced": 1.0,
+    "interceptions": 0.0,
+    "passesDefended": 3.0
+   }
+  },
+  "Brock Bowers": {
+   "team": "LV",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4432665",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 9,
+   "ppg": 14.64,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 2.45,
+   "score": 7.33,
+   "groupMedianPPG": 6.75,
+   "multiplier": 1.05,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 53.0,
+    "receivingYards": 731.0,
+    "receivingTouchdowns": 6.0,
+    "rushingYards": 2.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Justin Herbert": {
+   "team": "LAC",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4038941",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 12,
+   "ppg": 13.41,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 14.99,
+   "score": 14.36,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.94,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 2312.0,
+    "passingTouchdowns": 11.0,
+    "interceptions": 14.0,
+    "sacks": 44.0,
+    "rushingYards": 344.0,
+    "rushingTouchdowns": 3.0
+   }
+  },
+  "Derwin James": {
+   "team": "LAC",
+   "pos": "S",
+   "group": "DB",
+   "espnId": "3691739",
+   "rosterStatus": "Day-To-Day",
+   "injury": "Injured Reserve",
+   "gp": 3,
+   "ppg": 7.67,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 3.07,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.56,
+   "previous": 1.0,
+   "note": "injured reserve x0.85",
+   "seasonTotals": {
+    "totalTackles": 21.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 1.0
+   }
+  },
+  "Matthew Stafford": {
+   "team": "LAR",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "12483",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 13.96,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 9.66,
+   "score": 11.38,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.82,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 3125.0,
+    "passingTouchdowns": 20.0,
+    "interceptions": 13.0,
+    "sacks": 23.0,
+    "rushingYards": 25.0,
+    "rushingTouchdowns": 0.0
+   }
+  },
+  "Puka Nacua": {
+   "team": "LAR",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4426515",
+   "rosterStatus": "Day-To-Day",
+   "injury": "Injured Reserve",
+   "gp": 7,
+   "ppg": 19.8,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 7.92,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.85,
+   "previous": 1.0,
+   "note": "injured reserve x0.85",
+   "seasonTotals": {
+    "receptions": 70.0,
+    "receivingYards": 715.0,
+    "receivingTouchdowns": 4.0,
+    "rushingYards": 41.0,
+    "rushingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jameson Williams": {
+   "team": "DET",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4426388",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 12.18,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 14.93,
+   "score": 13.83,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.39,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 49.0,
+    "receivingYards": 839.0,
+    "receivingTouchdowns": 7.0,
+    "rushingYards": 20.0,
+    "rushingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "De'Von Achane": {
+   "team": "MIA",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4429160",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 3,
+   "ppg": 7.03,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 2.81,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 127.0,
+    "rushingTouchdowns": 0.0,
+    "receptions": 7.0,
+    "receivingYards": 49.0,
+    "receivingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Justin Jefferson": {
+   "team": "MIN",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4262921",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 12,
+   "ppg": 13.12,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 16.95,
+   "score": 15.42,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.49,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 75.0,
+    "receivingYards": 929.0,
+    "receivingTouchdowns": 5.0,
+    "rushingYards": -10.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Aaron Jones": {
+   "team": "MIN",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "3042519",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 10.32,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 11.82,
+   "score": 11.22,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.05,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 681.0,
+    "rushingTouchdowns": 5.0,
+    "receptions": 26.0,
+    "receivingYards": 191.0,
+    "receivingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Stefon Diggs": {
+   "team": "WAS",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "2976212",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 12,
+   "ppg": 10.04,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.97,
+   "score": 8.2,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.02,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 54.0,
+    "receivingYards": 575.0,
+    "receivingTouchdowns": 6.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Christian Gonzalez": {
+   "team": "NE",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4686772",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 11,
+   "ppg": 6.5,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 7.88,
+   "score": 7.33,
+   "groupMedianPPG": 6.23,
+   "multiplier": 1.1,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 49.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 2.0,
+    "passesDefended": 9.0
+   }
+  },
+  "Alvin Kamara": {
+   "team": "NO",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "3054850",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 12,
+   "ppg": 7.22,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 2.62,
+   "score": 4.46,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.61,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 159.0,
+    "rushingTouchdowns": 3.0,
+    "receptions": 32.0,
+    "receivingYards": 187.0,
+    "receivingTouchdowns": 3.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Chris Olave": {
+   "team": "NO",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4361370",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 13.42,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 14.15,
+   "score": 13.86,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.4,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 83.0,
+    "receivingYards": 1150.0,
+    "receivingTouchdowns": 3.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Malik Nabers": {
+   "team": "NYG",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4595348",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 11.28,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 9.62,
+   "score": 10.28,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.17,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 78.0,
+    "receivingYards": 917.0,
+    "receivingTouchdowns": 3.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Dexter Lawrence": {
+   "team": "CIN",
+   "pos": "DT",
+   "group": "DL",
+   "espnId": "4035483",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 5.5,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 3.62,
+   "score": 4.37,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.01,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 34.0,
+    "sacks": 6.0,
+    "fumblesForced": 1.0,
+    "interceptions": 0.0,
+    "passesDefended": 1.0
+   }
+  },
+  "Garrett Wilson": {
+   "team": "NYJ",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4569618",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 12,
+   "ppg": 10.52,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 8.5,
+   "score": 9.31,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.1,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 62.0,
+    "receivingYards": 812.0,
+    "receivingTouchdowns": 3.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Sauce Gardner": {
+   "team": "IND",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4427250",
+   "rosterStatus": "Active",
+   "injury": "Injured Reserve",
+   "gp": 11,
+   "ppg": 4.36,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 2.75,
+   "score": 3.39,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.59,
+   "previous": 1.0,
+   "note": "injured reserve x0.85",
+   "seasonTotals": {
+    "totalTackles": 35.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 7.0
+   }
+  },
+  "Jalen Hurts": {
+   "team": "PHI",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4040715",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 5,
+   "ppg": 16.0,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 6.4,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.58,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 933.0,
+    "passingTouchdowns": 8.0,
+    "interceptions": 3.0,
+    "sacks": 13.0,
+    "rushingYards": 107.0,
+    "rushingTouchdowns": 1.0
+   }
+  },
+  "Saquon Barkley": {
+   "team": "PHI",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "3929630",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 11,
+   "ppg": 8.94,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 10.78,
+   "score": 10.04,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.99,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 521.0,
+    "rushingTouchdowns": 6.0,
+    "receptions": 9.0,
+    "receivingYards": 57.0,
+    "receivingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "T.J. Watt": {
+   "team": "PIT",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "3045282",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 7.19,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.5,
+   "score": 6.78,
+   "groupMedianPPG": 9.88,
+   "multiplier": 0.8,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 35.0,
+    "sacks": 8.5,
+    "fumblesForced": 1.0,
+    "interceptions": 1.0,
+    "passesDefended": 4.0
+   }
+  },
+  "DK Metcalf": {
+   "team": "PIT",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4047650",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 8.01,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 7.58,
+   "score": 7.75,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.98,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 46.0,
+    "receivingYards": 620.0,
+    "receivingTouchdowns": 3.0,
+    "rushingYards": 11.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Christian McCaffrey": {
+   "team": "SF",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "3117251",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 19.63,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 16.05,
+   "score": 17.48,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.37,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 787.0,
+    "rushingTouchdowns": 11.0,
+    "receptions": 55.0,
+    "receivingYards": 550.0,
+    "receivingTouchdowns": 5.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Nick Bosa": {
+   "team": "SF",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "4040605",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 8,
+   "ppg": 3.81,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 5.12,
+   "score": 4.6,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.04,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 16.0,
+    "sacks": 4.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Jaxon Smith-Njigba": {
+   "team": "SEA",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4430878",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 22.25,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 23.3,
+   "score": 22.88,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.89,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 95.0,
+    "receivingYards": 1548.0,
+    "receivingTouchdowns": 14.0,
+    "rushingYards": 29.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Devon Witherspoon": {
+   "team": "SEA",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4575431",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 7.38,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 7.62,
+   "score": 7.52,
+   "groupMedianPPG": 6.23,
+   "multiplier": 1.12,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 72.0,
+    "sacks": 3.0,
+    "fumblesForced": 0.0,
+    "interceptions": 1.0,
+    "passesDefended": 4.0
+   }
+  },
+  "Baker Mayfield": {
+   "team": "TB",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "3052587",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 10,
+   "ppg": 13.65,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 20.4,
+   "score": 17.7,
+   "groupMedianPPG": 15.96,
+   "multiplier": 1.06,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 1972.0,
+    "passingTouchdowns": 11.0,
+    "interceptions": 7.0,
+    "sacks": 34.0,
+    "rushingYards": 156.0,
+    "rushingTouchdowns": 2.0
+   }
+  },
+  "Mike Evans": {
+   "team": "SF",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "16737",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 10,
+   "ppg": 10.8,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 8.62,
+   "score": 9.49,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.11,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 40.0,
+    "receivingYards": 640.0,
+    "receivingTouchdowns": 4.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jeffery Simmons": {
+   "team": "CHI",
+   "pos": "DT",
+   "group": "DL",
+   "espnId": "4035369",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 9.08,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 8.0,
+   "score": 8.43,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.49,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 61.0,
+    "sacks": 10.0,
+    "fumblesForced": 2.0,
+    "interceptions": 0.0,
+    "passesDefended": 8.0
+   }
+  },
+  "Calvin Ridley": {
+   "team": "TEN",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "3925357",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 12,
+   "ppg": 2.4,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 4.17,
+   "score": 3.46,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.61,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 12.0,
+    "receivingYards": 168.0,
+    "receivingTouchdowns": 1.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jayden Daniels": {
+   "team": "WAS",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4426348",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 11,
+   "ppg": 15.93,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 9.8,
+   "score": 12.25,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.85,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 2027.0,
+    "passingTouchdowns": 11.0,
+    "interceptions": 3.0,
+    "sacks": 25.0,
+    "rushingYards": 441.0,
+    "rushingTouchdowns": 2.0
+   }
+  },
+  "Terry McLaurin": {
+   "team": "WAS",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "3121422",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 5,
+   "ppg": 7.3,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 2.92,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.55,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 15.0,
+    "receivingYards": 230.0,
+    "receivingTouchdowns": 1.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Budda Baker": {
+   "team": "ARI",
+   "pos": "S",
+   "group": "DB",
+   "espnId": "3127287",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 8.73,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 6.5,
+   "score": 7.39,
+   "groupMedianPPG": 6.23,
+   "multiplier": 1.11,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 88.0,
+    "sacks": 3.5,
+    "fumblesForced": 1.0,
+    "interceptions": 1.0,
+    "passesDefended": 4.0
+   }
+  },
+  "A.J. Terrell": {
+   "team": "ATL",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4239995",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 9,
+   "ppg": 5.39,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 7.25,
+   "score": 6.51,
+   "groupMedianPPG": 6.23,
+   "multiplier": 1.03,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 39.0,
+    "sacks": 0.0,
+    "fumblesForced": 1.0,
+    "interceptions": 0.0,
+    "passesDefended": 4.0
+   }
+  },
+  "Roquan Smith": {
+   "team": "BAL",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "3915189",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 10.08,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 8.38,
+   "score": 9.06,
+   "groupMedianPPG": 9.88,
+   "multiplier": 0.95,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 104.0,
+    "sacks": 2.5,
+    "fumblesForced": 2.0,
+    "interceptions": 1.0,
+    "passesDefended": 4.0
+   }
+  },
+  "Khalil Shakir": {
+   "team": "BUF",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4373678",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 9.16,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 12.97,
+   "score": 11.45,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.24,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 55.0,
+    "receivingYards": 730.0,
+    "receivingTouchdowns": 3.0,
+    "rushingYards": 26.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jaycee Horn": {
+   "team": "CAR",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4362847",
+   "rosterStatus": "Day-To-Day",
+   "injury": "Injured Reserve",
+   "gp": 3,
+   "ppg": 3.0,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 1.2,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "injured reserve x0.85",
+   "seasonTotals": {
+    "totalTackles": 6.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 2.0
+   }
+  },
+  "Tremaine Edmunds": {
+   "team": "NYG",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "3929950",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 6,
+   "ppg": 10.33,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 4.13,
+   "groupMedianPPG": 9.88,
+   "multiplier": 0.59,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 50.0,
+    "sacks": 2.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 2.0
+   }
+  },
+  "Trey Hendrickson": {
+   "team": "BAL",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "3052743",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 10,
+   "ppg": 2.8,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 2.75,
+   "score": 2.77,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.77,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 14.0,
+    "sacks": 3.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 2.0
+   }
+  },
+  "Jerry Jeudy": {
+   "team": "CLE",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4241463",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 4.88,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 8.4,
+   "score": 6.99,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.93,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 31.0,
+    "receivingYards": 379.0,
+    "receivingTouchdowns": 2.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Trevon Diggs": {
+   "team": "SEA",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4040966",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 8,
+   "ppg": 0.25,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.25,
+   "score": 0.25,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 2.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Courtland Sutton": {
+   "team": "DEN",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "3128429",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 4.19,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.85,
+   "score": 2.19,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 28.0,
+    "receivingYards": 285.0,
+    "receivingTouchdowns": 2.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Aidan Hutchinson": {
+   "team": "DET",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "4372099",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 9,
+   "ppg": 5.28,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 2.11,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.65,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 24.0,
+    "sacks": 6.0,
+    "fumblesForced": 1.0,
+    "interceptions": 0.0,
+    "passesDefended": 1.0
+   }
+  },
+  "Josh Jacobs": {
+   "team": "GB",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4047365",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 5,
+   "ppg": 12.82,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.45,
+   "score": 9.0,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.92,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 225.0,
+    "rushingTouchdowns": 2.0,
+    "receptions": 17.0,
+    "receivingYards": 91.0,
+    "receivingTouchdowns": 2.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Will Anderson Jr.": {
+   "team": "HOU",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "4685724",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 7.65,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 3.75,
+   "score": 5.31,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.13,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 49.0,
+    "sacks": 11.5,
+    "fumblesForced": 2.0,
+    "interceptions": 0.0,
+    "passesDefended": 1.0
+   }
+  },
+  "Michael Pittman Jr.": {
+   "team": "PIT",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4035687",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 6,
+   "ppg": 3.12,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 1.57,
+   "score": 2.19,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 11.0,
+    "receivingYards": 132.0,
+    "receivingTouchdowns": 0.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Travon Walker": {
+   "team": "JAX",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "4426349",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 5.0,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.88,
+   "score": 6.13,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.23,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 37.0,
+    "sacks": 5.0,
+    "fumblesForced": 1.0,
+    "interceptions": 0.0,
+    "passesDefended": 4.0
+   }
+  },
+  "Chris Jones": {
+   "team": "KC",
+   "pos": "DT",
+   "group": "DL",
+   "espnId": "3044859",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 4.19,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 5.0,
+   "score": 4.68,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.05,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 27.0,
+    "sacks": 5.5,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 5.0
+   }
+  },
+  "Jakobi Meyers": {
+   "team": "JAX",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "3916433",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 9.16,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 12.9,
+   "score": 11.4,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.24,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 57.0,
+    "receivingYards": 724.0,
+    "receivingTouchdowns": 3.0,
+    "rushingYards": 2.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Rashawn Slater": {
+   "team": "LAC",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4242283",
+   "rosterStatus": "Day-To-Day",
+   "injury": "Injured Reserve",
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 0.85,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base; injured reserve x0.85",
+   "seasonTotals": {}
+  },
+  "Davante Adams": {
+   "team": "LAR",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "16800",
+   "rosterStatus": "Day-To-Day",
+   "injury": "Injured Reserve",
+   "gp": 6,
+   "ppg": 14.5,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 5.8,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.7,
+   "previous": 1.0,
+   "note": "injured reserve x0.85",
+   "seasonTotals": {
+    "receptions": 30.0,
+    "receivingYards": 480.0,
+    "receivingTouchdowns": 4.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Zach Sieler": {
+   "team": "MIA",
+   "pos": "DT",
+   "group": "DL",
+   "espnId": "3057956",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 8,
+   "ppg": 4.44,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 1.78,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.59,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 24.0,
+    "sacks": 2.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Harrison Smith": {
+   "team": "MIN",
+   "pos": "S",
+   "group": "DB",
+   "espnId": "14945",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 3.42,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 2.12,
+   "score": 2.64,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.6,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 26.0,
+    "sacks": 0.5,
+    "fumblesForced": 0.0,
+    "interceptions": 2.0,
+    "passesDefended": 6.0
+   }
+  },
+  "Hunter Henry": {
+   "team": "NE",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "3046439",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 6.9,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.4,
+   "score": 6.6,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.99,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 44.0,
+    "receivingYards": 497.0,
+    "receivingTouchdowns": 3.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Demario Davis": {
+   "team": "NYJ",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "14958",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 8.31,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 7.0,
+   "score": 7.52,
+   "groupMedianPPG": 9.88,
+   "multiplier": 0.85,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 86.0,
+    "sacks": 3.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 4.0
+   }
+  },
+  "Brian Burns": {
+   "team": "NYG",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "4035631",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 3,
+   "ppg": 1.33,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 0.53,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 4.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Quinnen Williams": {
+   "team": "DAL",
+   "pos": "DT",
+   "group": "DL",
+   "espnId": "4040982",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 9.23,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 13.5,
+   "score": 11.79,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.83,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 64.0,
+    "sacks": 9.0,
+    "fumblesForced": 5.0,
+    "interceptions": 0.0,
+    "passesDefended": 2.0
+   }
+  },
+  "A.J. Brown": {
+   "team": "NE",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4047646",
+   "rosterStatus": "Day-To-Day",
+   "injury": "Injured Reserve",
+   "gp": 4,
+   "ppg": 4.58,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.93,
+   "score": 2.39,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "injured reserve x0.85",
+   "seasonTotals": {
+    "receptions": 11.0,
+    "receivingYards": 128.0,
+    "receivingTouchdowns": 0.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Cameron Heyward": {
+   "team": "PIT",
+   "pos": "DT",
+   "group": "DL",
+   "espnId": "13977",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 6.19,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 7.0,
+   "score": 6.68,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.3,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 44.0,
+    "sacks": 3.5,
+    "fumblesForced": 1.0,
+    "interceptions": 1.0,
+    "passesDefended": 9.0
+   }
+  },
+  "George Kittle": {
+   "team": "SF",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "3040151",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 12.15,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 13.05,
+   "score": 12.69,
+   "groupMedianPPG": 6.75,
+   "multiplier": 1.46,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 55.0,
+    "receivingYards": 724.0,
+    "receivingTouchdowns": 10.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Sam Darnold": {
+   "team": "SEA",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "3912547",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 10,
+   "ppg": 13.9,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 12.67,
+   "score": 13.16,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.89,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 2060.0,
+    "passingTouchdowns": 17.0,
+    "interceptions": 11.0,
+    "sacks": 29.0,
+    "rushingYards": 106.0,
+    "rushingTouchdowns": 0.0
+   }
+  },
+  "Antoine Winfield Jr.": {
+   "team": "TB",
+   "pos": "S",
+   "group": "DB",
+   "espnId": "4034790",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 6,
+   "ppg": 6.5,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 2.6,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.59,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 35.0,
+    "sacks": 0.0,
+    "fumblesForced": 1.0,
+    "interceptions": 0.0,
+    "passesDefended": 1.0
+   }
+  },
+  "Tony Pollard": {
+   "team": "TEN",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "3916148",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 13,
+   "ppg": 14.28,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 14.05,
+   "score": 14.14,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.21,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 980.0,
+    "rushingTouchdowns": 7.0,
+    "receptions": 33.0,
+    "receivingYards": 171.0,
+    "receivingTouchdowns": 2.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Zaire Franklin": {
+   "team": "GB",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "3124005",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 8,
+   "ppg": 7.69,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 3.25,
+   "score": 5.03,
+   "groupMedianPPG": 9.88,
+   "multiplier": 0.67,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 54.0,
+    "sacks": 0.0,
+    "fumblesForced": 1.0,
+    "interceptions": 0.0,
+    "passesDefended": 1.0
+   }
+  },
+  "Aaron Rodgers": {
+   "team": "PIT",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": null,
+   "rosterStatus": "Not on an NFL roster",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.7,
+   "previous": 1.0,
+   "note": "unsigned or retired: set to 0.70",
+   "seasonTotals": {}
+  },
+  "Tua Tagovailoa": {
+   "team": "ATL",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": null,
+   "rosterStatus": "Not on an NFL roster",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.7,
+   "previous": 1.0,
+   "note": "unsigned or retired: set to 0.70",
+   "seasonTotals": {}
+  },
+  "Jared Goff": {
+   "team": "DET",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "3046779",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 18.99,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 19.26,
+   "score": 19.15,
+   "groupMedianPPG": 15.96,
+   "multiplier": 1.12,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 3573.0,
+    "passingTouchdowns": 24.0,
+    "interceptions": 5.0,
+    "sacks": 26.0,
+    "rushingYards": 59.0,
+    "rushingTouchdowns": 2.0
+   }
+  },
+  "Kirk Cousins": {
+   "team": "MIN",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "14880",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 14,
+   "ppg": 16.47,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 11.21,
+   "score": 13.31,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.9,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 3616.0,
+    "passingTouchdowns": 25.0,
+    "interceptions": 14.0,
+    "sacks": 20.0,
+    "rushingYards": 19.0,
+    "rushingTouchdowns": 2.0
+   }
+  },
+  "Geno Smith": {
+   "team": "NYJ",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "15864",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 14.06,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 13.08,
+   "score": 13.47,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.9,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 2816.0,
+    "passingTouchdowns": 17.0,
+    "interceptions": 3.0,
+    "sacks": 33.0,
+    "rushingYards": 82.0,
+    "rushingTouchdowns": 0.0
+   }
+  },
+  "Jameis Winston": {
+   "team": "NYG",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "2969939",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 12,
+   "ppg": 7.7,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 4.28,
+   "score": 5.65,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.54,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 1028.0,
+    "passingTouchdowns": 8.0,
+    "interceptions": 6.0,
+    "sacks": 17.0,
+    "rushingYards": 73.0,
+    "rushingTouchdowns": 4.0
+   }
+  },
+  "Daniel Jones": {
+   "team": "ATL",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "3917792",
+   "rosterStatus": "Practice Squad",
+   "injury": null,
+   "gp": 11,
+   "ppg": 8.8,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 1.3,
+   "score": 4.3,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "practice squad x0.75",
+   "seasonTotals": {
+    "passingYards": 1974.0,
+    "passingTouchdowns": 7.0,
+    "interceptions": 13.0,
+    "sacks": 27.0,
+    "rushingYards": 98.0,
+    "rushingTouchdowns": 1.0
+   }
+  },
+  "Justin Fields": {
+   "team": "KC",
+   "pos": "QB",
+   "group": "QB",
+   "espnId": "4362887",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 4,
+   "ppg": -0.08,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": -0.05,
+   "score": -0.06,
+   "groupMedianPPG": 15.96,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "passingYards": 0.0,
+    "passingTouchdowns": 0.0,
+    "interceptions": 0.0,
+    "sacks": 0.0,
+    "rushingYards": -3.0,
+    "rushingTouchdowns": 0.0
+   }
+  },
+  "Cooper Kupp": {
+   "team": "SEA",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "2977187",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 5.92,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 7.53,
+   "score": 6.89,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.92,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 29.0,
+    "receivingYards": 324.0,
+    "receivingTouchdowns": 5.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Brandon Aiyuk": {
+   "team": "WAS",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4360438",
+   "rosterStatus": "Practice Squad",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.75,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base; practice squad x0.75",
+   "seasonTotals": {}
+  },
+  "George Pickens": {
+   "team": "DAL",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4426354",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 12,
+   "ppg": 13.01,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 17.82,
+   "score": 15.9,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.52,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 65.0,
+    "receivingYards": 870.0,
+    "receivingTouchdowns": 6.0,
+    "rushingYards": 6.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Chris Godwin": {
+   "team": "TB",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "3116165",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 12,
+   "ppg": 4.67,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 3.15,
+   "score": 3.76,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.64,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 41.0,
+    "receivingYards": 345.0,
+    "receivingTouchdowns": 0.0,
+    "rushingYards": 30.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Tee Higgins": {
+   "team": "CIN",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4239993",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 11,
+   "ppg": 14.75,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 4.35,
+   "score": 8.51,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.04,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 58.0,
+    "receivingYards": 913.0,
+    "receivingTouchdowns": 7.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "DeVonta Smith": {
+   "team": "PHI",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4241478",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 8,
+   "ppg": 14.26,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 14.53,
+   "score": 14.42,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.43,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 46.0,
+    "receivingYards": 611.0,
+    "receivingTouchdowns": 5.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Deebo Samuel": {
+   "team": "SF",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "3126486",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 9,
+   "ppg": 12.01,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 7.83,
+   "score": 9.5,
+   "groupMedianPPG": 7.95,
+   "multiplier": 1.11,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 34.0,
+    "receivingYards": 424.0,
+    "receivingTouchdowns": 4.0,
+    "rushingYards": 207.0,
+    "rushingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jauan Jennings": {
+   "team": "MIN",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": null,
+   "rosterStatus": "Not on an NFL roster",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.7,
+   "previous": 1.0,
+   "note": "unsigned or retired: set to 0.70",
+   "seasonTotals": {}
+  },
+  "Mark Andrews": {
+   "team": "BAL",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "3116365",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 4.75,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 4.62,
+   "score": 4.67,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.8,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 45.0,
+    "receivingYards": 372.0,
+    "receivingTouchdowns": 1.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "T.J. Hockenson": {
+   "team": "MIN",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4036133",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 12,
+   "ppg": 9.06,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 10.1,
+   "score": 9.68,
+   "groupMedianPPG": 6.75,
+   "multiplier": 1.24,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 55.0,
+    "receivingYards": 572.0,
+    "receivingTouchdowns": 4.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jake Ferguson": {
+   "team": "DAL",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4242355",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 9,
+   "ppg": 5.01,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 0.0,
+   "score": 2.0,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.5,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 19.0,
+    "receivingYards": 136.0,
+    "receivingTouchdowns": 4.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "David Njoku": {
+   "team": "LAC",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "3123076",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 7,
+   "ppg": 3.21,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 3.2,
+   "score": 3.2,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.64,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 15.0,
+    "receivingYards": 150.0,
+    "receivingTouchdowns": 0.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "David Montgomery": {
+   "team": "HOU",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4035538",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 8,
+   "ppg": 8.46,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.43,
+   "score": 7.24,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.81,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 290.0,
+    "rushingTouchdowns": 2.0,
+    "receptions": 16.0,
+    "receivingYards": 127.0,
+    "receivingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Javonte Williams": {
+   "team": "DAL",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4361579",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 16.56,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 16.93,
+   "score": 16.78,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.34,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 892.0,
+    "rushingTouchdowns": 12.0,
+    "receptions": 34.0,
+    "receivingYards": 191.0,
+    "receivingTouchdowns": 3.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "James Conner": {
+   "team": "ARI",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "3045147",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Isiah Pacheco": {
+   "team": "DET",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4361529",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 1,
+   "ppg": 8.2,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 2.05,
+   "score": 4.51,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.61,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 57.0,
+    "rushingTouchdowns": 0.0,
+    "receptions": 1.0,
+    "receivingYards": 20.0,
+    "receivingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Travis Etienne Jr.": {
+   "team": "NO",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4239996",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 8,
+   "ppg": 8.95,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 10.82,
+   "score": 10.07,
+   "groupMedianPPG": 10.29,
+   "multiplier": 0.99,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 405.0,
+    "rushingTouchdowns": 1.0,
+    "receptions": 23.0,
+    "receivingYards": 136.0,
+    "receivingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "D'Andre Swift": {
+   "team": "CHI",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4259545",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 12,
+   "ppg": 15.16,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 10.03,
+   "score": 12.08,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.1,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 727.0,
+    "rushingTouchdowns": 11.0,
+    "receptions": 33.0,
+    "receivingYards": 267.0,
+    "receivingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Penei Sewell": {
+   "team": "DET",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4373825",
+   "rosterStatus": "Day-To-Day",
+   "injury": "Injured Reserve",
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 0.85,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base; injured reserve x0.85",
+   "seasonTotals": {}
+  },
+  "Lane Johnson": {
+   "team": "PHI",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": null,
+   "rosterStatus": "Not on an NFL roster",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 0.7,
+   "previous": 1.0,
+   "note": "unsigned or retired: set to 0.70",
+   "seasonTotals": {}
+  },
+  "Tristan Wirfs": {
+   "team": "TB",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4240589",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Trent Williams": {
+   "team": "SF",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "13241",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Tyler Smith": {
+   "team": "DAL",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4568652",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Danielle Hunter": {
+   "team": "HOU",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "2976560",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 9,
+   "ppg": 5.22,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 1.62,
+   "score": 3.06,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.81,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 21.0,
+    "sacks": 5.0,
+    "fumblesForced": 1.0,
+    "interceptions": 0.0,
+    "passesDefended": 5.0
+   }
+  },
+  "Fred Warner": {
+   "team": "SF",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "3138826",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 11.54,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 9.25,
+   "score": 10.17,
+   "groupMedianPPG": 9.88,
+   "multiplier": 1.02,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 117.0,
+    "sacks": 0.5,
+    "fumblesForced": 5.0,
+    "interceptions": 0.0,
+    "passesDefended": 6.0
+   }
+  },
+  "Kyle Hamilton": {
+   "team": "BAL",
+   "pos": "S",
+   "group": "DB",
+   "espnId": "4575517",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 9.65,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 10.25,
+   "score": 10.01,
+   "groupMedianPPG": 6.23,
+   "multiplier": 1.33,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 95.0,
+    "sacks": 0.0,
+    "fumblesForced": 1.0,
+    "interceptions": 1.0,
+    "passesDefended": 7.0
+   }
+  },
+  "Minkah Fitzpatrick": {
+   "team": "NYJ",
+   "pos": "S",
+   "group": "DB",
+   "espnId": "3925345",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 11,
+   "ppg": 8.32,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 7.0,
+   "score": 7.53,
+   "groupMedianPPG": 6.23,
+   "multiplier": 1.12,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 71.0,
+    "sacks": 0.5,
+    "fumblesForced": 0.0,
+    "interceptions": 2.0,
+    "passesDefended": 6.0
+   }
+  },
+  "Jalen Ramsey": {
+   "team": "PIT",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "3045373",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 7.54,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.88,
+   "score": 7.14,
+   "groupMedianPPG": 6.23,
+   "multiplier": 1.09,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 64.0,
+    "sacks": 2.0,
+    "fumblesForced": 2.0,
+    "interceptions": 1.0,
+    "passesDefended": 5.0
+   }
+  },
+  "Marlon Humphrey": {
+   "team": "BAL",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "3126356",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 12,
+   "ppg": 5.75,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    14
+   ],
+   "last4Avg": 4.62,
+   "score": 5.07,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.88,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 46.0,
+    "sacks": 0.0,
+    "fumblesForced": 2.0,
+    "interceptions": 0.0,
+    "passesDefended": 10.0
+   }
+  },
+  "Trent McDuffie": {
+   "team": "LAR",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4426405",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 10,
+   "ppg": 6.5,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 4.25,
+   "score": 5.15,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.89,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 37.0,
+    "sacks": 0.0,
+    "fumblesForced": 0.0,
+    "interceptions": 2.0,
+    "passesDefended": 11.0
+   }
+  },
+  "Kayvon Thibodeaux": {
+   "team": "NYG",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "4426326",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 4.0,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 5.25,
+   "score": 4.75,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.06,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 41.0,
+    "sacks": 1.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 1.0
+   }
+  },
+  "Rashan Gary": {
+   "team": "DAL",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "4046523",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 3.5,
+   "last4Weeks": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "last4Avg": 3.62,
+   "score": 3.57,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.89,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 35.0,
+    "sacks": 3.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Foyesade Oluokun": {
+   "team": "JAX",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "3050073",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 9.77,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 9.12,
+   "score": 9.38,
+   "groupMedianPPG": 9.88,
+   "multiplier": 0.97,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 99.0,
+    "sacks": 2.0,
+    "fumblesForced": 1.0,
+    "interceptions": 2.0,
+    "passesDefended": 3.0
+   }
+  },
+  "Patrick Queen": {
+   "team": "PIT",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "4242207",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 9.88,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 7.0,
+   "score": 8.15,
+   "groupMedianPPG": 9.88,
+   "multiplier": 0.89,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 96.0,
+    "sacks": 3.5,
+    "fumblesForced": 1.0,
+    "interceptions": 1.0,
+    "passesDefended": 5.0
+   }
+  },
+  "Vita Vea": {
+   "team": "TB",
+   "pos": "DT",
+   "group": "DL",
+   "espnId": "3134362",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 2.58,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 2.38,
+   "score": 2.46,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.71,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 23.0,
+    "sacks": 1.5,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 3.0
+   }
+  },
+  "Leonard Williams": {
+   "team": "SEA",
+   "pos": "DT",
+   "group": "DL",
+   "espnId": "2971622",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 11,
+   "ppg": 4.86,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 3.38,
+   "score": 3.97,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.95,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 34.0,
+    "sacks": 4.0,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 1.0
+   }
+  },
+  "Xavier McKinney": {
+   "team": "GB",
+   "pos": "S",
+   "group": "DB",
+   "espnId": "4241470",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 8.65,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 10.38,
+   "score": 9.69,
+   "groupMedianPPG": 6.23,
+   "multiplier": 1.3,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 62.0,
+    "sacks": 1.0,
+    "fumblesForced": 0.0,
+    "interceptions": 8.0,
+    "passesDefended": 9.0
+   }
+  },
+  "Jonathan Greenard": {
+   "team": "PHI",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "3916409",
+   "rosterStatus": "Day-To-Day",
+   "injury": "Injured Reserve",
+   "gp": 10,
+   "ppg": 2.45,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 3.38,
+   "score": 3.01,
+   "groupMedianPPG": 4.32,
+   "multiplier": 0.68,
+   "previous": 1.0,
+   "note": "injured reserve x0.85",
+   "seasonTotals": {
+    "totalTackles": 12.0,
+    "sacks": 2.0,
+    "fumblesForced": 2.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Nik Bonitto": {
+   "team": "DEN",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "4360259",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 4.92,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 5.5,
+   "score": 5.27,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.13,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 28.0,
+    "sacks": 7.0,
+    "fumblesForced": 2.0,
+    "interceptions": 0.0,
+    "passesDefended": 2.0
+   }
+  },
+  "Pat Freiermuth": {
+   "team": "PIT",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "4361411",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 7.85,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 6.28,
+   "score": 6.91,
+   "groupMedianPPG": 6.75,
+   "multiplier": 1.01,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 41.0,
+    "receivingYards": 390.0,
+    "receivingTouchdowns": 6.0,
+    "rushingYards": 6.0,
+    "rushingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Evan Engram": {
+   "team": "DEN",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "3051876",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 3.93,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 4.92,
+   "score": 4.52,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.79,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 24.0,
+    "receivingYards": 270.0,
+    "receivingTouchdowns": 1.0,
+    "rushingYards": 1.0,
+    "rushingTouchdowns": 1.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jordan Mailata": {
+   "team": "PHI",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4334215",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Keenan Allen": {
+   "team": "SF",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "15818",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 13,
+   "ppg": 7.78,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 7.85,
+   "score": 7.82,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.99,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 60.0,
+    "receivingYards": 591.0,
+    "receivingTouchdowns": 2.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Derek Stingley Jr.": {
+   "team": "HOU",
+   "pos": "CB",
+   "group": "DB",
+   "espnId": "4426434",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 4.85,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 5.5,
+   "score": 5.24,
+   "groupMedianPPG": 6.23,
+   "multiplier": 0.9,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 41.0,
+    "sacks": 0.0,
+    "fumblesForced": 1.0,
+    "interceptions": 1.0,
+    "passesDefended": 10.0
+   }
+  },
+  "Dallas Goedert": {
+   "team": "PHI",
+   "pos": "TE",
+   "group": "TE",
+   "espnId": "3121023",
+   "rosterStatus": "Active",
+   "injury": "Questionable",
+   "gp": 9,
+   "ppg": 7.13,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 1.42,
+   "score": 3.7,
+   "groupMedianPPG": 6.75,
+   "multiplier": 0.7,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 33.0,
+    "receivingYards": 355.0,
+    "receivingTouchdowns": 2.0,
+    "rushingYards": 2.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Rhamondre Stevenson": {
+   "team": "NE",
+   "pos": "RB",
+   "group": "RB",
+   "espnId": "4569173",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 12.22,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 15.03,
+   "score": 13.91,
+   "groupMedianPPG": 10.29,
+   "multiplier": 1.2,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "rushingYards": 638.0,
+    "rushingTouchdowns": 5.0,
+    "receptions": 39.0,
+    "receivingYards": 315.0,
+    "receivingTouchdowns": 3.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Romeo Doubs": {
+   "team": "NE",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4361432",
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 8,
+   "ppg": 7.74,
+   "last4Weeks": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 2.7,
+   "score": 4.72,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.73,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 19.0,
+    "receivingYards": 344.0,
+    "receivingTouchdowns": 3.0,
+    "rushingYards": 0.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Jessie Bates III": {
+   "team": "JAX",
+   "pos": "S",
+   "group": "DB",
+   "espnId": "3919512",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 8.77,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 8.12,
+   "score": 8.38,
+   "groupMedianPPG": 6.23,
+   "multiplier": 1.19,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 83.0,
+    "sacks": 1.0,
+    "fumblesForced": 4.0,
+    "interceptions": 1.0,
+    "passesDefended": 5.0
+   }
+  },
+  "Jaelan Phillips": {
+   "team": "CAR",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "4242975",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 10,
+   "ppg": 4.7,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 4.25,
+   "score": 4.43,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.02,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 26.0,
+    "sacks": 4.5,
+    "fumblesForced": 0.0,
+    "interceptions": 0.0,
+    "passesDefended": 0.0
+   }
+  },
+  "Christian Darrisaw": {
+   "team": "MIN",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4361985",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  },
+  "Alex Highsmith": {
+   "team": "PIT",
+   "pos": "DE",
+   "group": "DL",
+   "espnId": "4037333",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 12,
+   "ppg": 4.5,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 5.25,
+   "score": 4.95,
+   "groupMedianPPG": 4.32,
+   "multiplier": 1.09,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 24.0,
+    "sacks": 5.5,
+    "fumblesForced": 2.0,
+    "interceptions": 0.0,
+    "passesDefended": 2.0
+   }
+  },
+  "Nick Bolton": {
+   "team": "KC",
+   "pos": "LB",
+   "group": "LB",
+   "espnId": "4362759",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 13,
+   "ppg": 11.77,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 11.75,
+   "score": 11.76,
+   "groupMedianPPG": 9.88,
+   "multiplier": 1.11,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "totalTackles": 128.0,
+    "sacks": 1.0,
+    "fumblesForced": 2.0,
+    "interceptions": 0.0,
+    "passesDefended": 3.0
+   }
+  },
+  "Wan'Dale Robinson": {
+   "team": "TEN",
+   "pos": "WR",
+   "group": "WR",
+   "espnId": "4569587",
+   "rosterStatus": "Day-To-Day",
+   "injury": null,
+   "gp": 9,
+   "ppg": 6.92,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": 2.77,
+   "groupMedianPPG": 7.95,
+   "multiplier": 0.53,
+   "previous": 1.0,
+   "note": "",
+   "seasonTotals": {
+    "receptions": 38.0,
+    "receivingYards": 272.0,
+    "receivingTouchdowns": 3.0,
+    "rushingYards": 1.0,
+    "rushingTouchdowns": 0.0,
+    "fumblesForced": 0.0
+   }
+  },
+  "Darnell Wright": {
+   "team": "CHI",
+   "pos": "OT",
+   "group": "OL",
+   "espnId": "4426358",
+   "rosterStatus": "Active",
+   "injury": null,
+   "gp": 0,
+   "ppg": null,
+   "last4Weeks": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "last4Avg": 0.0,
+   "score": null,
+   "groupMedianPPG": null,
+   "multiplier": 1.0,
+   "previous": 1.0,
+   "note": "no game-log stats: 1.00 base",
+   "seasonTotals": {}
+  }
+ }
+}
