@@ -45,7 +45,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.56.00"; // visible version label
+const VERSION = "2.57.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -4086,6 +4086,7 @@ export default function GridironLegends() {
       {tab === "trade" ? (
       <Section heading="Trade with the Collector">
         <Text>Swap duplicate cards for players you need. Offers are matched to current market prices so every trade is fair. 1/1s and chase cards can't be traded.</Text>
+        <Text>The Collector looks at 2 to 4 of your players at a time and picks different players each day.</Text>
         <div className="gl-ach-slide" role="tablist" aria-label="Trade card filter">
           <button type="button" role="tab" aria-selected={tradeMode === "dup"} className="gl-ach-btn" onClick={() => { setTradeMode("dup"); setConfirmLastTrade(""); }}>Duplicates (2+)</button>
           <button type="button" role="tab" aria-selected={tradeMode === "all"} className="gl-ach-btn" onClick={() => { setTradeMode("all"); setConfirmLastTrade(""); }}>All tradeable</button>
@@ -4100,7 +4101,19 @@ export default function GridironLegends() {
             else map.set(key, { key, card: c, count: 1 });
           }
           const allStacks = Array.from(map.values()).sort((a, b) => b.count - a.count || cardVal(b.card) - cardVal(a.card));
-          const list = tradeMode === "dup" ? allStacks.filter((x) => x.count >= 2) : allStacks;
+          const modeList = tradeMode === "dup" ? allStacks.filter((x) => x.count >= 2) : allStacks;
+          // 2.57.00: the Collector only deals for 2-4 of your players at a time. One stack per player; the pick is seeded
+          // by the local day and the view, so it stays the same all day and rotates the next day.
+          const byPlayer = new Map<string, { key: string; card: Card; count: number }>();
+          for (const x of modeList) if (!byPlayer.has(x.card.playerId)) byPlayer.set(x.card.playerId, x);
+          const playerStacks = Array.from(byPlayer.values());
+          const daySeed = localDay() + "|" + tradeMode;
+          const want = 2 + (hashStr("trade-count|" + daySeed) % 3);
+          const list = playerStacks.length <= 2 ? playerStacks : playerStacks
+            .slice()
+            .sort((a, b) => hashStr(daySeed + "|" + a.card.playerId) - hashStr(daySeed + "|" + b.card.playerId) || (a.key < b.key ? -1 : 1))
+            .slice(0, Math.min(4, want, playerStacks.length))
+            .sort((a, b) => b.count - a.count || cardVal(b.card) - cardVal(a.card));
           const active = list.find((x) => x.key === tradeKey) ?? list[0] ?? null;
           const ownedIds = new Set(collection.map((c) => c.playerId));
           if (list.length === 0) {
@@ -4110,9 +4123,9 @@ export default function GridironLegends() {
           return (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <div>
-                <div style={{ fontSize: 12, fontWeight: 800, opacity: 0.85, marginBottom: 6 }}>1. Pick a card to offer ({list.length} {tradeMode === "dup" ? "duplicate stacks" : "stacks"})</div>
+                <div style={{ fontSize: 12, fontWeight: 800, opacity: 0.85, marginBottom: 6 }}>1. Pick a card to offer (the Collector wants {list.length} of your {tradeMode === "dup" ? "duplicate " : ""}players today)</div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 8, maxHeight: 240, overflowY: "auto", padding: 2 }}>
-                  {list.slice(0, 30).map((it) => {
+                  {list.map((it) => {
                     const pl = playerOf(it.card.playerId);
                     const sel = active?.key === it.key;
                     return (
