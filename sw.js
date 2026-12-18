@@ -1,5 +1,5 @@
-const CACHE = "gl-2026-v2.53.00";
-const PRECACHE = ["./", "./index.html", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./apple-touch-icon.png", "./favicon.png", "./icon-192-maskable.png", "./icon-512-maskable.png"];
+const CACHE = "gl-2026-v2.54.00";
+const PRECACHE = ["./", "./index.html", "./app.js?v=254", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./apple-touch-icon.png", "./favicon.png", "./icon-192-maskable.png", "./icon-512-maskable.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
@@ -45,10 +45,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  const freshReq = /\.(js|json)$/i.test(url.pathname) ? new Request(req, { cache: "no-cache" }) : req;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const fresh = await fetch(req);
+      const fresh = await fetch(freshReq);
       if (fresh && fresh.ok) await cache.put(req, fresh.clone());
       return fresh;
     } catch {

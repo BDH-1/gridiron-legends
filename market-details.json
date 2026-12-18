@@ -1,13 +1,13 @@
 {
- "asOf": "2026-12-16",
- "week": 14,
- "source": "ESPN 2026 regular-season game logs, rosters, schedules and injury report through week 14",
+ "asOf": "2026-12-18",
+ "week": 15,
+ "source": "ESPN 2026 regular-season game logs, rosters, schedules and injury report through week 15",
  "groupMedians": {
   "QB": 15.96,
   "RB": 10.29,
   "WR": 7.95,
   "TE": 6.75,
-  "DL": 4.32,
+  "DL": 4.42,
   "LB": 9.88,
   "DB": 6.23
  },
@@ -31,7 +31,7 @@
    "score": 6.49,
    "groupMedianPPG": 7.95,
    "multiplier": 0.89,
-   "previous": 1.0,
+   "previous": 0.89,
    "note": "",
    "seasonTotals": {
     "receptions": 24.0,
@@ -84,7 +84,7 @@
    "score": 7.69,
    "groupMedianPPG": 15.96,
    "multiplier": 0.65,
-   "previous": 1.0,
+   "previous": 0.65,
    "note": "",
    "seasonTotals": {
     "passingYards": 1905.0,
@@ -137,7 +137,7 @@
    "score": 14.0,
    "groupMedianPPG": 7.95,
    "multiplier": 1.4,
-   "previous": 1.0,
+   "previous": 1.4,
    "note": "",
    "seasonTotals": {
     "receptions": 66.0,
@@ -154,7 +154,7 @@
    "group": "DB",
    "espnId": "4601278",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Out",
    "gp": 12,
    "ppg": 3.5,
    "last4Weeks": [
@@ -166,9 +166,9 @@
    "last4Avg": 2.75,
    "score": 3.05,
    "groupMedianPPG": 6.23,
-   "multiplier": 0.65,
-   "previous": 1.0,
-   "note": "",
+   "multiplier": 0.6,
+   "previous": 0.65,
+   "note": "out x0.92",
    "seasonTotals": {
     "totalTackles": 31.0,
     "sacks": 0.0,
@@ -196,7 +196,7 @@
    "score": 6.19,
    "groupMedianPPG": 6.75,
    "multiplier": 0.95,
-   "previous": 1.0,
+   "previous": 0.95,
    "note": "",
    "seasonTotals": {
     "receptions": 42.0,
@@ -226,7 +226,7 @@
    "score": 2.92,
    "groupMedianPPG": 7.95,
    "multiplier": 0.55,
-   "previous": 1.0,
+   "previous": 0.55,
    "note": "",
    "seasonTotals": {
     "receptions": 27.0,
@@ -256,7 +256,7 @@
    "score": 19.79,
    "groupMedianPPG": 15.96,
    "multiplier": 1.14,
-   "previous": 1.0,
+   "previous": 1.14,
    "note": "",
    "seasonTotals": {
     "passingYards": 3522.0,
@@ -286,7 +286,7 @@
    "score": 14.17,
    "groupMedianPPG": 7.95,
    "multiplier": 1.41,
-   "previous": 1.0,
+   "previous": 1.41,
    "note": "",
    "seasonTotals": {
     "receptions": 71.0,
@@ -316,7 +316,7 @@
    "score": 18.79,
    "groupMedianPPG": 15.96,
    "multiplier": 1.1,
-   "previous": 1.0,
+   "previous": 1.1,
    "note": "",
    "seasonTotals": {
     "passingYards": 2528.0,
@@ -346,7 +346,7 @@
    "score": 14.16,
    "groupMedianPPG": 7.95,
    "multiplier": 1.41,
-   "previous": 1.0,
+   "previous": 1.41,
    "note": "",
    "seasonTotals": {
     "receptions": 51.0,
@@ -376,7 +376,7 @@
    "score": 9.94,
    "groupMedianPPG": 10.29,
    "multiplier": 0.98,
-   "previous": 1.0,
+   "previous": 0.98,
    "note": "",
    "seasonTotals": {
     "rushingYards": 580.0,
@@ -427,9 +427,9 @@
    ],
    "last4Avg": 4.38,
    "score": 4.72,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.05,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.04,
+   "previous": 1.05,
    "note": "",
    "seasonTotals": {
     "totalTackles": 33.0,
@@ -445,7 +445,7 @@
    "group": "RB",
    "espnId": "4685702",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Out",
    "gp": 11,
    "ppg": 10.25,
    "last4Weeks": [
@@ -457,9 +457,9 @@
    "last4Avg": 7.9,
    "score": 8.84,
    "groupMedianPPG": 10.29,
-   "multiplier": 0.91,
-   "previous": 1.0,
-   "note": "",
+   "multiplier": 0.84,
+   "previous": 0.91,
+   "note": "out x0.92",
    "seasonTotals": {
     "rushingYards": 522.0,
     "rushingTouchdowns": 4.0,
@@ -509,9 +509,9 @@
    ],
    "last4Avg": 1.62,
    "score": 1.49,
-   "groupMedianPPG": 4.32,
-   "multiplier": 0.53,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 0.52,
+   "previous": 0.53,
    "note": "",
    "seasonTotals": {
     "totalTackles": 5.0,
@@ -540,7 +540,7 @@
    "score": 1.68,
    "groupMedianPPG": 7.95,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "receptions": 12.0,
@@ -570,7 +570,7 @@
    "score": 1.13,
    "groupMedianPPG": 9.88,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "totalTackles": 12.0,
@@ -622,7 +622,7 @@
    "score": 0.94,
    "groupMedianPPG": 6.23,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "totalTackles": 11.0,
@@ -651,7 +651,7 @@
    "score": 0.88,
    "groupMedianPPG": 7.95,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "receptions": 4.0,
@@ -681,7 +681,7 @@
    "score": 5.0,
    "groupMedianPPG": 9.88,
    "multiplier": 0.66,
-   "previous": 1.0,
+   "previous": 0.66,
    "note": "",
    "seasonTotals": {
     "totalTackles": 30.0,
@@ -710,7 +710,7 @@
    "score": 8.7,
    "groupMedianPPG": 6.23,
    "multiplier": 1.22,
-   "previous": 1.0,
+   "previous": 1.22,
    "note": "",
    "seasonTotals": {
     "totalTackles": 72.0,
@@ -739,7 +739,7 @@
    "score": 5.56,
    "groupMedianPPG": 6.23,
    "multiplier": 0.93,
-   "previous": 1.0,
+   "previous": 0.93,
    "note": "",
    "seasonTotals": {
     "totalTackles": 59.0,
@@ -755,7 +755,7 @@
    "group": "WR",
    "espnId": "4597500",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Active",
    "gp": 9,
    "ppg": 8.06,
    "last4Weeks": [
@@ -768,7 +768,7 @@
    "score": 8.02,
    "groupMedianPPG": 7.95,
    "multiplier": 1.01,
-   "previous": 1.0,
+   "previous": 1.01,
    "note": "",
    "seasonTotals": {
     "receptions": 25.0,
@@ -796,9 +796,9 @@
    ],
    "last4Avg": 4.25,
    "score": 4.15,
-   "groupMedianPPG": 4.32,
-   "multiplier": 0.98,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 0.96,
+   "previous": 0.98,
    "note": "",
    "seasonTotals": {
     "totalTackles": 30.0,
@@ -827,7 +827,7 @@
    "score": 3.01,
    "groupMedianPPG": 7.95,
    "multiplier": 0.56,
-   "previous": 1.0,
+   "previous": 0.56,
    "note": "",
    "seasonTotals": {
     "receptions": 16.0,
@@ -857,7 +857,7 @@
    "score": 1.75,
    "groupMedianPPG": 7.95,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "receptions": 12.0,
@@ -887,7 +887,7 @@
    "score": 4.77,
    "groupMedianPPG": 7.95,
    "multiplier": 0.74,
-   "previous": 1.0,
+   "previous": 0.74,
    "note": "",
    "seasonTotals": {
     "receptions": 38.0,
@@ -917,7 +917,7 @@
    "score": 6.52,
    "groupMedianPPG": 7.95,
    "multiplier": 0.89,
-   "previous": 1.0,
+   "previous": 0.89,
    "note": "",
    "seasonTotals": {
     "receptions": 45.0,
@@ -947,7 +947,7 @@
    "score": 13.84,
    "groupMedianPPG": 10.29,
    "multiplier": 1.19,
-   "previous": 1.0,
+   "previous": 1.19,
    "note": "",
    "seasonTotals": {
     "rushingYards": 555.0,
@@ -977,7 +977,7 @@
    "score": 6.1,
    "groupMedianPPG": 7.95,
    "multiplier": 0.85,
-   "previous": 1.0,
+   "previous": 0.85,
    "note": "",
    "seasonTotals": {
     "receptions": 19.0,
@@ -995,23 +995,23 @@
    "espnId": "4612826",
    "rosterStatus": "Active",
    "injury": "Active",
-   "gp": 10,
-   "ppg": 9.53,
+   "gp": 11,
+   "ppg": 8.92,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
-   "last4Avg": 13.05,
-   "score": 11.64,
+   "last4Avg": 9.2,
+   "score": 9.09,
    "groupMedianPPG": 7.95,
-   "multiplier": 1.26,
-   "previous": 1.0,
+   "multiplier": 1.08,
+   "previous": 1.26,
    "note": "",
    "seasonTotals": {
-    "receptions": 36.0,
-    "receivingYards": 533.0,
+    "receptions": 39.0,
+    "receivingYards": 566.0,
     "receivingTouchdowns": 4.0,
     "rushingYards": 0.0,
     "rushingTouchdowns": 0.0,
@@ -1025,25 +1025,25 @@
    "espnId": "4685382",
    "rosterStatus": "Active",
    "injury": "Active",
-   "gp": 13,
-   "ppg": 9.67,
+   "gp": 14,
+   "ppg": 9.45,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
-   "last4Avg": 11.5,
-   "score": 10.77,
+   "last4Avg": 10.7,
+   "score": 10.2,
    "groupMedianPPG": 10.29,
-   "multiplier": 1.03,
-   "previous": 1.0,
+   "multiplier": 0.99,
+   "previous": 1.03,
    "note": "",
    "seasonTotals": {
-    "rushingYards": 764.0,
+    "rushingYards": 808.0,
     "rushingTouchdowns": 6.0,
-    "receptions": 16.0,
-    "receivingYards": 93.0,
+    "receptions": 20.0,
+    "receivingYards": 115.0,
     "receivingTouchdowns": 0.0,
     "fumblesForced": 0.0
    }
@@ -1054,7 +1054,7 @@
    "group": "DL",
    "espnId": "4578085",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Active",
    "gp": 13,
    "ppg": 3.0,
    "last4Weeks": [
@@ -1065,9 +1065,9 @@
    ],
    "last4Avg": 4.12,
    "score": 3.67,
-   "groupMedianPPG": 4.32,
-   "multiplier": 0.91,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 0.89,
+   "previous": 0.91,
    "note": "",
    "seasonTotals": {
     "totalTackles": 27.0,
@@ -1096,7 +1096,7 @@
    "score": 15.5,
    "groupMedianPPG": 10.29,
    "multiplier": 1.28,
-   "previous": 1.0,
+   "previous": 1.28,
    "note": "",
    "seasonTotals": {
     "rushingYards": 931.0,
@@ -1113,7 +1113,7 @@
    "group": "LB",
    "espnId": "4431586",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Active",
    "gp": 12,
    "ppg": 6.21,
    "last4Weeks": [
@@ -1126,7 +1126,7 @@
    "score": 7.28,
    "groupMedianPPG": 9.88,
    "multiplier": 0.83,
-   "previous": 1.0,
+   "previous": 0.83,
    "note": "",
    "seasonTotals": {
     "totalTackles": 36.0,
@@ -1155,7 +1155,7 @@
    "score": 3.26,
    "groupMedianPPG": 10.29,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "rushingYards": 71.0,
@@ -1185,7 +1185,7 @@
    "score": 12.49,
    "groupMedianPPG": 15.96,
    "multiplier": 0.86,
-   "previous": 1.0,
+   "previous": 0.86,
    "note": "",
    "seasonTotals": {
     "passingYards": 1760.0,
@@ -1215,7 +1215,7 @@
    "score": 4.26,
    "groupMedianPPG": 7.95,
    "multiplier": 0.69,
-   "previous": 1.0,
+   "previous": 0.69,
    "note": "",
    "seasonTotals": {
     "receptions": 26.0,
@@ -1245,7 +1245,7 @@
    "score": 7.82,
    "groupMedianPPG": 15.96,
    "multiplier": 0.6,
-   "previous": 1.0,
+   "previous": 0.6,
    "note": "out x0.92",
    "seasonTotals": {
     "passingYards": 2330.0,
@@ -1262,7 +1262,7 @@
    "group": "OL",
    "espnId": "4685298",
    "rosterStatus": "Active",
-   "injury": null,
+   "injury": "Questionable",
    "gp": 0,
    "ppg": null,
    "last4Weeks": [
@@ -1298,7 +1298,7 @@
    "score": 10.1,
    "groupMedianPPG": 15.96,
    "multiplier": 0.76,
-   "previous": 1.0,
+   "previous": 0.76,
    "note": "",
    "seasonTotals": {
     "passingYards": 441.0,
@@ -1328,7 +1328,7 @@
    "score": 6.14,
    "groupMedianPPG": 6.23,
    "multiplier": 0.99,
-   "previous": 1.0,
+   "previous": 0.99,
    "note": "",
    "seasonTotals": {
     "totalTackles": 54.0,
@@ -1357,7 +1357,7 @@
    "score": 5.48,
    "groupMedianPPG": 15.96,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "injured reserve x0.85",
    "seasonTotals": {
     "passingYards": 250.0,
@@ -1387,7 +1387,7 @@
    "score": 1.81,
    "groupMedianPPG": 10.29,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "rushingYards": 60.0,
@@ -1417,7 +1417,7 @@
    "score": 8.3,
    "groupMedianPPG": 10.29,
    "multiplier": 0.88,
-   "previous": 1.0,
+   "previous": 0.88,
    "note": "",
    "seasonTotals": {
     "rushingYards": 829.0,
@@ -1470,7 +1470,7 @@
    "score": 8.01,
    "groupMedianPPG": 6.23,
    "multiplier": 1.16,
-   "previous": 1.0,
+   "previous": 1.16,
    "note": "",
    "seasonTotals": {
     "totalTackles": 74.0,
@@ -1499,7 +1499,7 @@
    "score": 5.42,
    "groupMedianPPG": 6.23,
    "multiplier": 0.92,
-   "previous": 1.0,
+   "previous": 0.92,
    "note": "",
    "seasonTotals": {
     "totalTackles": 52.0,
@@ -1528,7 +1528,7 @@
    "score": 9.54,
    "groupMedianPPG": 9.88,
    "multiplier": 0.98,
-   "previous": 1.0,
+   "previous": 0.98,
    "note": "",
    "seasonTotals": {
     "totalTackles": 118.0,
@@ -1557,7 +1557,7 @@
    "score": 2.63,
    "groupMedianPPG": 10.29,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "rushingYards": 239.0,
@@ -1578,10 +1578,10 @@
    "gp": 0,
    "ppg": null,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
    "last4Avg": 0.0,
    "score": null,
@@ -1601,10 +1601,10 @@
    "gp": 0,
    "ppg": null,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
    "last4Avg": 0.0,
    "score": null,
@@ -1631,9 +1631,9 @@
    ],
    "last4Avg": 8.0,
    "score": 7.26,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.37,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.35,
+   "previous": 1.37,
    "note": "",
    "seasonTotals": {
     "totalTackles": 51.0,
@@ -1662,7 +1662,7 @@
    "score": 6.03,
    "groupMedianPPG": 6.75,
    "multiplier": 0.93,
-   "previous": 1.0,
+   "previous": 0.93,
    "note": "",
    "seasonTotals": {
     "receptions": 32.0,
@@ -1679,7 +1679,7 @@
    "group": "RB",
    "espnId": "4596448",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Out",
    "gp": 13,
    "ppg": 17.03,
    "last4Weeks": [
@@ -1691,9 +1691,9 @@
    "last4Avg": 18.32,
    "score": 17.8,
    "groupMedianPPG": 10.29,
-   "multiplier": 1.39,
-   "previous": 1.0,
-   "note": "",
+   "multiplier": 1.28,
+   "previous": 1.39,
+   "note": "out x0.92",
    "seasonTotals": {
     "rushingYards": 1170.0,
     "rushingTouchdowns": 10.0,
@@ -1722,7 +1722,7 @@
    "score": 8.66,
    "groupMedianPPG": 7.95,
    "multiplier": 1.05,
-   "previous": 1.0,
+   "previous": 1.05,
    "note": "",
    "seasonTotals": {
     "receptions": 50.0,
@@ -1752,7 +1752,7 @@
    "score": 20.96,
    "groupMedianPPG": 15.96,
    "multiplier": 1.18,
-   "previous": 1.0,
+   "previous": 1.18,
    "note": "",
    "seasonTotals": {
     "passingYards": 2756.0,
@@ -1782,7 +1782,7 @@
    "score": 1.31,
    "groupMedianPPG": 10.29,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "rushingYards": 94.0,
@@ -1810,9 +1810,9 @@
    ],
    "last4Avg": 3.5,
    "score": 3.3,
-   "groupMedianPPG": 4.32,
-   "multiplier": 0.85,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 0.84,
+   "previous": 0.85,
    "note": "",
    "seasonTotals": {
     "totalTackles": 13.0,
@@ -1841,7 +1841,7 @@
    "score": 1.11,
    "groupMedianPPG": 6.75,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "receptions": 7.0,
@@ -1871,7 +1871,7 @@
    "score": 4.22,
    "groupMedianPPG": 7.95,
    "multiplier": 0.68,
-   "previous": 1.0,
+   "previous": 0.68,
    "note": "",
    "seasonTotals": {
     "receptions": 51.0,
@@ -1888,7 +1888,7 @@
    "group": "TE",
    "espnId": "4360248",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Active",
    "gp": 13,
    "ppg": 5.97,
    "last4Weeks": [
@@ -1901,7 +1901,7 @@
    "score": 5.26,
    "groupMedianPPG": 6.75,
    "multiplier": 0.86,
-   "previous": 1.0,
+   "previous": 0.86,
    "note": "",
    "seasonTotals": {
     "receptions": 39.0,
@@ -1931,7 +1931,7 @@
    "score": 10.92,
    "groupMedianPPG": 6.75,
    "multiplier": 1.33,
-   "previous": 1.0,
+   "previous": 1.33,
    "note": "",
    "seasonTotals": {
     "receptions": 71.0,
@@ -1961,7 +1961,7 @@
    "score": 0.8,
    "groupMedianPPG": 10.29,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "rushingYards": 67.0,
@@ -1978,7 +1978,7 @@
    "group": "WR",
    "espnId": "4430034",
    "rosterStatus": "Day-To-Day",
-   "injury": null,
+   "injury": "Injured Reserve",
    "gp": 5,
    "ppg": 1.48,
    "last4Weeks": [
@@ -1991,8 +1991,8 @@
    "score": 0.59,
    "groupMedianPPG": 7.95,
    "multiplier": 0.5,
-   "previous": 1.0,
-   "note": "",
+   "previous": 0.5,
+   "note": "injured reserve x0.85",
    "seasonTotals": {
     "receptions": 2.0,
     "receivingYards": 64.0,
@@ -2008,7 +2008,7 @@
    "group": "DL",
    "espnId": "4429014",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Active",
    "gp": 13,
    "ppg": 4.15,
    "last4Weeks": [
@@ -2019,8 +2019,8 @@
    ],
    "last4Avg": 4.38,
    "score": 4.29,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 0.98,
    "previous": 1.0,
    "note": "",
    "seasonTotals": {
@@ -2050,7 +2050,7 @@
    "score": 3.05,
    "groupMedianPPG": 7.95,
    "multiplier": 0.56,
-   "previous": 1.0,
+   "previous": 0.56,
    "note": "",
    "seasonTotals": {
     "receptions": 8.0,
@@ -2080,7 +2080,7 @@
    "score": 9.49,
    "groupMedianPPG": 15.96,
    "multiplier": 0.73,
-   "previous": 1.0,
+   "previous": 0.73,
    "note": "",
    "seasonTotals": {
     "passingYards": 743.0,
@@ -2110,7 +2110,7 @@
    "score": 1.13,
    "groupMedianPPG": 6.75,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "receptions": 6.0,
@@ -2140,7 +2140,7 @@
    "score": 2.38,
    "groupMedianPPG": 7.95,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "receptions": 14.0,
@@ -2170,7 +2170,7 @@
    "score": 7.49,
    "groupMedianPPG": 6.75,
    "multiplier": 1.06,
-   "previous": 1.0,
+   "previous": 1.06,
    "note": "",
    "seasonTotals": {
     "receptions": 49.0,
@@ -2223,7 +2223,7 @@
    "score": 6.02,
    "groupMedianPPG": 7.95,
    "multiplier": 0.85,
-   "previous": 1.0,
+   "previous": 0.85,
    "note": "",
    "seasonTotals": {
     "receptions": 22.0,
@@ -2253,7 +2253,7 @@
    "score": 10.16,
    "groupMedianPPG": 15.96,
    "multiplier": 0.76,
-   "previous": 1.0,
+   "previous": 0.76,
    "note": "",
    "seasonTotals": {
     "passingYards": 416.0,
@@ -2283,7 +2283,7 @@
    "score": 1.36,
    "groupMedianPPG": 10.29,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "rushingYards": 96.0,
@@ -2313,7 +2313,7 @@
    "score": 2.73,
    "groupMedianPPG": 9.88,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "totalTackles": 18.0,
@@ -2342,7 +2342,7 @@
    "score": 6.2,
    "groupMedianPPG": 6.75,
    "multiplier": 0.95,
-   "previous": 1.0,
+   "previous": 0.95,
    "note": "",
    "seasonTotals": {
     "receptions": 50.0,
@@ -2363,10 +2363,10 @@
    "gp": 0,
    "ppg": null,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
    "last4Avg": 0.0,
    "score": null,
@@ -2382,7 +2382,7 @@
    "group": "RB",
    "espnId": "4430737",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Active",
    "gp": 13,
    "ppg": 12.72,
    "last4Weeks": [
@@ -2395,7 +2395,7 @@
    "score": 8.72,
    "groupMedianPPG": 10.29,
    "multiplier": 0.91,
-   "previous": 1.0,
+   "previous": 0.91,
    "note": "",
    "seasonTotals": {
     "rushingYards": 711.0,
@@ -2425,7 +2425,7 @@
    "score": 7.58,
    "groupMedianPPG": 7.95,
    "multiplier": 0.97,
-   "previous": 1.0,
+   "previous": 0.97,
    "note": "",
    "seasonTotals": {
     "receptions": 47.0,
@@ -2455,7 +2455,7 @@
    "score": 1.52,
    "groupMedianPPG": 7.95,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "receptions": 17.0,
@@ -2485,7 +2485,7 @@
    "score": 2.09,
    "groupMedianPPG": 10.29,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "injured reserve x0.85",
    "seasonTotals": {
     "rushingYards": 203.0,
@@ -2538,7 +2538,7 @@
    "score": 4.47,
    "groupMedianPPG": 9.88,
    "multiplier": 0.62,
-   "previous": 1.0,
+   "previous": 0.62,
    "note": "",
    "seasonTotals": {
     "totalTackles": 33.0,
@@ -2584,7 +2584,7 @@
    "group": "DL",
    "espnId": "4685759",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Active",
    "gp": 13,
    "ppg": 7.88,
    "last4Weeks": [
@@ -2595,9 +2595,9 @@
    ],
    "last4Avg": 10.62,
    "score": 9.52,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.61,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.58,
+   "previous": 1.61,
    "note": "",
    "seasonTotals": {
     "totalTackles": 38.0,
@@ -2637,26 +2637,26 @@
    "espnId": "4361741",
    "rosterStatus": "Active",
    "injury": "Active",
-   "gp": 12,
-   "ppg": 22.5,
+   "gp": 13,
+   "ppg": 22.66,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
-   "last4Avg": 17.75,
-   "score": 19.65,
+   "last4Avg": 18.34,
+   "score": 20.07,
    "groupMedianPPG": 15.96,
-   "multiplier": 1.13,
-   "previous": 1.0,
+   "multiplier": 1.15,
+   "previous": 1.13,
    "note": "",
    "seasonTotals": {
-    "passingYards": 3149.0,
-    "passingTouchdowns": 29.0,
-    "interceptions": 5.0,
-    "sacks": 18.0,
-    "rushingYards": 260.0,
+    "passingYards": 3476.0,
+    "passingTouchdowns": 32.0,
+    "interceptions": 6.0,
+    "sacks": 20.0,
+    "rushingYards": 275.0,
     "rushingTouchdowns": 2.0
    }
   },
@@ -2679,7 +2679,7 @@
    "score": 12.37,
    "groupMedianPPG": 10.29,
    "multiplier": 1.12,
-   "previous": 1.0,
+   "previous": 1.12,
    "note": "",
    "seasonTotals": {
     "rushingYards": 991.0,
@@ -2696,7 +2696,7 @@
    "group": "RB",
    "espnId": "4697815",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Active",
    "gp": 12,
    "ppg": 5.96,
    "last4Weeks": [
@@ -2709,7 +2709,7 @@
    "score": 3.15,
    "groupMedianPPG": 10.29,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "rushingYards": 308.0,
@@ -2762,7 +2762,7 @@
    "score": 3.37,
    "groupMedianPPG": 10.29,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "injured reserve x0.85",
    "seasonTotals": {
     "rushingYards": 211.0,
@@ -2792,7 +2792,7 @@
    "score": 4.11,
    "groupMedianPPG": 6.75,
    "multiplier": 0.68,
-   "previous": 1.0,
+   "previous": 0.68,
    "note": "out x0.92",
    "seasonTotals": {
     "receptions": 41.0,
@@ -2822,7 +2822,7 @@
    "score": 8.39,
    "groupMedianPPG": 7.95,
    "multiplier": 1.03,
-   "previous": 1.0,
+   "previous": 1.03,
    "note": "",
    "seasonTotals": {
     "receptions": 61.0,
@@ -2852,7 +2852,7 @@
    "score": 5.78,
    "groupMedianPPG": 6.75,
    "multiplier": 0.91,
-   "previous": 1.0,
+   "previous": 0.91,
    "note": "",
    "seasonTotals": {
     "receptions": 50.0,
@@ -2882,7 +2882,7 @@
    "score": 14.99,
    "groupMedianPPG": 7.95,
    "multiplier": 1.46,
-   "previous": 1.0,
+   "previous": 1.46,
    "note": "",
    "seasonTotals": {
     "receptions": 69.0,
@@ -2935,7 +2935,7 @@
    "score": 5.29,
    "groupMedianPPG": 6.75,
    "multiplier": 0.86,
-   "previous": 1.0,
+   "previous": 0.86,
    "note": "",
    "seasonTotals": {
     "receptions": 31.0,
@@ -2953,22 +2953,22 @@
    "espnId": "4685623",
    "rosterStatus": "Active",
    "injury": null,
-   "gp": 9,
-   "ppg": 2.72,
+   "gp": 10,
+   "ppg": 2.65,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
    "last4Avg": 2.75,
-   "score": 2.74,
-   "groupMedianPPG": 4.32,
-   "multiplier": 0.76,
-   "previous": 1.0,
+   "score": 2.71,
+   "groupMedianPPG": 4.42,
+   "multiplier": 0.75,
+   "previous": 0.76,
    "note": "",
    "seasonTotals": {
-    "totalTackles": 16.0,
+    "totalTackles": 18.0,
     "sacks": 2.5,
     "fumblesForced": 0.0,
     "interceptions": 0.0,
@@ -2981,7 +2981,7 @@
    "group": "OL",
    "espnId": "4685260",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Active",
    "gp": 0,
    "ppg": null,
    "last4Weeks": [
@@ -3017,7 +3017,7 @@
    "score": 11.08,
    "groupMedianPPG": 15.96,
    "multiplier": 0.74,
-   "previous": 1.0,
+   "previous": 0.74,
    "note": "out x0.92",
    "seasonTotals": {
     "passingYards": 2633.0,
@@ -3070,7 +3070,7 @@
    "score": 0.0,
    "groupMedianPPG": 15.96,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "passingYards": 0.0,
@@ -3100,7 +3100,7 @@
    "score": 6.42,
    "groupMedianPPG": 10.29,
    "multiplier": 0.75,
-   "previous": 1.0,
+   "previous": 0.75,
    "note": "",
    "seasonTotals": {
     "rushingYards": 628.0,
@@ -3130,7 +3130,7 @@
    "score": 8.08,
    "groupMedianPPG": 10.29,
    "multiplier": 0.86,
-   "previous": 1.0,
+   "previous": 0.86,
    "note": "",
    "seasonTotals": {
     "rushingYards": 119.0,
@@ -3170,21 +3170,21 @@
    "group": "WR",
    "espnId": "4686612",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Out",
    "gp": 11,
    "ppg": 5.65,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
-   "last4Avg": 3.6,
-   "score": 4.42,
+   "last4Avg": 2.65,
+   "score": 3.85,
    "groupMedianPPG": 7.95,
-   "multiplier": 0.7,
-   "previous": 1.0,
-   "note": "",
+   "multiplier": 0.6,
+   "previous": 0.7,
+   "note": "out x0.92",
    "seasonTotals": {
     "receptions": 36.0,
     "receivingYards": 442.0,
@@ -3213,7 +3213,7 @@
    "score": 10.28,
    "groupMedianPPG": 6.75,
    "multiplier": 1.29,
-   "previous": 1.0,
+   "previous": 1.29,
    "note": "",
    "seasonTotals": {
     "receptions": 61.0,
@@ -3243,7 +3243,7 @@
    "score": 11.14,
    "groupMedianPPG": 9.88,
    "multiplier": 1.07,
-   "previous": 1.0,
+   "previous": 1.07,
    "note": "",
    "seasonTotals": {
     "totalTackles": 120.0,
@@ -3272,7 +3272,7 @@
    "score": 7.22,
    "groupMedianPPG": 6.23,
    "multiplier": 1.09,
-   "previous": 1.0,
+   "previous": 1.09,
    "note": "",
    "seasonTotals": {
     "totalTackles": 81.0,
@@ -3301,7 +3301,7 @@
    "score": 1.96,
    "groupMedianPPG": 6.23,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "totalTackles": 37.0,
@@ -3330,7 +3330,7 @@
    "score": 2.3,
    "groupMedianPPG": 6.23,
    "multiplier": 0.55,
-   "previous": 1.0,
+   "previous": 0.55,
    "note": "",
    "seasonTotals": {
     "totalTackles": 8.0,
@@ -3357,9 +3357,9 @@
    ],
    "last4Avg": 5.12,
    "score": 4.73,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.06,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.04,
+   "previous": 1.06,
    "note": "",
    "seasonTotals": {
     "totalTackles": 33.0,
@@ -3386,9 +3386,9 @@
    ],
    "last4Avg": 0.25,
    "score": 0.43,
-   "groupMedianPPG": 4.32,
+   "groupMedianPPG": 4.42,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "totalTackles": 4.0,
@@ -3417,7 +3417,7 @@
    "score": 5.53,
    "groupMedianPPG": 6.23,
    "multiplier": 0.93,
-   "previous": 1.0,
+   "previous": 0.93,
    "note": "",
    "seasonTotals": {
     "totalTackles": 52.0,
@@ -3446,7 +3446,7 @@
    "score": 0.06,
    "groupMedianPPG": 7.95,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "receptions": 1.0,
@@ -3476,7 +3476,7 @@
    "score": 1.49,
    "groupMedianPPG": 6.23,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "totalTackles": 23.0,
@@ -3505,7 +3505,7 @@
    "score": 3.97,
    "groupMedianPPG": 9.88,
    "multiplier": 0.58,
-   "previous": 1.0,
+   "previous": 0.58,
    "note": "",
    "seasonTotals": {
     "totalTackles": 35.0,
@@ -3580,7 +3580,7 @@
    "score": 1.14,
    "groupMedianPPG": 6.75,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "receptions": 6.0,
@@ -3610,7 +3610,7 @@
    "score": 6.6,
    "groupMedianPPG": 6.23,
    "multiplier": 1.04,
-   "previous": 1.0,
+   "previous": 1.04,
    "note": "",
    "seasonTotals": {
     "totalTackles": 74.0,
@@ -3639,7 +3639,7 @@
    "score": 2.99,
    "groupMedianPPG": 6.23,
    "multiplier": 0.64,
-   "previous": 1.0,
+   "previous": 0.64,
    "note": "",
    "seasonTotals": {
     "totalTackles": 33.0,
@@ -3668,7 +3668,7 @@
    "score": 2.42,
    "groupMedianPPG": 7.95,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "receptions": 3.0,
@@ -3698,7 +3698,7 @@
    "score": 4.24,
    "groupMedianPPG": 6.75,
    "multiplier": 0.76,
-   "previous": 1.0,
+   "previous": 0.76,
    "note": "",
    "seasonTotals": {
     "receptions": 40.0,
@@ -3728,7 +3728,7 @@
    "score": 3.52,
    "groupMedianPPG": 9.88,
    "multiplier": 0.54,
-   "previous": 1.0,
+   "previous": 0.54,
    "note": "",
    "seasonTotals": {
     "totalTackles": 57.0,
@@ -3757,7 +3757,7 @@
    "score": 6.52,
    "groupMedianPPG": 7.95,
    "multiplier": 0.89,
-   "previous": 1.0,
+   "previous": 0.89,
    "note": "",
    "seasonTotals": {
     "receptions": 52.0,
@@ -3787,7 +3787,7 @@
    "score": 14.05,
    "groupMedianPPG": 7.95,
    "multiplier": 1.41,
-   "previous": 1.0,
+   "previous": 1.41,
    "note": "",
    "seasonTotals": {
     "receptions": 66.0,
@@ -3817,7 +3817,7 @@
    "score": 9.22,
    "groupMedianPPG": 6.23,
    "multiplier": 1.27,
-   "previous": 1.0,
+   "previous": 1.27,
    "note": "",
    "seasonTotals": {
     "totalTackles": 48.0,
@@ -3846,7 +3846,7 @@
    "score": 9.05,
    "groupMedianPPG": 10.29,
    "multiplier": 0.93,
-   "previous": 1.0,
+   "previous": 0.93,
    "note": "",
    "seasonTotals": {
     "rushingYards": 898.0,
@@ -3863,7 +3863,7 @@
    "group": "RB",
    "espnId": "4426385",
    "rosterStatus": "Active",
-   "injury": "Active",
+   "injury": "Questionable",
    "gp": 6,
    "ppg": 12.13,
    "last4Weeks": [
@@ -3876,7 +3876,7 @@
    "score": 13.74,
    "groupMedianPPG": 10.29,
    "multiplier": 1.19,
-   "previous": 1.0,
+   "previous": 1.19,
    "note": "",
    "seasonTotals": {
     "rushingYards": 428.0,
@@ -3906,7 +3906,7 @@
    "score": 2.93,
    "groupMedianPPG": 7.95,
    "multiplier": 0.55,
-   "previous": 1.0,
+   "previous": 0.55,
    "note": "",
    "seasonTotals": {
     "receptions": 19.0,
@@ -3936,7 +3936,7 @@
    "score": 12.37,
    "groupMedianPPG": 15.96,
    "multiplier": 0.86,
-   "previous": 1.0,
+   "previous": 0.86,
    "note": "",
    "seasonTotals": {
     "passingYards": 843.0,
@@ -3966,7 +3966,7 @@
    "score": 9.98,
    "groupMedianPPG": 9.88,
    "multiplier": 1.01,
-   "previous": 1.0,
+   "previous": 1.01,
    "note": "",
    "seasonTotals": {
     "totalTackles": 60.0,
@@ -3995,7 +3995,7 @@
    "score": 3.19,
    "groupMedianPPG": 10.29,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "injured reserve x0.85",
    "seasonTotals": {
     "rushingYards": 268.0,
@@ -4025,7 +4025,7 @@
    "score": 16.88,
    "groupMedianPPG": 7.95,
    "multiplier": 1.57,
-   "previous": 1.0,
+   "previous": 1.57,
    "note": "",
    "seasonTotals": {
     "receptions": 56.0,
@@ -4055,7 +4055,7 @@
    "score": 10.36,
    "groupMedianPPG": 9.88,
    "multiplier": 1.03,
-   "previous": 1.0,
+   "previous": 1.03,
    "note": "",
    "seasonTotals": {
     "totalTackles": 113.0,
@@ -4084,7 +4084,7 @@
    "score": 3.75,
    "groupMedianPPG": 6.23,
    "multiplier": 0.74,
-   "previous": 1.0,
+   "previous": 0.74,
    "note": "",
    "seasonTotals": {
     "totalTackles": 38.0,
@@ -4113,7 +4113,7 @@
    "score": 10.98,
    "groupMedianPPG": 9.88,
    "multiplier": 1.07,
-   "previous": 1.0,
+   "previous": 1.07,
    "note": "",
    "seasonTotals": {
     "totalTackles": 110.0,
@@ -4142,7 +4142,7 @@
    "score": 5.8,
    "groupMedianPPG": 7.95,
    "multiplier": 0.83,
-   "previous": 1.0,
+   "previous": 0.83,
    "note": "",
    "seasonTotals": {
     "receptions": 24.0,
@@ -4218,7 +4218,7 @@
    "score": 8.05,
    "groupMedianPPG": 6.23,
    "multiplier": 1.17,
-   "previous": 1.0,
+   "previous": 1.17,
    "note": "",
    "seasonTotals": {
     "totalTackles": 84.0,
@@ -4291,9 +4291,9 @@
    ],
    "last4Avg": 1.25,
    "score": 1.57,
-   "groupMedianPPG": 4.32,
+   "groupMedianPPG": 4.42,
    "multiplier": 0.54,
-   "previous": 1.0,
+   "previous": 0.54,
    "note": "",
    "seasonTotals": {
     "totalTackles": 13.0,
@@ -4322,7 +4322,7 @@
    "score": 3.28,
    "groupMedianPPG": 6.75,
    "multiplier": 0.65,
-   "previous": 1.0,
+   "previous": 0.65,
    "note": "",
    "seasonTotals": {
     "receptions": 29.0,
@@ -4352,7 +4352,7 @@
    "score": 6.16,
    "groupMedianPPG": 7.95,
    "multiplier": 0.86,
-   "previous": 1.0,
+   "previous": 0.86,
    "note": "",
    "seasonTotals": {
     "receptions": 50.0,
@@ -4369,7 +4369,7 @@
    "group": "DL",
    "espnId": "4871063",
    "rosterStatus": "Active",
-   "injury": "Active",
+   "injury": null,
    "gp": 9,
    "ppg": 2.06,
    "last4Weeks": [
@@ -4380,9 +4380,9 @@
    ],
    "last4Avg": 0.62,
    "score": 1.2,
-   "groupMedianPPG": 4.32,
+   "groupMedianPPG": 4.42,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "totalTackles": 15.0,
@@ -4409,9 +4409,9 @@
    ],
    "last4Avg": 2.25,
    "score": 2.09,
-   "groupMedianPPG": 4.32,
-   "multiplier": 0.65,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 0.64,
+   "previous": 0.65,
    "note": "",
    "seasonTotals": {
     "totalTackles": 16.0,
@@ -4440,7 +4440,7 @@
    "score": 4.28,
    "groupMedianPPG": 10.29,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "injured reserve x0.85",
    "seasonTotals": {
     "rushingYards": 235.0,
@@ -4470,7 +4470,7 @@
    "score": 4.77,
    "groupMedianPPG": 15.96,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "passingYards": 1022.0,
@@ -4500,7 +4500,7 @@
    "score": 11.86,
    "groupMedianPPG": 6.75,
    "multiplier": 1.4,
-   "previous": 1.0,
+   "previous": 1.4,
    "note": "",
    "seasonTotals": {
     "receptions": 96.0,
@@ -4530,7 +4530,7 @@
    "score": 17.01,
    "groupMedianPPG": 10.29,
    "multiplier": 1.35,
-   "previous": 1.0,
+   "previous": 1.35,
    "note": "",
    "seasonTotals": {
     "rushingYards": 1151.0,
@@ -4560,7 +4560,7 @@
    "score": 15.5,
    "groupMedianPPG": 7.95,
    "multiplier": 1.49,
-   "previous": 1.0,
+   "previous": 1.49,
    "note": "",
    "seasonTotals": {
     "receptions": 72.0,
@@ -4590,7 +4590,7 @@
    "score": 6.49,
    "groupMedianPPG": 15.96,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "injured reserve x0.85",
    "seasonTotals": {
     "passingYards": 967.0,
@@ -4620,7 +4620,7 @@
    "score": 13.4,
    "groupMedianPPG": 10.29,
    "multiplier": 1.17,
-   "previous": 1.0,
+   "previous": 1.17,
    "note": "",
    "seasonTotals": {
     "rushingYards": 902.0,
@@ -4650,7 +4650,7 @@
    "score": 19.94,
    "groupMedianPPG": 15.96,
    "multiplier": 1.14,
-   "previous": 1.0,
+   "previous": 1.14,
    "note": "",
    "seasonTotals": {
     "passingYards": 3081.0,
@@ -4680,7 +4680,7 @@
    "score": 18.37,
    "groupMedianPPG": 10.29,
    "multiplier": 1.42,
-   "previous": 1.0,
+   "previous": 1.42,
    "note": "",
    "seasonTotals": {
     "rushingYards": 1326.0,
@@ -4697,7 +4697,7 @@
    "group": "DL",
    "espnId": "4035495",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Active",
    "gp": 13,
    "ppg": 4.96,
    "last4Weeks": [
@@ -4708,9 +4708,9 @@
    ],
    "last4Avg": 5.62,
    "score": 5.36,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.14,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.12,
+   "previous": 1.14,
    "note": "",
    "seasonTotals": {
     "totalTackles": 44.0,
@@ -4739,7 +4739,7 @@
    "score": 26.01,
    "groupMedianPPG": 10.29,
    "multiplier": 1.74,
-   "previous": 1.0,
+   "previous": 1.74,
    "note": "",
    "seasonTotals": {
     "rushingYards": 1254.0,
@@ -4769,7 +4769,7 @@
    "score": 10.58,
    "groupMedianPPG": 7.95,
    "multiplier": 1.19,
-   "previous": 1.0,
+   "previous": 1.19,
    "note": "",
    "seasonTotals": {
     "receptions": 44.0,
@@ -4797,9 +4797,9 @@
    ],
    "last4Avg": 4.0,
    "score": 3.94,
-   "groupMedianPPG": 4.32,
-   "multiplier": 0.95,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 0.93,
+   "previous": 0.95,
    "note": "",
    "seasonTotals": {
     "totalTackles": 24.0,
@@ -4828,7 +4828,7 @@
    "score": 19.13,
    "groupMedianPPG": 15.96,
    "multiplier": 1.11,
-   "previous": 1.0,
+   "previous": 1.11,
    "note": "",
    "seasonTotals": {
     "passingYards": 3759.0,
@@ -4858,7 +4858,7 @@
    "score": 12.62,
    "groupMedianPPG": 7.95,
    "multiplier": 1.32,
-   "previous": 1.0,
+   "previous": 1.32,
    "note": "",
    "seasonTotals": {
     "receptions": 89.0,
@@ -4886,9 +4886,9 @@
    ],
    "last4Avg": 1.5,
    "score": 2.27,
-   "groupMedianPPG": 4.32,
-   "multiplier": 0.68,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 0.67,
+   "previous": 0.68,
    "note": "",
    "seasonTotals": {
     "totalTackles": 7.0,
@@ -4917,7 +4917,7 @@
    "score": 8.04,
    "groupMedianPPG": 6.23,
    "multiplier": 1.17,
-   "previous": 1.0,
+   "previous": 1.17,
    "note": "",
    "seasonTotals": {
     "totalTackles": 48.0,
@@ -4946,7 +4946,7 @@
    "score": 23.83,
    "groupMedianPPG": 15.96,
    "multiplier": 1.27,
-   "previous": 1.0,
+   "previous": 1.27,
    "note": "",
    "seasonTotals": {
     "passingYards": 3533.0,
@@ -4976,7 +4976,7 @@
    "score": 18.93,
    "groupMedianPPG": 7.95,
    "multiplier": 1.68,
-   "previous": 1.0,
+   "previous": 1.68,
    "note": "",
    "seasonTotals": {
     "receptions": 100.0,
@@ -5006,7 +5006,7 @@
    "score": 13.46,
    "groupMedianPPG": 15.96,
    "multiplier": 0.9,
-   "previous": 1.0,
+   "previous": 0.9,
    "note": "",
    "seasonTotals": {
     "passingYards": 2696.0,
@@ -5036,7 +5036,7 @@
    "score": 3.07,
    "groupMedianPPG": 6.23,
    "multiplier": 0.65,
-   "previous": 1.0,
+   "previous": 0.65,
    "note": "",
    "seasonTotals": {
     "totalTackles": 40.0,
@@ -5065,7 +5065,7 @@
    "score": 24.72,
    "groupMedianPPG": 10.29,
    "multiplier": 1.69,
-   "previous": 1.0,
+   "previous": 1.69,
    "note": "",
    "seasonTotals": {
     "rushingYards": 1337.0,
@@ -5095,7 +5095,7 @@
    "score": 15.42,
    "groupMedianPPG": 7.95,
    "multiplier": 1.49,
-   "previous": 1.0,
+   "previous": 1.49,
    "note": "",
    "seasonTotals": {
     "receptions": 93.0,
@@ -5125,7 +5125,7 @@
    "score": 18.73,
    "groupMedianPPG": 15.96,
    "multiplier": 1.1,
-   "previous": 1.0,
+   "previous": 1.1,
    "note": "",
    "seasonTotals": {
     "passingYards": 3662.0,
@@ -5153,9 +5153,9 @@
    ],
    "last4Avg": 4.25,
    "score": 4.82,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.07,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.05,
+   "previous": 1.07,
    "note": "",
    "seasonTotals": {
     "totalTackles": 6.0,
@@ -5184,7 +5184,7 @@
    "score": 18.41,
    "groupMedianPPG": 15.96,
    "multiplier": 1.09,
-   "previous": 1.0,
+   "previous": 1.09,
    "note": "",
    "seasonTotals": {
     "passingYards": 3494.0,
@@ -5214,7 +5214,7 @@
    "score": 11.24,
    "groupMedianPPG": 7.95,
    "multiplier": 1.23,
-   "previous": 1.0,
+   "previous": 1.23,
    "note": "",
    "seasonTotals": {
     "receptions": 56.0,
@@ -5244,7 +5244,7 @@
    "score": 16.79,
    "groupMedianPPG": 10.29,
    "multiplier": 1.34,
-   "previous": 1.0,
+   "previous": 1.34,
    "note": "",
    "seasonTotals": {
     "rushingYards": 1000.0,
@@ -5262,23 +5262,23 @@
    "espnId": "2971282",
    "rosterStatus": "Active",
    "injury": null,
-   "gp": 13,
-   "ppg": 6.27,
+   "gp": 14,
+   "ppg": 6.29,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
-   "last4Avg": 6.38,
-   "score": 6.34,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.26,
-   "previous": 1.0,
+   "last4Avg": 6.88,
+   "score": 6.64,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.28,
+   "previous": 1.26,
    "note": "",
    "seasonTotals": {
-    "totalTackles": 53.0,
-    "sacks": 6.0,
+    "totalTackles": 55.0,
+    "sacks": 7.5,
     "fumblesForced": 0.0,
     "interceptions": 0.0,
     "passesDefended": 4.0
@@ -5290,7 +5290,7 @@
    "group": "QB",
    "espnId": "4360310",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Out",
    "gp": 13,
    "ppg": 17.3,
    "last4Weeks": [
@@ -5302,9 +5302,9 @@
    "last4Avg": 12.23,
    "score": 14.26,
    "groupMedianPPG": 15.96,
-   "multiplier": 0.93,
-   "previous": 1.0,
-   "note": "",
+   "multiplier": 0.86,
+   "previous": 0.93,
+   "note": "out x0.92",
    "seasonTotals": {
     "passingYards": 3167.0,
     "passingTouchdowns": 23.0,
@@ -5331,9 +5331,9 @@
    ],
    "last4Avg": 9.38,
    "score": 8.24,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.47,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.45,
+   "previous": 1.47,
    "note": "",
    "seasonTotals": {
     "totalTackles": 49.0,
@@ -5349,7 +5349,7 @@
    "group": "QB",
    "espnId": "3139477",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Active",
    "gp": 13,
    "ppg": 18.36,
    "last4Weeks": [
@@ -5362,7 +5362,7 @@
    "score": 16.23,
    "groupMedianPPG": 15.96,
    "multiplier": 1.01,
-   "previous": 1.0,
+   "previous": 1.01,
    "note": "",
    "seasonTotals": {
     "passingYards": 3441.0,
@@ -5392,7 +5392,7 @@
    "score": 12.41,
    "groupMedianPPG": 6.75,
    "multiplier": 1.44,
-   "previous": 1.0,
+   "previous": 1.44,
    "note": "",
    "seasonTotals": {
     "receptions": 55.0,
@@ -5420,9 +5420,9 @@
    ],
    "last4Avg": 5.75,
    "score": 5.6,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.17,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.15,
+   "previous": 1.17,
    "note": "",
    "seasonTotals": {
     "totalTackles": 37.0,
@@ -5451,7 +5451,7 @@
    "score": 7.33,
    "groupMedianPPG": 6.75,
    "multiplier": 1.05,
-   "previous": 1.0,
+   "previous": 1.05,
    "note": "",
    "seasonTotals": {
     "receptions": 53.0,
@@ -5469,26 +5469,26 @@
    "espnId": "4038941",
    "rosterStatus": "Active",
    "injury": "Active",
-   "gp": 12,
-   "ppg": 13.41,
+   "gp": 13,
+   "ppg": 13.95,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
-   "last4Avg": 14.99,
-   "score": 14.36,
+   "last4Avg": 14.49,
+   "score": 14.27,
    "groupMedianPPG": 15.96,
    "multiplier": 0.94,
-   "previous": 1.0,
+   "previous": 0.94,
    "note": "",
    "seasonTotals": {
-    "passingYards": 2312.0,
-    "passingTouchdowns": 11.0,
+    "passingYards": 2603.0,
+    "passingTouchdowns": 13.0,
     "interceptions": 14.0,
-    "sacks": 44.0,
-    "rushingYards": 344.0,
+    "sacks": 48.0,
+    "rushingYards": 352.0,
     "rushingTouchdowns": 3.0
    }
   },
@@ -5497,24 +5497,24 @@
    "pos": "S",
    "group": "DB",
    "espnId": "3691739",
-   "rosterStatus": "Day-To-Day",
-   "injury": "Injured Reserve",
-   "gp": 3,
-   "ppg": 7.67,
+   "rosterStatus": "Active",
+   "injury": "Active",
+   "gp": 4,
+   "ppg": 7.0,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
-   "last4Avg": 0.0,
-   "score": 3.07,
+   "last4Avg": 1.25,
+   "score": 3.55,
    "groupMedianPPG": 6.23,
-   "multiplier": 0.56,
-   "previous": 1.0,
-   "note": "injured reserve x0.85",
+   "multiplier": 0.71,
+   "previous": 0.56,
+   "note": "",
    "seasonTotals": {
-    "totalTackles": 21.0,
+    "totalTackles": 25.0,
     "sacks": 0.0,
     "fumblesForced": 0.0,
     "interceptions": 0.0,
@@ -5540,7 +5540,7 @@
    "score": 11.38,
    "groupMedianPPG": 15.96,
    "multiplier": 0.82,
-   "previous": 1.0,
+   "previous": 0.82,
    "note": "",
    "seasonTotals": {
     "passingYards": 3125.0,
@@ -5570,7 +5570,7 @@
    "score": 7.92,
    "groupMedianPPG": 7.95,
    "multiplier": 0.85,
-   "previous": 1.0,
+   "previous": 0.85,
    "note": "injured reserve x0.85",
    "seasonTotals": {
     "receptions": 70.0,
@@ -5600,7 +5600,7 @@
    "score": 13.83,
    "groupMedianPPG": 7.95,
    "multiplier": 1.39,
-   "previous": 1.0,
+   "previous": 1.39,
    "note": "",
    "seasonTotals": {
     "receptions": 49.0,
@@ -5630,7 +5630,7 @@
    "score": 2.81,
    "groupMedianPPG": 10.29,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "rushingYards": 127.0,
@@ -5660,7 +5660,7 @@
    "score": 15.42,
    "groupMedianPPG": 7.95,
    "multiplier": 1.49,
-   "previous": 1.0,
+   "previous": 1.49,
    "note": "",
    "seasonTotals": {
     "receptions": 75.0,
@@ -5690,7 +5690,7 @@
    "score": 11.22,
    "groupMedianPPG": 10.29,
    "multiplier": 1.05,
-   "previous": 1.0,
+   "previous": 1.05,
    "note": "",
    "seasonTotals": {
     "rushingYards": 681.0,
@@ -5720,7 +5720,7 @@
    "score": 8.2,
    "groupMedianPPG": 7.95,
    "multiplier": 1.02,
-   "previous": 1.0,
+   "previous": 1.02,
    "note": "",
    "seasonTotals": {
     "receptions": 54.0,
@@ -5750,7 +5750,7 @@
    "score": 7.33,
    "groupMedianPPG": 6.23,
    "multiplier": 1.1,
-   "previous": 1.0,
+   "previous": 1.1,
    "note": "",
    "seasonTotals": {
     "totalTackles": 49.0,
@@ -5779,7 +5779,7 @@
    "score": 4.46,
    "groupMedianPPG": 10.29,
    "multiplier": 0.61,
-   "previous": 1.0,
+   "previous": 0.61,
    "note": "",
    "seasonTotals": {
     "rushingYards": 159.0,
@@ -5809,7 +5809,7 @@
    "score": 13.86,
    "groupMedianPPG": 7.95,
    "multiplier": 1.4,
-   "previous": 1.0,
+   "previous": 1.4,
    "note": "",
    "seasonTotals": {
     "receptions": 83.0,
@@ -5839,7 +5839,7 @@
    "score": 10.28,
    "groupMedianPPG": 7.95,
    "multiplier": 1.17,
-   "previous": 1.0,
+   "previous": 1.17,
    "note": "",
    "seasonTotals": {
     "receptions": 78.0,
@@ -5867,9 +5867,9 @@
    ],
    "last4Avg": 3.62,
    "score": 4.37,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.01,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 0.99,
+   "previous": 1.01,
    "note": "",
    "seasonTotals": {
     "totalTackles": 34.0,
@@ -5898,7 +5898,7 @@
    "score": 9.31,
    "groupMedianPPG": 7.95,
    "multiplier": 1.1,
-   "previous": 1.0,
+   "previous": 1.1,
    "note": "",
    "seasonTotals": {
     "receptions": 62.0,
@@ -5914,7 +5914,7 @@
    "pos": "CB",
    "group": "DB",
    "espnId": "4427250",
-   "rosterStatus": "Active",
+   "rosterStatus": "Day-To-Day",
    "injury": "Injured Reserve",
    "gp": 11,
    "ppg": 4.36,
@@ -5928,7 +5928,7 @@
    "score": 3.39,
    "groupMedianPPG": 6.23,
    "multiplier": 0.59,
-   "previous": 1.0,
+   "previous": 0.59,
    "note": "injured reserve x0.85",
    "seasonTotals": {
     "totalTackles": 35.0,
@@ -5957,7 +5957,7 @@
    "score": 6.4,
    "groupMedianPPG": 15.96,
    "multiplier": 0.58,
-   "previous": 1.0,
+   "previous": 0.58,
    "note": "",
    "seasonTotals": {
     "passingYards": 933.0,
@@ -5974,7 +5974,7 @@
    "group": "RB",
    "espnId": "3929630",
    "rosterStatus": "Active",
-   "injury": "Active",
+   "injury": null,
    "gp": 11,
    "ppg": 8.94,
    "last4Weeks": [
@@ -5987,7 +5987,7 @@
    "score": 10.04,
    "groupMedianPPG": 10.29,
    "multiplier": 0.99,
-   "previous": 1.0,
+   "previous": 0.99,
    "note": "",
    "seasonTotals": {
     "rushingYards": 521.0,
@@ -6017,7 +6017,7 @@
    "score": 6.78,
    "groupMedianPPG": 9.88,
    "multiplier": 0.8,
-   "previous": 1.0,
+   "previous": 0.8,
    "note": "",
    "seasonTotals": {
     "totalTackles": 35.0,
@@ -6046,7 +6046,7 @@
    "score": 7.75,
    "groupMedianPPG": 7.95,
    "multiplier": 0.98,
-   "previous": 1.0,
+   "previous": 0.98,
    "note": "",
    "seasonTotals": {
     "receptions": 46.0,
@@ -6064,26 +6064,26 @@
    "espnId": "3117251",
    "rosterStatus": "Active",
    "injury": "Active",
-   "gp": 13,
-   "ppg": 19.63,
+   "gp": 14,
+   "ppg": 19.99,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
-   "last4Avg": 16.05,
-   "score": 17.48,
+   "last4Avg": 18.93,
+   "score": 19.35,
    "groupMedianPPG": 10.29,
-   "multiplier": 1.37,
-   "previous": 1.0,
+   "multiplier": 1.46,
+   "previous": 1.37,
    "note": "",
    "seasonTotals": {
-    "rushingYards": 787.0,
+    "rushingYards": 826.0,
     "rushingTouchdowns": 11.0,
-    "receptions": 55.0,
-    "receivingYards": 550.0,
-    "receivingTouchdowns": 5.0,
+    "receptions": 62.0,
+    "receivingYards": 663.0,
+    "receivingTouchdowns": 6.0,
     "fumblesForced": 0.0
    }
   },
@@ -6094,23 +6094,23 @@
    "espnId": "4040605",
    "rosterStatus": "Active",
    "injury": null,
-   "gp": 8,
-   "ppg": 3.81,
+   "gp": 9,
+   "ppg": 4.39,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
-   "last4Avg": 5.12,
-   "score": 4.6,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.04,
-   "previous": 1.0,
+   "last4Avg": 7.38,
+   "score": 6.18,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.22,
+   "previous": 1.04,
    "note": "",
    "seasonTotals": {
-    "totalTackles": 16.0,
-    "sacks": 4.0,
+    "totalTackles": 19.0,
+    "sacks": 5.0,
     "fumblesForced": 0.0,
     "interceptions": 0.0,
     "passesDefended": 0.0
@@ -6135,7 +6135,7 @@
    "score": 22.88,
    "groupMedianPPG": 7.95,
    "multiplier": 1.89,
-   "previous": 1.0,
+   "previous": 1.89,
    "note": "",
    "seasonTotals": {
     "receptions": 95.0,
@@ -6165,7 +6165,7 @@
    "score": 7.52,
    "groupMedianPPG": 6.23,
    "multiplier": 1.12,
-   "previous": 1.0,
+   "previous": 1.12,
    "note": "",
    "seasonTotals": {
     "totalTackles": 72.0,
@@ -6194,7 +6194,7 @@
    "score": 17.7,
    "groupMedianPPG": 15.96,
    "multiplier": 1.06,
-   "previous": 1.0,
+   "previous": 1.06,
    "note": "",
    "seasonTotals": {
     "passingYards": 1972.0,
@@ -6212,23 +6212,23 @@
    "espnId": "16737",
    "rosterStatus": "Active",
    "injury": "Questionable",
-   "gp": 10,
-   "ppg": 10.8,
+   "gp": 11,
+   "ppg": 11.01,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
-   "last4Avg": 8.62,
-   "score": 9.49,
+   "last4Avg": 6.92,
+   "score": 8.56,
    "groupMedianPPG": 7.95,
-   "multiplier": 1.11,
-   "previous": 1.0,
+   "multiplier": 1.05,
+   "previous": 1.11,
    "note": "",
    "seasonTotals": {
-    "receptions": 40.0,
-    "receivingYards": 640.0,
+    "receptions": 45.0,
+    "receivingYards": 746.0,
     "receivingTouchdowns": 4.0,
     "rushingYards": 0.0,
     "rushingTouchdowns": 0.0,
@@ -6252,9 +6252,9 @@
    ],
    "last4Avg": 8.0,
    "score": 8.43,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.49,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.47,
+   "previous": 1.49,
    "note": "",
    "seasonTotals": {
     "totalTackles": 61.0,
@@ -6283,7 +6283,7 @@
    "score": 3.46,
    "groupMedianPPG": 7.95,
    "multiplier": 0.61,
-   "previous": 1.0,
+   "previous": 0.61,
    "note": "",
    "seasonTotals": {
     "receptions": 12.0,
@@ -6313,7 +6313,7 @@
    "score": 12.25,
    "groupMedianPPG": 15.96,
    "multiplier": 0.85,
-   "previous": 1.0,
+   "previous": 0.85,
    "note": "",
    "seasonTotals": {
     "passingYards": 2027.0,
@@ -6343,7 +6343,7 @@
    "score": 2.92,
    "groupMedianPPG": 7.95,
    "multiplier": 0.55,
-   "previous": 1.0,
+   "previous": 0.55,
    "note": "",
    "seasonTotals": {
     "receptions": 15.0,
@@ -6373,7 +6373,7 @@
    "score": 7.39,
    "groupMedianPPG": 6.23,
    "multiplier": 1.11,
-   "previous": 1.0,
+   "previous": 1.11,
    "note": "",
    "seasonTotals": {
     "totalTackles": 88.0,
@@ -6402,7 +6402,7 @@
    "score": 6.51,
    "groupMedianPPG": 6.23,
    "multiplier": 1.03,
-   "previous": 1.0,
+   "previous": 1.03,
    "note": "",
    "seasonTotals": {
     "totalTackles": 39.0,
@@ -6431,7 +6431,7 @@
    "score": 9.06,
    "groupMedianPPG": 9.88,
    "multiplier": 0.95,
-   "previous": 1.0,
+   "previous": 0.95,
    "note": "",
    "seasonTotals": {
     "totalTackles": 104.0,
@@ -6460,7 +6460,7 @@
    "score": 11.45,
    "groupMedianPPG": 7.95,
    "multiplier": 1.24,
-   "previous": 1.0,
+   "previous": 1.24,
    "note": "",
    "seasonTotals": {
     "receptions": 55.0,
@@ -6490,7 +6490,7 @@
    "score": 1.2,
    "groupMedianPPG": 6.23,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "injured reserve x0.85",
    "seasonTotals": {
     "totalTackles": 6.0,
@@ -6519,7 +6519,7 @@
    "score": 4.13,
    "groupMedianPPG": 9.88,
    "multiplier": 0.59,
-   "previous": 1.0,
+   "previous": 0.59,
    "note": "",
    "seasonTotals": {
     "totalTackles": 50.0,
@@ -6534,8 +6534,8 @@
    "pos": "DE",
    "group": "DL",
    "espnId": "3052743",
-   "rosterStatus": "Active",
-   "injury": "Questionable",
+   "rosterStatus": "Day-To-Day",
+   "injury": "Injured Reserve",
    "gp": 10,
    "ppg": 2.8,
    "last4Weeks": [
@@ -6546,10 +6546,10 @@
    ],
    "last4Avg": 2.75,
    "score": 2.77,
-   "groupMedianPPG": 4.32,
-   "multiplier": 0.77,
-   "previous": 1.0,
-   "note": "",
+   "groupMedianPPG": 4.42,
+   "multiplier": 0.64,
+   "previous": 0.77,
+   "note": "injured reserve x0.85",
    "seasonTotals": {
     "totalTackles": 14.0,
     "sacks": 3.0,
@@ -6577,7 +6577,7 @@
    "score": 6.99,
    "groupMedianPPG": 7.95,
    "multiplier": 0.93,
-   "previous": 1.0,
+   "previous": 0.93,
    "note": "",
    "seasonTotals": {
     "receptions": 31.0,
@@ -6607,7 +6607,7 @@
    "score": 0.25,
    "groupMedianPPG": 6.23,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "totalTackles": 2.0,
@@ -6636,7 +6636,7 @@
    "score": 2.19,
    "groupMedianPPG": 7.95,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "receptions": 28.0,
@@ -6664,9 +6664,9 @@
    ],
    "last4Avg": 0.0,
    "score": 2.11,
-   "groupMedianPPG": 4.32,
-   "multiplier": 0.65,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 0.64,
+   "previous": 0.65,
    "note": "",
    "seasonTotals": {
     "totalTackles": 24.0,
@@ -6695,7 +6695,7 @@
    "score": 9.0,
    "groupMedianPPG": 10.29,
    "multiplier": 0.92,
-   "previous": 1.0,
+   "previous": 0.92,
    "note": "",
    "seasonTotals": {
     "rushingYards": 225.0,
@@ -6723,9 +6723,9 @@
    ],
    "last4Avg": 3.75,
    "score": 5.31,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.13,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.12,
+   "previous": 1.13,
    "note": "",
    "seasonTotals": {
     "totalTackles": 49.0,
@@ -6754,7 +6754,7 @@
    "score": 2.19,
    "groupMedianPPG": 7.95,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "receptions": 11.0,
@@ -6782,9 +6782,9 @@
    ],
    "last4Avg": 6.88,
    "score": 6.13,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.23,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.22,
+   "previous": 1.23,
    "note": "",
    "seasonTotals": {
     "totalTackles": 37.0,
@@ -6811,9 +6811,9 @@
    ],
    "last4Avg": 5.0,
    "score": 4.68,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.05,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.03,
+   "previous": 1.05,
    "note": "",
    "seasonTotals": {
     "totalTackles": 27.0,
@@ -6842,7 +6842,7 @@
    "score": 11.4,
    "groupMedianPPG": 7.95,
    "multiplier": 1.24,
-   "previous": 1.0,
+   "previous": 1.24,
    "note": "",
    "seasonTotals": {
     "receptions": 57.0,
@@ -6863,16 +6863,16 @@
    "gp": 0,
    "ppg": null,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
    "last4Avg": 0.0,
    "score": null,
    "groupMedianPPG": null,
    "multiplier": 0.85,
-   "previous": 1.0,
+   "previous": 0.85,
    "note": "no game-log stats: 1.00 base; injured reserve x0.85",
    "seasonTotals": {}
   },
@@ -6895,7 +6895,7 @@
    "score": 5.8,
    "groupMedianPPG": 7.95,
    "multiplier": 0.7,
-   "previous": 1.0,
+   "previous": 0.7,
    "note": "injured reserve x0.85",
    "seasonTotals": {
     "receptions": 30.0,
@@ -6923,9 +6923,9 @@
    ],
    "last4Avg": 0.0,
    "score": 1.78,
-   "groupMedianPPG": 4.32,
-   "multiplier": 0.59,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 0.58,
+   "previous": 0.59,
    "note": "",
    "seasonTotals": {
     "totalTackles": 24.0,
@@ -6954,7 +6954,7 @@
    "score": 2.64,
    "groupMedianPPG": 6.23,
    "multiplier": 0.6,
-   "previous": 1.0,
+   "previous": 0.6,
    "note": "",
    "seasonTotals": {
     "totalTackles": 26.0,
@@ -6970,7 +6970,7 @@
    "group": "TE",
    "espnId": "3046439",
    "rosterStatus": "Active",
-   "injury": "Active",
+   "injury": null,
    "gp": 13,
    "ppg": 6.9,
    "last4Weeks": [
@@ -6983,7 +6983,7 @@
    "score": 6.6,
    "groupMedianPPG": 6.75,
    "multiplier": 0.99,
-   "previous": 1.0,
+   "previous": 0.99,
    "note": "",
    "seasonTotals": {
     "receptions": 44.0,
@@ -7013,7 +7013,7 @@
    "score": 7.52,
    "groupMedianPPG": 9.88,
    "multiplier": 0.85,
-   "previous": 1.0,
+   "previous": 0.85,
    "note": "",
    "seasonTotals": {
     "totalTackles": 86.0,
@@ -7040,9 +7040,9 @@
    ],
    "last4Avg": 0.0,
    "score": 0.53,
-   "groupMedianPPG": 4.32,
+   "groupMedianPPG": 4.42,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "totalTackles": 4.0,
@@ -7069,9 +7069,9 @@
    ],
    "last4Avg": 13.5,
    "score": 11.79,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.83,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.8,
+   "previous": 1.83,
    "note": "",
    "seasonTotals": {
     "totalTackles": 64.0,
@@ -7100,7 +7100,7 @@
    "score": 2.39,
    "groupMedianPPG": 7.95,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "injured reserve x0.85",
    "seasonTotals": {
     "receptions": 11.0,
@@ -7128,9 +7128,9 @@
    ],
    "last4Avg": 7.0,
    "score": 6.68,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.3,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.28,
+   "previous": 1.3,
    "note": "",
    "seasonTotals": {
     "totalTackles": 44.0,
@@ -7147,24 +7147,24 @@
    "espnId": "3040151",
    "rosterStatus": "Active",
    "injury": "Active",
-   "gp": 13,
-   "ppg": 12.15,
+   "gp": 14,
+   "ppg": 12.12,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
-   "last4Avg": 13.05,
-   "score": 12.69,
+   "last4Avg": 11.78,
+   "score": 11.92,
    "groupMedianPPG": 6.75,
-   "multiplier": 1.46,
-   "previous": 1.0,
+   "multiplier": 1.41,
+   "previous": 1.46,
    "note": "",
    "seasonTotals": {
-    "receptions": 55.0,
-    "receivingYards": 724.0,
-    "receivingTouchdowns": 10.0,
+    "receptions": 59.0,
+    "receivingYards": 762.0,
+    "receivingTouchdowns": 11.0,
     "rushingYards": 0.0,
     "rushingTouchdowns": 0.0,
     "fumblesForced": 0.0
@@ -7189,7 +7189,7 @@
    "score": 13.16,
    "groupMedianPPG": 15.96,
    "multiplier": 0.89,
-   "previous": 1.0,
+   "previous": 0.89,
    "note": "",
    "seasonTotals": {
     "passingYards": 2060.0,
@@ -7206,7 +7206,7 @@
    "group": "DB",
    "espnId": "4034790",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Out",
    "gp": 6,
    "ppg": 6.5,
    "last4Weeks": [
@@ -7218,9 +7218,9 @@
    "last4Avg": 0.0,
    "score": 2.6,
    "groupMedianPPG": 6.23,
-   "multiplier": 0.59,
-   "previous": 1.0,
-   "note": "",
+   "multiplier": 0.54,
+   "previous": 0.59,
+   "note": "out x0.92",
    "seasonTotals": {
     "totalTackles": 35.0,
     "sacks": 0.0,
@@ -7235,7 +7235,7 @@
    "group": "RB",
    "espnId": "3916148",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Active",
    "gp": 13,
    "ppg": 14.28,
    "last4Weeks": [
@@ -7248,7 +7248,7 @@
    "score": 14.14,
    "groupMedianPPG": 10.29,
    "multiplier": 1.21,
-   "previous": 1.0,
+   "previous": 1.21,
    "note": "",
    "seasonTotals": {
     "rushingYards": 980.0,
@@ -7278,7 +7278,7 @@
    "score": 5.03,
    "groupMedianPPG": 9.88,
    "multiplier": 0.67,
-   "previous": 1.0,
+   "previous": 0.67,
    "note": "",
    "seasonTotals": {
     "totalTackles": 54.0,
@@ -7307,7 +7307,7 @@
    "score": null,
    "groupMedianPPG": 15.96,
    "multiplier": 0.7,
-   "previous": 1.0,
+   "previous": 0.7,
    "note": "unsigned or retired: set to 0.70",
    "seasonTotals": {}
   },
@@ -7330,7 +7330,7 @@
    "score": null,
    "groupMedianPPG": 15.96,
    "multiplier": 0.7,
-   "previous": 1.0,
+   "previous": 0.7,
    "note": "unsigned or retired: set to 0.70",
    "seasonTotals": {}
   },
@@ -7353,7 +7353,7 @@
    "score": 19.15,
    "groupMedianPPG": 15.96,
    "multiplier": 1.12,
-   "previous": 1.0,
+   "previous": 1.12,
    "note": "",
    "seasonTotals": {
     "passingYards": 3573.0,
@@ -7383,7 +7383,7 @@
    "score": 13.31,
    "groupMedianPPG": 15.96,
    "multiplier": 0.9,
-   "previous": 1.0,
+   "previous": 0.9,
    "note": "",
    "seasonTotals": {
     "passingYards": 3616.0,
@@ -7413,7 +7413,7 @@
    "score": 13.47,
    "groupMedianPPG": 15.96,
    "multiplier": 0.9,
-   "previous": 1.0,
+   "previous": 0.9,
    "note": "",
    "seasonTotals": {
     "passingYards": 2816.0,
@@ -7443,7 +7443,7 @@
    "score": 5.65,
    "groupMedianPPG": 15.96,
    "multiplier": 0.54,
-   "previous": 1.0,
+   "previous": 0.54,
    "note": "",
    "seasonTotals": {
     "passingYards": 1028.0,
@@ -7473,7 +7473,7 @@
    "score": 4.3,
    "groupMedianPPG": 15.96,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "practice squad x0.75",
    "seasonTotals": {
     "passingYards": 1974.0,
@@ -7503,7 +7503,7 @@
    "score": -0.06,
    "groupMedianPPG": 15.96,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "passingYards": 0.0,
@@ -7533,7 +7533,7 @@
    "score": 6.89,
    "groupMedianPPG": 7.95,
    "multiplier": 0.92,
-   "previous": 1.0,
+   "previous": 0.92,
    "note": "",
    "seasonTotals": {
     "receptions": 29.0,
@@ -7563,7 +7563,7 @@
    "score": null,
    "groupMedianPPG": 7.95,
    "multiplier": 0.75,
-   "previous": 1.0,
+   "previous": 0.75,
    "note": "no game-log stats: 1.00 base; practice squad x0.75",
    "seasonTotals": {}
   },
@@ -7586,7 +7586,7 @@
    "score": 15.9,
    "groupMedianPPG": 7.95,
    "multiplier": 1.52,
-   "previous": 1.0,
+   "previous": 1.52,
    "note": "",
    "seasonTotals": {
     "receptions": 65.0,
@@ -7616,7 +7616,7 @@
    "score": 3.76,
    "groupMedianPPG": 7.95,
    "multiplier": 0.64,
-   "previous": 1.0,
+   "previous": 0.64,
    "note": "",
    "seasonTotals": {
     "receptions": 41.0,
@@ -7646,7 +7646,7 @@
    "score": 8.51,
    "groupMedianPPG": 7.95,
    "multiplier": 1.04,
-   "previous": 1.0,
+   "previous": 1.04,
    "note": "",
    "seasonTotals": {
     "receptions": 58.0,
@@ -7676,7 +7676,7 @@
    "score": 14.42,
    "groupMedianPPG": 7.95,
    "multiplier": 1.43,
-   "previous": 1.0,
+   "previous": 1.43,
    "note": "",
    "seasonTotals": {
     "receptions": 46.0,
@@ -7694,25 +7694,25 @@
    "espnId": "3126486",
    "rosterStatus": "Active",
    "injury": "Questionable",
-   "gp": 9,
-   "ppg": 12.01,
+   "gp": 10,
+   "ppg": 11.56,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
-   "last4Avg": 7.83,
-   "score": 9.5,
+   "last4Avg": 8.15,
+   "score": 9.51,
    "groupMedianPPG": 7.95,
    "multiplier": 1.11,
-   "previous": 1.0,
+   "previous": 1.11,
    "note": "",
    "seasonTotals": {
-    "receptions": 34.0,
-    "receivingYards": 424.0,
+    "receptions": 38.0,
+    "receivingYards": 475.0,
     "receivingTouchdowns": 4.0,
-    "rushingYards": 207.0,
+    "rushingYards": 211.0,
     "rushingTouchdowns": 1.0,
     "fumblesForced": 0.0
    }
@@ -7736,7 +7736,7 @@
    "score": null,
    "groupMedianPPG": 7.95,
    "multiplier": 0.7,
-   "previous": 1.0,
+   "previous": 0.7,
    "note": "unsigned or retired: set to 0.70",
    "seasonTotals": {}
   },
@@ -7759,7 +7759,7 @@
    "score": 4.67,
    "groupMedianPPG": 6.75,
    "multiplier": 0.8,
-   "previous": 1.0,
+   "previous": 0.8,
    "note": "",
    "seasonTotals": {
     "receptions": 45.0,
@@ -7789,7 +7789,7 @@
    "score": 9.68,
    "groupMedianPPG": 6.75,
    "multiplier": 1.24,
-   "previous": 1.0,
+   "previous": 1.24,
    "note": "",
    "seasonTotals": {
     "receptions": 55.0,
@@ -7819,7 +7819,7 @@
    "score": 2.0,
    "groupMedianPPG": 6.75,
    "multiplier": 0.5,
-   "previous": 1.0,
+   "previous": 0.5,
    "note": "",
    "seasonTotals": {
     "receptions": 19.0,
@@ -7837,23 +7837,23 @@
    "espnId": "3123076",
    "rosterStatus": "Active",
    "injury": "Active",
-   "gp": 7,
-   "ppg": 3.21,
+   "gp": 8,
+   "ppg": 3.66,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
-   "last4Avg": 3.2,
-   "score": 3.2,
+   "last4Avg": 4.12,
+   "score": 3.94,
    "groupMedianPPG": 6.75,
-   "multiplier": 0.64,
-   "previous": 1.0,
+   "multiplier": 0.72,
+   "previous": 0.64,
    "note": "",
    "seasonTotals": {
-    "receptions": 15.0,
-    "receivingYards": 150.0,
+    "receptions": 19.0,
+    "receivingYards": 198.0,
     "receivingTouchdowns": 0.0,
     "rushingYards": 0.0,
     "rushingTouchdowns": 0.0,
@@ -7879,7 +7879,7 @@
    "score": 7.24,
    "groupMedianPPG": 10.29,
    "multiplier": 0.81,
-   "previous": 1.0,
+   "previous": 0.81,
    "note": "",
    "seasonTotals": {
     "rushingYards": 290.0,
@@ -7909,7 +7909,7 @@
    "score": 16.78,
    "groupMedianPPG": 10.29,
    "multiplier": 1.34,
-   "previous": 1.0,
+   "previous": 1.34,
    "note": "",
    "seasonTotals": {
     "rushingYards": 892.0,
@@ -7949,7 +7949,7 @@
    "group": "RB",
    "espnId": "4361529",
    "rosterStatus": "Active",
-   "injury": "Active",
+   "injury": "Questionable",
    "gp": 1,
    "ppg": 8.2,
    "last4Weeks": [
@@ -7962,7 +7962,7 @@
    "score": 4.51,
    "groupMedianPPG": 10.29,
    "multiplier": 0.61,
-   "previous": 1.0,
+   "previous": 0.61,
    "note": "",
    "seasonTotals": {
     "rushingYards": 57.0,
@@ -7992,7 +7992,7 @@
    "score": 10.07,
    "groupMedianPPG": 10.29,
    "multiplier": 0.99,
-   "previous": 1.0,
+   "previous": 0.99,
    "note": "",
    "seasonTotals": {
     "rushingYards": 405.0,
@@ -8022,7 +8022,7 @@
    "score": 12.08,
    "groupMedianPPG": 10.29,
    "multiplier": 1.1,
-   "previous": 1.0,
+   "previous": 1.1,
    "note": "",
    "seasonTotals": {
     "rushingYards": 727.0,
@@ -8052,7 +8052,7 @@
    "score": null,
    "groupMedianPPG": null,
    "multiplier": 0.85,
-   "previous": 1.0,
+   "previous": 0.85,
    "note": "no game-log stats: 1.00 base; injured reserve x0.85",
    "seasonTotals": {}
   },
@@ -8075,7 +8075,7 @@
    "score": null,
    "groupMedianPPG": null,
    "multiplier": 0.7,
-   "previous": 1.0,
+   "previous": 0.7,
    "note": "unsigned or retired: set to 0.70",
    "seasonTotals": {}
   },
@@ -8112,10 +8112,10 @@
    "gp": 0,
    "ppg": null,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
    "last4Avg": 0.0,
    "score": null,
@@ -8154,7 +8154,7 @@
    "group": "DL",
    "espnId": "2976560",
    "rosterStatus": "Active",
-   "injury": "Active",
+   "injury": null,
    "gp": 9,
    "ppg": 5.22,
    "last4Weeks": [
@@ -8165,9 +8165,9 @@
    ],
    "last4Avg": 1.62,
    "score": 3.06,
-   "groupMedianPPG": 4.32,
-   "multiplier": 0.81,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 0.8,
+   "previous": 0.81,
    "note": "",
    "seasonTotals": {
     "totalTackles": 21.0,
@@ -8183,27 +8183,27 @@
    "group": "LB",
    "espnId": "3138826",
    "rosterStatus": "Active",
-   "injury": null,
-   "gp": 13,
-   "ppg": 11.54,
+   "injury": "Active",
+   "gp": 14,
+   "ppg": 11.04,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
-   "last4Avg": 9.25,
-   "score": 10.17,
+   "last4Avg": 7.75,
+   "score": 9.07,
    "groupMedianPPG": 9.88,
-   "multiplier": 1.02,
-   "previous": 1.0,
+   "multiplier": 0.95,
+   "previous": 1.02,
    "note": "",
    "seasonTotals": {
-    "totalTackles": 117.0,
+    "totalTackles": 120.0,
     "sacks": 0.5,
     "fumblesForced": 5.0,
     "interceptions": 0.0,
-    "passesDefended": 6.0
+    "passesDefended": 7.0
    }
   },
   "Kyle Hamilton": {
@@ -8225,7 +8225,7 @@
    "score": 10.01,
    "groupMedianPPG": 6.23,
    "multiplier": 1.33,
-   "previous": 1.0,
+   "previous": 1.33,
    "note": "",
    "seasonTotals": {
     "totalTackles": 95.0,
@@ -8241,7 +8241,7 @@
    "group": "DB",
    "espnId": "3925345",
    "rosterStatus": "Active",
-   "injury": "Active",
+   "injury": null,
    "gp": 11,
    "ppg": 8.32,
    "last4Weeks": [
@@ -8254,7 +8254,7 @@
    "score": 7.53,
    "groupMedianPPG": 6.23,
    "multiplier": 1.12,
-   "previous": 1.0,
+   "previous": 1.12,
    "note": "",
    "seasonTotals": {
     "totalTackles": 71.0,
@@ -8283,7 +8283,7 @@
    "score": 7.14,
    "groupMedianPPG": 6.23,
    "multiplier": 1.09,
-   "previous": 1.0,
+   "previous": 1.09,
    "note": "",
    "seasonTotals": {
     "totalTackles": 64.0,
@@ -8312,7 +8312,7 @@
    "score": 5.07,
    "groupMedianPPG": 6.23,
    "multiplier": 0.88,
-   "previous": 1.0,
+   "previous": 0.88,
    "note": "",
    "seasonTotals": {
     "totalTackles": 46.0,
@@ -8341,7 +8341,7 @@
    "score": 5.15,
    "groupMedianPPG": 6.23,
    "multiplier": 0.89,
-   "previous": 1.0,
+   "previous": 0.89,
    "note": "",
    "seasonTotals": {
     "totalTackles": 37.0,
@@ -8368,9 +8368,9 @@
    ],
    "last4Avg": 5.25,
    "score": 4.75,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.06,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.04,
+   "previous": 1.06,
    "note": "",
    "seasonTotals": {
     "totalTackles": 41.0,
@@ -8397,9 +8397,9 @@
    ],
    "last4Avg": 3.62,
    "score": 3.57,
-   "groupMedianPPG": 4.32,
-   "multiplier": 0.89,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 0.88,
+   "previous": 0.89,
    "note": "",
    "seasonTotals": {
     "totalTackles": 35.0,
@@ -8428,7 +8428,7 @@
    "score": 9.38,
    "groupMedianPPG": 9.88,
    "multiplier": 0.97,
-   "previous": 1.0,
+   "previous": 0.97,
    "note": "",
    "seasonTotals": {
     "totalTackles": 99.0,
@@ -8457,7 +8457,7 @@
    "score": 8.15,
    "groupMedianPPG": 9.88,
    "multiplier": 0.89,
-   "previous": 1.0,
+   "previous": 0.89,
    "note": "",
    "seasonTotals": {
     "totalTackles": 96.0,
@@ -8484,9 +8484,9 @@
    ],
    "last4Avg": 2.38,
    "score": 2.46,
-   "groupMedianPPG": 4.32,
-   "multiplier": 0.71,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 0.7,
+   "previous": 0.71,
    "note": "",
    "seasonTotals": {
     "totalTackles": 23.0,
@@ -8513,9 +8513,9 @@
    ],
    "last4Avg": 3.38,
    "score": 3.97,
-   "groupMedianPPG": 4.32,
-   "multiplier": 0.95,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 0.94,
+   "previous": 0.95,
    "note": "",
    "seasonTotals": {
     "totalTackles": 34.0,
@@ -8544,7 +8544,7 @@
    "score": 9.69,
    "groupMedianPPG": 6.23,
    "multiplier": 1.3,
-   "previous": 1.0,
+   "previous": 1.3,
    "note": "",
    "seasonTotals": {
     "totalTackles": 62.0,
@@ -8571,9 +8571,9 @@
    ],
    "last4Avg": 3.38,
    "score": 3.01,
-   "groupMedianPPG": 4.32,
+   "groupMedianPPG": 4.42,
    "multiplier": 0.68,
-   "previous": 1.0,
+   "previous": 0.68,
    "note": "injured reserve x0.85",
    "seasonTotals": {
     "totalTackles": 12.0,
@@ -8600,9 +8600,9 @@
    ],
    "last4Avg": 5.5,
    "score": 5.27,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.13,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.11,
+   "previous": 1.13,
    "note": "",
    "seasonTotals": {
     "totalTackles": 28.0,
@@ -8631,7 +8631,7 @@
    "score": 6.91,
    "groupMedianPPG": 6.75,
    "multiplier": 1.01,
-   "previous": 1.0,
+   "previous": 1.01,
    "note": "",
    "seasonTotals": {
     "receptions": 41.0,
@@ -8661,7 +8661,7 @@
    "score": 4.52,
    "groupMedianPPG": 6.75,
    "multiplier": 0.79,
-   "previous": 1.0,
+   "previous": 0.79,
    "note": "",
    "seasonTotals": {
     "receptions": 24.0,
@@ -8702,23 +8702,23 @@
    "espnId": "15818",
    "rosterStatus": "Active",
    "injury": "Active",
-   "gp": 13,
-   "ppg": 7.78,
+   "gp": 14,
+   "ppg": 7.39,
    "last4Weeks": [
-    11,
     12,
     13,
-    14
+    14,
+    15
    ],
-   "last4Avg": 7.85,
-   "score": 7.82,
+   "last4Avg": 7.1,
+   "score": 7.22,
    "groupMedianPPG": 7.95,
-   "multiplier": 0.99,
-   "previous": 1.0,
+   "multiplier": 0.94,
+   "previous": 0.99,
    "note": "",
    "seasonTotals": {
-    "receptions": 60.0,
-    "receivingYards": 591.0,
+    "receptions": 62.0,
+    "receivingYards": 604.0,
     "receivingTouchdowns": 2.0,
     "rushingYards": 0.0,
     "rushingTouchdowns": 0.0,
@@ -8744,7 +8744,7 @@
    "score": 5.24,
    "groupMedianPPG": 6.23,
    "multiplier": 0.9,
-   "previous": 1.0,
+   "previous": 0.9,
    "note": "",
    "seasonTotals": {
     "totalTackles": 41.0,
@@ -8760,7 +8760,7 @@
    "group": "TE",
    "espnId": "3121023",
    "rosterStatus": "Active",
-   "injury": "Questionable",
+   "injury": "Out",
    "gp": 9,
    "ppg": 7.13,
    "last4Weeks": [
@@ -8772,9 +8772,9 @@
    "last4Avg": 1.42,
    "score": 3.7,
    "groupMedianPPG": 6.75,
-   "multiplier": 0.7,
-   "previous": 1.0,
-   "note": "",
+   "multiplier": 0.64,
+   "previous": 0.7,
+   "note": "out x0.92",
    "seasonTotals": {
     "receptions": 33.0,
     "receivingYards": 355.0,
@@ -8790,7 +8790,7 @@
    "group": "RB",
    "espnId": "4569173",
    "rosterStatus": "Active",
-   "injury": null,
+   "injury": "Questionable",
    "gp": 13,
    "ppg": 12.22,
    "last4Weeks": [
@@ -8803,7 +8803,7 @@
    "score": 13.91,
    "groupMedianPPG": 10.29,
    "multiplier": 1.2,
-   "previous": 1.0,
+   "previous": 1.2,
    "note": "",
    "seasonTotals": {
     "rushingYards": 638.0,
@@ -8820,7 +8820,7 @@
    "group": "WR",
    "espnId": "4361432",
    "rosterStatus": "Active",
-   "injury": "Active",
+   "injury": null,
    "gp": 8,
    "ppg": 7.74,
    "last4Weeks": [
@@ -8833,7 +8833,7 @@
    "score": 4.72,
    "groupMedianPPG": 7.95,
    "multiplier": 0.73,
-   "previous": 1.0,
+   "previous": 0.73,
    "note": "",
    "seasonTotals": {
     "receptions": 19.0,
@@ -8863,7 +8863,7 @@
    "score": 8.38,
    "groupMedianPPG": 6.23,
    "multiplier": 1.19,
-   "previous": 1.0,
+   "previous": 1.19,
    "note": "",
    "seasonTotals": {
     "totalTackles": 83.0,
@@ -8890,9 +8890,9 @@
    ],
    "last4Avg": 4.25,
    "score": 4.43,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.02,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.0,
+   "previous": 1.02,
    "note": "",
    "seasonTotals": {
     "totalTackles": 26.0,
@@ -8942,9 +8942,9 @@
    ],
    "last4Avg": 5.25,
    "score": 4.95,
-   "groupMedianPPG": 4.32,
-   "multiplier": 1.09,
-   "previous": 1.0,
+   "groupMedianPPG": 4.42,
+   "multiplier": 1.07,
+   "previous": 1.09,
    "note": "",
    "seasonTotals": {
     "totalTackles": 24.0,
@@ -8973,7 +8973,7 @@
    "score": 11.76,
    "groupMedianPPG": 9.88,
    "multiplier": 1.11,
-   "previous": 1.0,
+   "previous": 1.11,
    "note": "",
    "seasonTotals": {
     "totalTackles": 128.0,
@@ -9002,7 +9002,7 @@
    "score": 2.77,
    "groupMedianPPG": 7.95,
    "multiplier": 0.53,
-   "previous": 1.0,
+   "previous": 0.53,
    "note": "",
    "seasonTotals": {
     "receptions": 38.0,

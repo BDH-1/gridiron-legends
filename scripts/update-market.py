@@ -2,7 +2,7 @@
 """Regenerate the Gridiron Legends card market from real NFL stats.
 
 Run from the repo root:   python3 scripts/update-market.py
-Then rebuild and ship:    npm run build && git add market.json market-details.json src/game.tsx app.js && git commit -m "Market update" && git push
+Then rebuild and ship:    npm run build && git add market.json market-details.json headshots src/game.tsx app.js && git commit -m "Market update" && git push
 
 Data (all public ESPN endpoints, nothing invented):
   * team rosters      site.api.espn.com/.../teams/{id}/roster        -> current team, practice-squad status
@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GAME = ROOT / "src" / "game.tsx"
 OUT = ROOT / "market.json"
 DETAILS = ROOT / "market-details.json"
+HEADSHOTS = ROOT / "headshots"
 SEASON = 2026
 UA = {"User-Agent": "Mozilla/5.0 (gridiron-legends market script)"}
 ESPN_TO_GAME = {"WSH": "WAS"}
@@ -71,7 +72,7 @@ def game_players():
             parts = (row.split(",") + [""] * 7)[:7]
             name, pos, _num, _tier, ab, cur, _idn = parts
             home = ab or (teams[idx // 2] if idx < 64 else teams[idx - 64])
-            out.append({"name": name, "pos": pos, "pack": pack, "team": cur or home})
+            out.append({"name": name, "pos": pos, "pack": pack, "team": cur or home, "tier": int(_tier) if _tier.isdigit() else 3})
     return out
 
 
@@ -278,15 +279,48 @@ def main():
             "multiplier": mult, "previous": before, "note": note.strip("; "), "seasonTotals": totals,
         }
 
+    # Download real ESPN headshots locally for the top risers and biggest drops.
+    HEADSHOTS.mkdir(exist_ok=True)
+    tier_of = {p["name"]: p.get("tier", 3) for p in players}
+    espn_of = {p["name"]: p["espn"]["id"] for p in players if p.get("espn")}
+    ranked = [(n, v[0], v[1], round((v[0] / v[1] - 1) * 100) if v[1] > 0 else 0) for n, v in market.items()]
+    top_up = sorted([x for x in ranked if x[3] > 0], key=lambda x: (-x[3], -x[1], -tier_of.get(x[0], 3), x[0]))[:15]
+    top_dn = sorted([x for x in ranked if x[3] < 0], key=lambda x: (x[3], x[1], -tier_of.get(x[0], 3), x[0]))[:15]
+    want_names = {x[0] for x in top_up + top_dn}
+
+    def fetch_headshot(name):
+        eid = espn_of.get(name)
+        if not eid:
+            return name, None
+        dest = HEADSHOTS / f"{eid}.png"
+        if dest.exists() and dest.stat().st_size > 500:
+            return name, eid
+        url = f"https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/{eid}.png&w=160&h=116"
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
+                raw = r.read()
+            if raw.startswith(b"\x89PNG") and len(raw) > 500:
+                dest.write_bytes(raw)
+                return name, eid
+        except Exception:
+            pass
+        return name, None
+
+    with concurrent.futures.ThreadPoolExecutor(8) as ex:
+        got = dict(ex.map(fetch_headshot, sorted(want_names)))
+    ids = {n: eid for n, eid in espn_of.items() if (HEADSHOTS / f"{eid}.png").exists()}
+    print(f"headshots ready: {len(ids)} local PNGs ({sum(1 for v in got.values() if v)}/{len(want_names)} movers)")
+
     as_of = datetime.date.today().isoformat()
     source = f"ESPN 2026 regular-season game logs, rosters, schedules and injury report through week {latest}"
-    OUT.write_text(json.dumps({"asOf": as_of, "week": latest, "source": source, "players": market}, separators=(",", ":"), ensure_ascii=False) + "\n")
+    payload = {"asOf": as_of, "week": latest, "source": source, "players": market, "ids": ids}
+    OUT.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n")
     DETAILS.write_text(json.dumps({"asOf": as_of, "week": latest, "source": source, "groupMedians": med, "players": details}, indent=1, ensure_ascii=False) + "\n")
 
     t = GAME.read_text()
     begin, end = "// MARKET-DATA-BEGIN", "// MARKET-DATA-END"
     if begin in t and end in t:
-        bundled = ("const MARKET_BUNDLED: MarketData = " + json.dumps({"asOf": as_of, "week": latest, "source": source, "players": market},
+        bundled = ("const MARKET_BUNDLED: MarketData = " + json.dumps(payload,
                    separators=(",", ":"), ensure_ascii=False) + ";")
         t = t[:t.find(begin) + len(begin)] + "\n" + bundled + "\n" + t[t.find(end):]
         GAME.write_text(t)

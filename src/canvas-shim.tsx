@@ -12,7 +12,7 @@ export type { CSSProperties, ReactNode };
 export { useCallback, useEffect, useMemo, useRef, useState };
 
 const theme = {
-  bg: { subtle: "#0e2233" },
+  bg: { subtle: "#14100a" },
   border: { default: "rgba(255,255,255,0.16)" },
   font: {
     family: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
