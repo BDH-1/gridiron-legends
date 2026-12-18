@@ -45,7 +45,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.55.00"; // visible version label
+const VERSION = "2.56.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -525,6 +525,95 @@ function MarketTag(p: { name: string; size?: number }): ReactNode {
   const tag = marketTag(p.name);
   if (!tag) return null;
   return <span style={{ color: marketColor(p.name), fontWeight: 800, fontSize: p.size, whiteSpace: "nowrap" }}>{" " + tag}</span>;
+}
+
+// ---- Price trend history (2.56.00) ----
+// Recorded weekly market snapshots only (scripts/update-market.py appends to market-history.json). Nothing is invented.
+interface MarketHistory { snapshots: { asOf: string; week: number; players: Record<string, number> }[] }
+// MARKET-HISTORY-BEGIN
+const HISTORY_BUNDLED: MarketHistory = {"snapshots":[{"asOf":"2026-12-16","week":14,"players":{"Marvin Harrison Jr.":0.89,"Trey Benson":1.0,"Michael Penix Jr.":0.65,"Jalon Walker":1.0,"Zay Flowers":1.4,"Nate Wiggins":0.65,"Dalton Kincaid":0.95,"Keon Coleman":0.55,"Bryce Young":1.14,"Tetairoa McMillan":1.41,"Caleb Williams":1.1,"Rome Odunze":1.41,"Chase Brown":0.98,"Amarius Mims":1.0,"Mason Graham":1.05,"Quinshon Judkins":0.91,"Tyler Guyton":1.0,"James Pearce Jr.":0.53,"Troy Franklin":0.5,"Jonah Elliss":0.5,"Terrion Arnold":1.0,"Ennis Rakestraw Jr.":0.5,"Jayden Reed":0.5,"Edgerrin Cooper":0.66,"Kamari Lassiter":1.22,"Calen Bullock":0.93,"Adonai Mitchell":1.01,"Laiatu Latu":0.98,"Brian Thomas Jr.":0.56,"Travis Hunter":0.5,"Xavier Worthy":0.74,"Rashee Rice":0.89,"Ashton Jeanty":1.19,"Jack Bech":0.85,"Ladd McConkey":1.26,"Omarion Hampton":1.03,"Jared Verse":0.91,"Blake Corum":1.28,"Chop Robinson":0.83,"Jaylen Wright":0.5,"J.J. McCarthy":0.86,"Jordan Addison":0.69,"Drake Maye":0.6,"Will Campbell":1.0,"Spencer Rattler":0.76,"Kool-Aid McKinstry":0.99,"Jaxson Dart":0.5,"Tyrone Tracy Jr.":0.5,"Braelon Allen":0.88,"Olu Fashanu":1.0,"Cooper DeJean":1.16,"Quinyon Mitchell":0.92,"Payton Wilson":0.98,"Kaleb Johnson":0.5,"Ricky Pearsall":1.0,"Isaac Guerendo":1.0,"Byron Murphy II":1.37,"AJ Barner":0.93,"Bucky Irving":1.39,"Emeka Egbuka":1.05,"Cam Ward":1.18,"Tyjae Spears":0.5,"Jer'Zhan Newton":0.85,"Ben Sinnott":0.5,"Michael Wilson":0.68,"Kyle Pitts":0.86,"Isaiah Likely":1.33,"Ray Davis":0.5,"Xavier Legette":0.5,"Gervon Dexter":1.0,"Andrei Iosivas":0.56,"Shedeur Sanders":0.73,"Luke Schoonmaker":0.5,"Marvin Mims Jr.":0.5,"Sam LaPorta":1.06,"Luke Musgrave":1.0,"Tank Dell":0.85,"Anthony Richardson":0.76,"Tank Bigsby":0.5,"Leo Chenal":0.5,"Michael Mayer":0.95,"Joe Alt":1.0,"Kyren Williams":0.91,"Jaylen Waddle":0.97,"Jalen Nailor":0.5,"TreVeyon Henderson":0.5,"Taliese Fuaga":1.0,"Abdul Carter":0.62,"Breece Hall":1.0,"Jalen Carter":1.61,"Broderick Jones":1.0,"Brock Purdy":1.13,"Kenneth Walker III":1.12,"Rachaad White":0.5,"Will Levis":1.0,"Brian Robinson Jr.":0.5,"Colston Loveland":0.68,"Luther Burden III":1.03,"Tyler Warren":0.91,"Matthew Golden":1.46,"Armand Membou":1.0,"Mason Taylor":0.86,"Mykel Williams":0.76,"Kelvin Banks Jr.":1.0,"Tyler Shough":0.74,"Dillon Gabriel":1.0,"Jalen Milroe":0.5,"Cam Skattebo":0.75,"RJ Harvey":0.86,"Jayden Higgins":1.0,"Tre Harris":0.7,"Harold Fannin Jr.":1.29,"Carson Schwesinger":1.07,"Malaki Starks":1.09,"Jahdae Barron":0.5,"Will Johnson":0.55,"Walter Nolen":1.06,"Shemar Stewart":0.5,"Nick Emmanwori":0.93,"Luke McCaffrey":0.5,"Mike Sainristil":0.5,"Dallas Turner":0.58,"Troy Fautanu":1.0,"JC Latham":1.0,"Theo Johnson":0.5,"Cole Bishop":1.04,"Tyler Nubin":0.64,"Jalen McMillan":0.5,"Brenton Strange":0.76,"Jack Campbell":0.54,"Josh Downs":0.89,"Christian Watson":1.41,"Brian Branch":1.27,"Jaylen Warren":0.93,"Zach Charbonnet":1.19,"Dontayvion Wicks":0.55,"Fernando Mendoza":0.86,"David Bailey":1.01,"Jeremiyah Love":0.5,"Carnell Tate":1.57,"Arvell Reese":1.03,"Mansoor Delane":0.74,"Sonny Styles":1.07,"Jordyn Tyson":0.83,"Spencer Fano":1.0,"Francis Mauigoa":1.0,"Caleb Downs":1.17,"Kadyn Proctor":1.0,"Ty Simpson":1.0,"Rueben Bain Jr.":0.54,"Kenyon Sadiq":0.65,"Makai Lemon":0.86,"Peter Woods":0.5,"Keldric Faulk":0.65,"Jadarian Price":0.5,"Kyler Murray":0.5,"Trey McBride":1.4,"Bijan Robinson":1.35,"Drake London":1.49,"Lamar Jackson":0.5,"Derrick Henry":1.17,"Josh Allen":1.14,"James Cook":1.42,"Derrick Brown":1.14,"Chuba Hubbard":1.74,"DJ Moore":1.19,"Montez Sweat":0.95,"Joe Burrow":1.11,"Ja'Marr Chase":1.32,"Myles Garrett":0.68,"Denzel Ward":1.17,"Dak Prescott":1.27,"CeeDee Lamb":1.68,"Bo Nix":0.9,"Patrick Surtain II":0.65,"Jahmyr Gibbs":1.69,"Amon-Ra St. Brown":1.49,"Jordan Love":1.1,"Micah Parsons":1.07,"C.J. Stroud":1.09,"Nico Collins":1.23,"Jonathan Taylor":1.34,"DeForest Buckner":1.26,"Trevor Lawrence":0.93,"Josh Hines-Allen":1.47,"Patrick Mahomes":1.01,"Travis Kelce":1.44,"Maxx Crosby":1.17,"Brock Bowers":1.05,"Justin Herbert":0.94,"Derwin James":0.56,"Matthew Stafford":0.82,"Puka Nacua":0.85,"Jameson Williams":1.39,"De'Von Achane":0.5,"Justin Jefferson":1.49,"Aaron Jones":1.05,"Stefon Diggs":1.02,"Christian Gonzalez":1.1,"Alvin Kamara":0.61,"Chris Olave":1.4,"Malik Nabers":1.17,"Dexter Lawrence":1.01,"Garrett Wilson":1.1,"Sauce Gardner":0.59,"Jalen Hurts":0.58,"Saquon Barkley":0.99,"T.J. Watt":0.8,"DK Metcalf":0.98,"Christian McCaffrey":1.37,"Nick Bosa":1.04,"Jaxon Smith-Njigba":1.89,"Devon Witherspoon":1.12,"Baker Mayfield":1.06,"Mike Evans":1.11,"Jeffery Simmons":1.49,"Calvin Ridley":0.61,"Jayden Daniels":0.85,"Terry McLaurin":0.55,"Budda Baker":1.11,"A.J. Terrell":1.03,"Roquan Smith":0.95,"Khalil Shakir":1.24,"Jaycee Horn":0.5,"Tremaine Edmunds":0.59,"Trey Hendrickson":0.77,"Jerry Jeudy":0.93,"Trevon Diggs":0.5,"Courtland Sutton":0.5,"Aidan Hutchinson":0.65,"Josh Jacobs":0.92,"Will Anderson Jr.":1.13,"Michael Pittman Jr.":0.5,"Travon Walker":1.23,"Chris Jones":1.05,"Jakobi Meyers":1.24,"Rashawn Slater":0.85,"Davante Adams":0.7,"Zach Sieler":0.59,"Harrison Smith":0.6,"Hunter Henry":0.99,"Demario Davis":0.85,"Brian Burns":0.5,"Quinnen Williams":1.83,"A.J. Brown":0.5,"Cameron Heyward":1.3,"George Kittle":1.46,"Sam Darnold":0.89,"Antoine Winfield Jr.":0.59,"Tony Pollard":1.21,"Zaire Franklin":0.67,"Aaron Rodgers":0.7,"Tua Tagovailoa":0.7,"Jared Goff":1.12,"Kirk Cousins":0.9,"Geno Smith":0.9,"Jameis Winston":0.54,"Daniel Jones":0.5,"Justin Fields":0.5,"Cooper Kupp":0.92,"Brandon Aiyuk":0.75,"George Pickens":1.52,"Chris Godwin":0.64,"Tee Higgins":1.04,"DeVonta Smith":1.43,"Deebo Samuel":1.11,"Jauan Jennings":0.7,"Mark Andrews":0.8,"T.J. Hockenson":1.24,"Jake Ferguson":0.5,"David Njoku":0.64,"David Montgomery":0.81,"Javonte Williams":1.34,"James Conner":1.0,"Isiah Pacheco":0.61,"Travis Etienne Jr.":0.99,"D'Andre Swift":1.1,"Penei Sewell":0.85,"Lane Johnson":0.7,"Tristan Wirfs":1.0,"Trent Williams":1.0,"Tyler Smith":1.0,"Danielle Hunter":0.81,"Fred Warner":1.02,"Kyle Hamilton":1.33,"Minkah Fitzpatrick":1.12,"Jalen Ramsey":1.09,"Marlon Humphrey":0.88,"Trent McDuffie":0.89,"Kayvon Thibodeaux":1.06,"Rashan Gary":0.89,"Foyesade Oluokun":0.97,"Patrick Queen":0.89,"Vita Vea":0.71,"Leonard Williams":0.95,"Xavier McKinney":1.3,"Jonathan Greenard":0.68,"Nik Bonitto":1.13,"Pat Freiermuth":1.01,"Evan Engram":0.79,"Jordan Mailata":1.0,"Keenan Allen":0.99,"Derek Stingley Jr.":0.9,"Dallas Goedert":0.7,"Rhamondre Stevenson":1.2,"Romeo Doubs":0.73,"Jessie Bates III":1.19,"Jaelan Phillips":1.02,"Christian Darrisaw":1.0,"Alex Highsmith":1.09,"Nick Bolton":1.11,"Wan'Dale Robinson":0.53,"Darnell Wright":1.0}},{"asOf":"2026-12-18","week":15,"players":{"Marvin Harrison Jr.":0.89,"Trey Benson":1.0,"Michael Penix Jr.":0.65,"Jalon Walker":1.0,"Zay Flowers":1.4,"Nate Wiggins":0.6,"Dalton Kincaid":0.95,"Keon Coleman":0.55,"Bryce Young":1.14,"Tetairoa McMillan":1.41,"Caleb Williams":1.1,"Rome Odunze":1.41,"Chase Brown":0.98,"Amarius Mims":1.0,"Mason Graham":1.04,"Quinshon Judkins":0.84,"Tyler Guyton":1.0,"James Pearce Jr.":0.52,"Troy Franklin":0.5,"Jonah Elliss":0.5,"Terrion Arnold":1.0,"Ennis Rakestraw Jr.":0.5,"Jayden Reed":0.5,"Edgerrin Cooper":0.66,"Kamari Lassiter":1.22,"Calen Bullock":0.93,"Adonai Mitchell":1.01,"Laiatu Latu":0.96,"Brian Thomas Jr.":0.56,"Travis Hunter":0.5,"Xavier Worthy":0.74,"Rashee Rice":0.89,"Ashton Jeanty":1.19,"Jack Bech":0.85,"Ladd McConkey":1.08,"Omarion Hampton":0.99,"Jared Verse":0.89,"Blake Corum":1.28,"Chop Robinson":0.83,"Jaylen Wright":0.5,"J.J. McCarthy":0.86,"Jordan Addison":0.69,"Drake Maye":0.6,"Will Campbell":1.0,"Spencer Rattler":0.76,"Kool-Aid McKinstry":0.99,"Jaxson Dart":0.5,"Tyrone Tracy Jr.":0.5,"Braelon Allen":0.88,"Olu Fashanu":1.0,"Cooper DeJean":1.16,"Quinyon Mitchell":0.92,"Payton Wilson":0.98,"Kaleb Johnson":0.5,"Ricky Pearsall":1.0,"Isaac Guerendo":1.0,"Byron Murphy II":1.35,"AJ Barner":0.93,"Bucky Irving":1.28,"Emeka Egbuka":1.05,"Cam Ward":1.18,"Tyjae Spears":0.5,"Jer'Zhan Newton":0.84,"Ben Sinnott":0.5,"Michael Wilson":0.68,"Kyle Pitts":0.86,"Isaiah Likely":1.33,"Ray Davis":0.5,"Xavier Legette":0.5,"Gervon Dexter":0.98,"Andrei Iosivas":0.56,"Shedeur Sanders":0.73,"Luke Schoonmaker":0.5,"Marvin Mims Jr.":0.5,"Sam LaPorta":1.06,"Luke Musgrave":1.0,"Tank Dell":0.85,"Anthony Richardson":0.76,"Tank Bigsby":0.5,"Leo Chenal":0.5,"Michael Mayer":0.95,"Joe Alt":1.0,"Kyren Williams":0.91,"Jaylen Waddle":0.97,"Jalen Nailor":0.5,"TreVeyon Henderson":0.5,"Taliese Fuaga":1.0,"Abdul Carter":0.62,"Breece Hall":1.0,"Jalen Carter":1.58,"Broderick Jones":1.0,"Brock Purdy":1.15,"Kenneth Walker III":1.12,"Rachaad White":0.5,"Will Levis":1.0,"Brian Robinson Jr.":0.5,"Colston Loveland":0.68,"Luther Burden III":1.03,"Tyler Warren":0.91,"Matthew Golden":1.46,"Armand Membou":1.0,"Mason Taylor":0.86,"Mykel Williams":0.75,"Kelvin Banks Jr.":1.0,"Tyler Shough":0.74,"Dillon Gabriel":1.0,"Jalen Milroe":0.5,"Cam Skattebo":0.75,"RJ Harvey":0.86,"Jayden Higgins":1.0,"Tre Harris":0.6,"Harold Fannin Jr.":1.29,"Carson Schwesinger":1.07,"Malaki Starks":1.09,"Jahdae Barron":0.5,"Will Johnson":0.55,"Walter Nolen":1.04,"Shemar Stewart":0.5,"Nick Emmanwori":0.93,"Luke McCaffrey":0.5,"Mike Sainristil":0.5,"Dallas Turner":0.58,"Troy Fautanu":1.0,"JC Latham":1.0,"Theo Johnson":0.5,"Cole Bishop":1.04,"Tyler Nubin":0.64,"Jalen McMillan":0.5,"Brenton Strange":0.76,"Jack Campbell":0.54,"Josh Downs":0.89,"Christian Watson":1.41,"Brian Branch":1.27,"Jaylen Warren":0.93,"Zach Charbonnet":1.19,"Dontayvion Wicks":0.55,"Fernando Mendoza":0.86,"David Bailey":1.01,"Jeremiyah Love":0.5,"Carnell Tate":1.57,"Arvell Reese":1.03,"Mansoor Delane":0.74,"Sonny Styles":1.07,"Jordyn Tyson":0.83,"Spencer Fano":1.0,"Francis Mauigoa":1.0,"Caleb Downs":1.17,"Kadyn Proctor":1.0,"Ty Simpson":1.0,"Rueben Bain Jr.":0.54,"Kenyon Sadiq":0.65,"Makai Lemon":0.86,"Peter Woods":0.5,"Keldric Faulk":0.64,"Jadarian Price":0.5,"Kyler Murray":0.5,"Trey McBride":1.4,"Bijan Robinson":1.35,"Drake London":1.49,"Lamar Jackson":0.5,"Derrick Henry":1.17,"Josh Allen":1.14,"James Cook":1.42,"Derrick Brown":1.12,"Chuba Hubbard":1.74,"DJ Moore":1.19,"Montez Sweat":0.93,"Joe Burrow":1.11,"Ja'Marr Chase":1.32,"Myles Garrett":0.67,"Denzel Ward":1.17,"Dak Prescott":1.27,"CeeDee Lamb":1.68,"Bo Nix":0.9,"Patrick Surtain II":0.65,"Jahmyr Gibbs":1.69,"Amon-Ra St. Brown":1.49,"Jordan Love":1.1,"Micah Parsons":1.05,"C.J. Stroud":1.09,"Nico Collins":1.23,"Jonathan Taylor":1.34,"DeForest Buckner":1.28,"Trevor Lawrence":0.86,"Josh Hines-Allen":1.45,"Patrick Mahomes":1.01,"Travis Kelce":1.44,"Maxx Crosby":1.15,"Brock Bowers":1.05,"Justin Herbert":0.94,"Derwin James":0.71,"Matthew Stafford":0.82,"Puka Nacua":0.85,"Jameson Williams":1.39,"De'Von Achane":0.5,"Justin Jefferson":1.49,"Aaron Jones":1.05,"Stefon Diggs":1.02,"Christian Gonzalez":1.1,"Alvin Kamara":0.61,"Chris Olave":1.4,"Malik Nabers":1.17,"Dexter Lawrence":0.99,"Garrett Wilson":1.1,"Sauce Gardner":0.59,"Jalen Hurts":0.58,"Saquon Barkley":0.99,"T.J. Watt":0.8,"DK Metcalf":0.98,"Christian McCaffrey":1.46,"Nick Bosa":1.22,"Jaxon Smith-Njigba":1.89,"Devon Witherspoon":1.12,"Baker Mayfield":1.06,"Mike Evans":1.05,"Jeffery Simmons":1.47,"Calvin Ridley":0.61,"Jayden Daniels":0.85,"Terry McLaurin":0.55,"Budda Baker":1.11,"A.J. Terrell":1.03,"Roquan Smith":0.95,"Khalil Shakir":1.24,"Jaycee Horn":0.5,"Tremaine Edmunds":0.59,"Trey Hendrickson":0.64,"Jerry Jeudy":0.93,"Trevon Diggs":0.5,"Courtland Sutton":0.5,"Aidan Hutchinson":0.64,"Josh Jacobs":0.92,"Will Anderson Jr.":1.12,"Michael Pittman Jr.":0.5,"Travon Walker":1.22,"Chris Jones":1.03,"Jakobi Meyers":1.24,"Rashawn Slater":0.85,"Davante Adams":0.7,"Zach Sieler":0.58,"Harrison Smith":0.6,"Hunter Henry":0.99,"Demario Davis":0.85,"Brian Burns":0.5,"Quinnen Williams":1.8,"A.J. Brown":0.5,"Cameron Heyward":1.28,"George Kittle":1.41,"Sam Darnold":0.89,"Antoine Winfield Jr.":0.54,"Tony Pollard":1.21,"Zaire Franklin":0.67,"Aaron Rodgers":0.7,"Tua Tagovailoa":0.7,"Jared Goff":1.12,"Kirk Cousins":0.9,"Geno Smith":0.9,"Jameis Winston":0.54,"Daniel Jones":0.5,"Justin Fields":0.5,"Cooper Kupp":0.92,"Brandon Aiyuk":0.75,"George Pickens":1.52,"Chris Godwin":0.64,"Tee Higgins":1.04,"DeVonta Smith":1.43,"Deebo Samuel":1.11,"Jauan Jennings":0.7,"Mark Andrews":0.8,"T.J. Hockenson":1.24,"Jake Ferguson":0.5,"David Njoku":0.72,"David Montgomery":0.81,"Javonte Williams":1.34,"James Conner":1.0,"Isiah Pacheco":0.61,"Travis Etienne Jr.":0.99,"D'Andre Swift":1.1,"Penei Sewell":0.85,"Lane Johnson":0.7,"Tristan Wirfs":1.0,"Trent Williams":1.0,"Tyler Smith":1.0,"Danielle Hunter":0.8,"Fred Warner":0.95,"Kyle Hamilton":1.33,"Minkah Fitzpatrick":1.12,"Jalen Ramsey":1.09,"Marlon Humphrey":0.88,"Trent McDuffie":0.89,"Kayvon Thibodeaux":1.04,"Rashan Gary":0.88,"Foyesade Oluokun":0.97,"Patrick Queen":0.89,"Vita Vea":0.7,"Leonard Williams":0.94,"Xavier McKinney":1.3,"Jonathan Greenard":0.68,"Nik Bonitto":1.11,"Pat Freiermuth":1.01,"Evan Engram":0.79,"Jordan Mailata":1.0,"Keenan Allen":0.94,"Derek Stingley Jr.":0.9,"Dallas Goedert":0.64,"Rhamondre Stevenson":1.2,"Romeo Doubs":0.73,"Jessie Bates III":1.19,"Jaelan Phillips":1.0,"Christian Darrisaw":1.0,"Alex Highsmith":1.07,"Nick Bolton":1.11,"Wan'Dale Robinson":0.53,"Darnell Wright":1.0}}]};
+// MARKET-HISTORY-END
+let liveHistory: MarketHistory = HISTORY_BUNDLED;
+const isMarketHistory = (v: unknown): v is MarketHistory => !!v && typeof v === "object" && Array.isArray((v as { snapshots?: unknown }).snapshots);
+function setLiveHistory(h: MarketHistory): boolean {
+  const snaps = h.snapshots.filter((s) => s && typeof s.asOf === "string" && s.players && typeof s.players === "object").map((s) => ({ asOf: s.asOf, week: Number(s.week) || 0, players: s.players }));
+  if (snaps.length < liveHistory.snapshots.length) return false;
+  liveHistory = { snapshots: snaps.sort((a, b) => a.asOf.localeCompare(b.asOf)) };
+  return true;
+}
+interface TrendPoint { label: string; day: number; mult: number; value: number }
+const isoDay = (iso: string): number => Math.floor(Date.parse(iso + "T00:00:00Z") / 86400000);
+const dayLabel = (day: number): string => { const d = new Date(day * 86400000); return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
+// Trend of this card's market value: recorded weekly multipliers for current players, the date-based walk for Legends.
+function trendOf(card: Card): { points: TrendPoint[]; legend: boolean } {
+  const pl = playerOf(card.playerId);
+  const base = baseCardVal(card);
+  const val = (m: number): number => Math.max(1, Math.round(base * m));
+  if (LEGEND_NAMES.has(pl.name)) {
+    const today = marketDay();
+    const pts: TrendPoint[] = [];
+    let prev = -1;
+    for (let d = LEGEND_EPOCH; d <= today; d++) {
+      const m = legendWalk(pl.name, d).m;
+      if (m !== prev || d === today) pts.push({ label: dayLabel(d), day: d, mult: m, value: val(m) });
+      prev = m;
+    }
+    return { points: pts, legend: true };
+  }
+  const pts: TrendPoint[] = [];
+  for (const s of liveHistory.snapshots) {
+    const raw = s.players[pl.name];
+    const m = typeof raw === "number" && Number.isFinite(raw) && raw > 0 ? Math.max(0.5, Math.min(2, raw)) : 1;
+    pts.push({ label: fmtMarketDate(s.asOf), day: isoDay(s.asOf), mult: m, value: val(m) });
+  }
+  // Keep the latest point in step with the live market if market.json is newer than the history file.
+  const last = liveHistory.snapshots[liveHistory.snapshots.length - 1];
+  if (!last || liveMarket.asOf > last.asOf) {
+    const m = marketMult(pl.name);
+    pts.push({ label: fmtMarketDate(liveMarket.asOf), day: isoDay(liveMarket.asOf), mult: m, value: val(m) });
+  } else if (liveMarket.asOf === last.asOf && pts.length > 0) {
+    const m = marketMult(pl.name);
+    pts[pts.length - 1] = { ...(pts[pts.length - 1] as TrendPoint), mult: m, value: val(m) };
+  }
+  return { points: pts, legend: false };
+}
+function PriceTrend(p: { card: Card }): ReactNode {
+  const { points, legend } = trendOf(p.card);
+  const cur = cardVal(p.card);
+  const first = points[0], last = points[points.length - 1];
+  const up = points.length >= 2 && last && first ? last.value >= first.value : marketChange(playerOf(p.card.playerId).name) >= 0;
+  const color = up ? "#34d27b" : "#f05a5a";
+  const chg = points.length >= 2 && first && last && first.value > 0 ? Math.round((last.value / first.value - 1) * 100) : 0;
+  const W = 300, H = 120, padL = 8, padR = 8, padT = 10, padB = 20;
+  const vals = points.map((x) => x.value);
+  let lo = Math.min(...vals, cur), hi = Math.max(...vals, cur);
+  if (hi === lo) { hi += 1; lo -= 1; }
+  const span = hi - lo; lo -= span * 0.12; hi += span * 0.12;
+  const x = (i: number): number => points.length <= 1 ? W / 2 : padL + (i * (W - padL - padR)) / (points.length - 1);
+  const y = (v: number): number => padT + ((hi - v) * (H - padT - padB)) / (hi - lo);
+  const path = points.map((pt, i) => (i === 0 ? "M" : "L") + x(i).toFixed(1) + " " + y(pt.value).toFixed(1)).join(" ");
+  const area = points.length >= 2 ? path + " L" + x(points.length - 1).toFixed(1) + " " + (H - padB) + " L" + x(0).toFixed(1) + " " + (H - padB) + " Z" : "";
+  const few = !legend && points.length < 3;
+  return (
+    <div data-gl-trend="1" style={{ marginTop: 12, padding: "10px 10px 8px", borderRadius: 12, background: "rgba(10,8,4,0.92)", border: "1px solid rgba(246,209,96,0.4)", color: "#eef7fb", fontSize: 12 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+        <div style={{ fontWeight: 800, color: "#ffe27a", letterSpacing: 0.4, textTransform: "uppercase", fontSize: 11 }}>📈 Price trend</div>
+        <div style={{ fontWeight: 800 }}>{money(cur)}{points.length >= 2 ? <span style={{ color, marginLeft: 6 }}>{chg > 0 ? "▲" + chg + "%" : chg < 0 ? "▼" + Math.abs(chg) + "%" : "▬ 0%"}</span> : null}</div>
+      </div>
+      <svg viewBox={"0 0 " + W + " " + H} width="100%" height={H} role="img" aria-label={"Price trend for " + playerOf(p.card.playerId).name} style={{ display: "block", marginTop: 6 }}>
+        <line x1={padL} x2={W - padR} y1={H - padB} y2={H - padB} stroke="rgba(246,209,96,0.25)" strokeWidth={1} />
+        {area ? <path d={area} fill={color} opacity={0.14} /> : null}
+        {points.length >= 2 ? <path d={path} fill="none" stroke={color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" /> : null}
+        {points.map((pt, i) => <circle key={i} cx={x(i)} cy={y(pt.value)} r={i === points.length - 1 ? 4.5 : 3} fill={i === points.length - 1 ? color : "#0a0804"} stroke={color} strokeWidth={2} />)}
+        {points.length > 0 && first ? <text x={padL} y={H - 6} fill="rgba(238,247,251,0.7)" fontSize={10}>{first.label}</text> : null}
+        {points.length > 1 && last ? <text x={W - padR} y={H - 6} fill="rgba(238,247,251,0.7)" fontSize={10} textAnchor="end">{last.label}</text> : null}
+      </svg>
+      <div style={{ fontSize: 10, opacity: 0.75, lineHeight: 1.35, marginTop: 2 }}>
+        {legend ? "Legends move every few days. Points mark each change." : points.length + (points.length === 1 ? " recorded weekly update" : " recorded weekly updates") + (points.length >= 2 ? " · change since " + (first ? first.label : "") : "")}
+        {few ? " · The chart fills in as weekly updates happen." : ""}
+      </div>
+    </div>
+  );
 }
 // Top Movers: the biggest market risers and biggest drops since the last update (current players only), up to five.
 function topMovers(limit = 5): { player: Player; pct: number; m: number }[] {
@@ -2245,10 +2334,11 @@ function InspectModal(p: { card: Card; onClose: () => void; onSell: (c: Card) =>
     };
   }, [onClose]);
   return (
-    <div role="dialog" aria-modal="true" aria-label={"Card details for " + playerOf(p.card.playerId).name} onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 80, background: "rgba(4,14,24,0.82)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))" }}>
-      <div onClick={(e: { stopPropagation: () => void }) => e.stopPropagation()} style={{ width: "min(280px, 92vw)", position: "relative" }}>
+    <div role="dialog" aria-modal="true" aria-label={"Card details for " + playerOf(p.card.playerId).name} onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 80, background: "rgba(4,14,24,0.82)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", overflowY: "auto", padding: "max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))" }}>
+      <div onClick={(e: { stopPropagation: () => void }) => e.stopPropagation()} style={{ width: "min(300px, 92vw)", position: "relative", margin: "auto 0" }}>
         <FlipCard card={{ ...p.card, flipped: true }} inspect />
         <div style={{ textAlign: "center", marginTop: 10, color: "#eef7fb", fontSize: 12, fontWeight: 600, fontFamily: theme.font.family }}>Tap the card to flip between the front and game ratings</div>
+        <PriceTrend card={p.card} />
         <div style={{ display: "flex", justifyContent: "center", gap: 8, flexWrap: "wrap", marginTop: 10 }}>{p.onUpgrade && p.upgradeLabel ? <Button label={p.upgradeLabel} variant="primary" disabled={p.canUpgrade === false} onClick={() => p.onUpgrade?.(p.card)} /> : null}<Button label={(ask ? "Confirm sell · " : "Sell · ") + money(sellVal(p.card)) + (marketTag(playerOf(p.card.playerId).name) ? " " + marketTag(playerOf(p.card.playerId).name) : "")} onClick={() => { if (!ask) { setAsk(true); return; } p.onSell(p.card); }} />{ask ? <Button label="Cancel" onClick={() => setAsk(false)} /> : null}<Button label="Close" onClick={onClose} /></div>
       </div>
     </div>
@@ -2585,6 +2675,9 @@ export default function GridironLegends() {
       fetch("./market.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d: unknown) => {
         if (alive && isMarketData(d) && setLiveMarket(d)) setMarketAsOf(liveMarket.asOf + "#" + Date.now());
       }).catch(() => { /* offline: keep the bundled market */ });
+      fetch("./market-history.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d: unknown) => {
+        if (alive && isMarketHistory(d) && setLiveHistory(d)) setMarketAsOf(liveMarket.asOf + "#h" + Date.now());
+      }).catch(() => { /* offline: keep the bundled history */ });
     } catch { /* ignore */ }
     return () => { alive = false; };
   }, []);
@@ -2725,6 +2818,30 @@ export default function GridironLegends() {
   // Chase lists and counters show "Pulled" only for ★ chase copies currently in the collection. Rebirth chase players can also drop as
   // regular 1/1s from other packs, and owning one of those regular 1/1s must not mark the Rebirth chase as pulled (2.51.00).
   const heldChaseSupers = useMemo(() => collection.filter((c) => isChaseCard(c)).map((c) => c.playerId), [collection]);
+  // 2.56.00: the Chase Binder shows only ★ chase copies currently in the collection (isChaseCard keeps the 2.51.00 rule,
+  // so an ordinary 1/1 of a Rebirth chase player is not a chase). Grouped like the old Chase Cards tab; past seasons included.
+  const ownedChaseCards = useMemo(() => collection.filter((c) => isChaseCard(c)), [collection]);
+  const ownedChaseGroups = useMemo(() => {
+    type G = { key: string; title: string; label: string; detail: string; cards: Card[]; stacks: { card: Card; count: number }[] };
+    const seasonIdOf = (c: Card): SeasonId | null => { for (const id of SEASON_IDS) if (SEASON_CHASE[id].some((pl) => pl.id === c.playerId)) return id; return null; };
+    const groups: G[] = [];
+    const add = (key: string, title: string, label: string, detail: string, cards: Card[]): void => {
+      if (cards.length === 0) return;
+      const map = new Map<string, { card: Card; count: number }>();
+      for (const c of cards) { const k = c.playerId + "|" + c.rarity; const prev = map.get(k); if (prev) { prev.count += 1; if (c.seq > prev.card.seq) prev.card = c; } else map.set(k, { card: c, count: 1 }); }
+      groups.push({ key, title, label, detail, cards, stacks: Array.from(map.values()) });
+    };
+    const cur = seasonOf();
+    add("season", "Season Pack · " + SEASON_THEME[cur].name, "Season chase 1/1s", SEASON_THEME[cur].name + " · owned", ownedChaseCards.filter((c) => seasonIdOf(c) === cur));
+    add("potw", packOf("potw").name, "POTW chase 1/1s", "Owned", ownedChaseCards.filter((c) => POTW_CHASE_IDS.has(c.playerId)));
+    for (const h of HOME) add(h, packOf(h).name, packOf(h).name.replace(" Pack", "") + " chase 1/1s", "Owned", ownedChaseCards.filter((c) => HOME_CHASE_IDS.has(c.playerId) && playerOf(c.playerId).packId === h));
+    add("legacy", "Earlier chase 1/1s", "Earlier chase 1/1s", "Owned", ownedChaseCards.filter((c) => LEGACY_HOME_CHASE_IDS.has(c.playerId)));
+    add("rb", "Rebirth Packs", "Rebirth chase 1/1s", "Owned", ownedChaseCards.filter((c) => isRebirthChaseCard(c)));
+    for (const id of SEASON_IDS) if (id !== cur) add("season-" + id, "Season Pack · " + SEASON_THEME[id].name, SEASON_THEME[id].name + " chase 1/1s", "Past season · owned", ownedChaseCards.filter((c) => seasonIdOf(c) === id));
+    const placed = new Set(groups.flatMap((g) => g.cards.map((c) => c.uid)));
+    add("other", "Other chase 1/1s", "Other chase 1/1s", "Owned", ownedChaseCards.filter((c) => !placed.has(c.uid)));
+    return groups;
+  }, [ownedChaseCards]);
   const takenSuper = useMemo(() => {
     const s = new Set<string>();
     for (const id of supers) if (!CHASE_IDS.has(id)) s.add(id);
@@ -3393,7 +3510,7 @@ export default function GridironLegends() {
   const ovrRows = PACKS.filter((p) => ovrBy[p.id]).map((p) => { const en = ovrBy[p.id] ?? [0, 1]; return [p.name, String(en[1]), (en[0] / en[1]).toFixed(1)]; });
   const dupList: Card[] = [];
   const seenKeys = new Set<string>();
-  for (const c of collection.slice().sort((a, b) => a.seq - b.seq)) { const k = c.playerId + "|" + c.rarity; if (seenKeys.has(k)) dupList.push(c); else seenKeys.add(k); }
+  for (const c of collection.slice().sort((a, b) => a.seq - b.seq)) { if (isChaseCard(c)) continue; const k = c.playerId + "|" + c.rarity; if (seenKeys.has(k)) dupList.push(c); else seenKeys.add(k); }
   const dupTotal = dupList.reduce((s, c) => s + sellVal(c), 0);
   const baseList = collection.filter((c) => c.rarity === "base");
   const baseTotal = baseList.reduce((s, c) => s + sellVal(c), 0);
@@ -3485,6 +3602,7 @@ export default function GridironLegends() {
   const binder = useMemo(() => {
     const map = new Map<string, { card: Card; count: number; newest: number }>();
     for (const c of collection) {
+      if (isChaseCard(c)) continue; // 2.56.00: chase cards live only in the ★ Chase Binder
       const key = c.playerId + "|" + c.rarity;
       const prev = map.get(key);
       if (prev) { prev.count += 1; if (c.seq >= prev.newest) { prev.newest = c.seq; prev.card = c; } } else map.set(key, { card: c, count: 1, newest: c.seq });
@@ -3521,7 +3639,7 @@ export default function GridironLegends() {
     return list;
   }, [collection, teamFilter, rarityFilter, packFilter, sortKey, sortAsc, query]);
   const shownKeys = new Set(binder.map((e) => e.card.playerId + "|" + e.card.rarity));
-  const shownList = collection.filter((c) => shownKeys.has(c.playerId + "|" + c.rarity));
+  const shownList = collection.filter((c) => !isChaseCard(c) && shownKeys.has(c.playerId + "|" + c.rarity));
   const shownTotal = shownList.reduce((s, c) => s + sellVal(c), 0);
   const filtersOn = teamFilter !== "ALL" || rarityFilter !== "ALL" || packFilter !== "ALL" || query.trim() !== "";
 
@@ -3836,23 +3954,27 @@ export default function GridironLegends() {
       <Section heading="Collection">
         <div className="gl-ach-slide" role="tablist" aria-label="Binder view">
           <button type="button" role="tab" aria-selected={binderView === "mine"} className="gl-ach-btn" onClick={() => setBinderView("mine")}>My Binder</button>
-          <button type="button" role="tab" aria-selected={binderView === "chase"} className="gl-ach-btn" onClick={() => setBinderView("chase")}>★ Chase Binder ({new Set(heldChaseSupers).size})</button>
+          <button type="button" role="tab" aria-selected={binderView === "chase"} className="gl-ach-btn" onClick={() => setBinderView("chase")}>★ Chase Binder ({ownedChaseCards.length})</button>
         </div>
         {binderView === "chase" ? (
         <div data-gl-chase-binder="1">
         <div style={{ fontSize: 18, fontStyle: "italic", fontWeight: 900, letterSpacing: 0.4, textTransform: "uppercase", color: "#ffe27a", margin: "4px 0 8px" }}>★ Chase Binder</div>
-        <Text>Every home pack (and the Boom or Bust pack) hides named ★ chase 1/1s. The Season pack has three of its own, unique to the active season and different from every other season. Only the current season's three can be pulled; once you pull one it is gone from the pack, shows as Pulled here, and stays in your binder after the season changes (or you can sell it). The Player of the Week pack has three ★ chase 1/1s of its own. Rebirth packs get exclusive chase 1/1s at Rebirth 3 and 5. A chase pulled from the Free Pack is the same card as from its home pack and is listed only under that pack — the Free Pack has no chase section of its own.</Text>
-        <Metrics metrics={[
-          { value: heldChaseSupers.filter((id) => HOME_CHASE_IDS.has(id)).length + "/" + HOME_CHASE_IDS.size, label: "Home chase 1/1s", detail: "Rising Stars, Stars and Legends" },
-          { value: heldChaseSupers.filter((id) => POTW_CHASE_IDS.has(id)).length + "/3", label: "POTW chase 1/1s", detail: "Player of the Week pack" },
-          { value: heldChaseSupers.filter((id) => SEASON_CHASE[seasonOf()].some((p) => p.id === id)).length + "/3", label: "This season", detail: SEASON_THEME[seasonOf()].name + " chase 1/1s" },
-          { value: heldChaseSupers.filter((id) => RB_CHASE_IDS.has(id)).length + "/" + RB_CHASE_IDS.size, label: "Rebirth chase 1/1s", detail: "Unlock at Rebirth 3 and 5" },
-        ]} />
-        <ChaseRow packId="season" supers={heldChaseSupers} />
-        <ChaseRow packId="potw" supers={heldChaseSupers} />
-        {HOME.filter((h) => chaseOf(h).length > 0).map((h) => <ChaseRow key={h} packId={h} supers={heldChaseSupers} />)}
-        {RB_CHASE.length > 0 ? <ChaseRow packId="rb1" supers={heldChaseSupers} /> : null}
-        {SEASON_IDS.filter((id) => id !== seasonOf() && SEASON_CHASE[id].some((pl) => heldChaseSupers.includes(pl.id))).map((id) => <ChaseRow key={id} packId="season" season={id} supers={heldChaseSupers} />)}
+        <Text>The ★ chase 1/1s you own right now, grouped by the pack they belong to, including chase cards from past seasons. Tap a card to enlarge it, or sell it with the Sell button (chase cards ask you to confirm). Chase cards you sell leave this binder.</Text>
+        {ownedChaseCards.length === 0 ? (
+          <div style={{ padding: "14px 16px", borderRadius: 12, background: "rgba(246,209,96,0.07)", border: "1px solid rgba(246,209,96,0.38)", fontSize: 13, lineHeight: 1.45 }}>No chase cards yet. Pull one from a pack to see it here.</div>
+        ) : (
+        <>
+        <Metrics metrics={ownedChaseGroups.map((g) => ({ value: String(g.cards.length), label: g.label, detail: g.detail }))} />
+        {ownedChaseGroups.map((g) => (
+          <div key={g.key} style={{ marginTop: 12 }}>
+            <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: 1, textTransform: "uppercase", marginBottom: 6, textAlign: "center" }}>★ Chase 1/1s · {g.title}</div>
+            <div className="gl-cards">
+              {g.stacks.map((st) => <MiniCard key={st.card.playerId + "|" + st.card.rarity} card={st.card} count={st.count} onInspect={setInspectCard} onQuickSell={() => quickSellOne(st.card)} quickConfirm={quickSellAsk === st.card.playerId + "|" + st.card.rarity} onQuickCancel={() => setQuickSellAsk("")} />)}
+            </div>
+          </div>
+        ))}
+        </>
+        )}
         </div>
         ) : (
         <>

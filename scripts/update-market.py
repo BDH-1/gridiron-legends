@@ -2,7 +2,7 @@
 """Regenerate the Gridiron Legends card market from real NFL stats.
 
 Run from the repo root:   python3 scripts/update-market.py
-Then rebuild and ship:    npm run build && git add market.json market-details.json headshots src/game.tsx app.js && git commit -m "Market update" && git push
+Then rebuild and ship:    npm run build && git add market.json market-history.json market-details.json headshots src/game.tsx app.js && git commit -m "Market update" && git push
 
 Data (all public ESPN endpoints, nothing invented):
   * team rosters      site.api.espn.com/.../teams/{id}/roster        -> current team, practice-squad status
@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GAME = ROOT / "src" / "game.tsx"
 OUT = ROOT / "market.json"
 DETAILS = ROOT / "market-details.json"
+HISTORY = ROOT / "market-history.json"
 HEADSHOTS = ROOT / "headshots"
 SEASON = 2026
 UA = {"User-Agent": "Mozilla/5.0 (gridiron-legends market script)"}
@@ -315,6 +316,20 @@ def main():
     source = f"ESPN 2026 regular-season game logs, rosters, schedules and injury report through week {latest}"
     payload = {"asOf": as_of, "week": latest, "source": source, "players": market, "ids": ids}
     OUT.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n")
+
+    # 2.56.00: keep a dated history of every weekly snapshot for the card price-trend chart.
+    # Real recorded multipliers only; re-running on the same day replaces that day's snapshot.
+    snaps = []
+    if HISTORY.exists():
+        try:
+            snaps = [s for s in json.loads(HISTORY.read_text()).get("snapshots", []) if isinstance(s, dict) and isinstance(s.get("asOf"), str)]
+        except Exception:
+            snaps = []
+    snaps = [s for s in snaps if s["asOf"] != as_of]
+    snaps.append({"asOf": as_of, "week": latest, "players": {n: v[0] for n, v in market.items()}})
+    snaps.sort(key=lambda s: s["asOf"])
+    HISTORY.write_text(json.dumps({"snapshots": snaps}, separators=(",", ":"), ensure_ascii=False) + "\n")
+    print(f"market history: {len(snaps)} snapshots ({snaps[0]['asOf']} to {snaps[-1]['asOf']})")
     DETAILS.write_text(json.dumps({"asOf": as_of, "week": latest, "source": source, "groupMedians": med, "players": details}, indent=1, ensure_ascii=False) + "\n")
 
     t = GAME.read_text()
@@ -323,6 +338,9 @@ def main():
         bundled = ("const MARKET_BUNDLED: MarketData = " + json.dumps(payload,
                    separators=(",", ":"), ensure_ascii=False) + ";")
         t = t[:t.find(begin) + len(begin)] + "\n" + bundled + "\n" + t[t.find(end):]
+        hb, he = "// MARKET-HISTORY-BEGIN", "// MARKET-HISTORY-END"
+        if hb in t and he in t:
+            t = t[:t.find(hb) + len(hb)] + "\nconst HISTORY_BUNDLED: MarketHistory = " + json.dumps({"snapshots": snaps}, separators=(",", ":"), ensure_ascii=False) + ";\n" + t[t.find(he):]
         GAME.write_text(t)
         print("updated bundled fallback in src/game.tsx")
     else:
