@@ -29,7 +29,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.50.00b"; // visible version label
+const VERSION = "2.51.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -2552,6 +2552,9 @@ export default function GridironLegends() {
 
   // Regular 1/1s stay used up forever once pulled. Chase 1/1s are only taken while one is in the collection: sell it and it goes back into the pot.
   const heldSupers = useMemo(() => collection.filter((c) => c.rarity === "super").map((c) => c.playerId), [collection]);
+  // Chase lists and counters show "Pulled" only for ★ chase copies currently in the collection. Rebirth chase players can also drop as
+  // regular 1/1s from other packs, and owning one of those regular 1/1s must not mark the Rebirth chase as pulled (2.51.00).
+  const heldChaseSupers = useMemo(() => collection.filter((c) => isChaseCard(c)).map((c) => c.playerId), [collection]);
   const takenSuper = useMemo(() => {
     const s = new Set<string>();
     for (const id of supers) if (!CHASE_IDS.has(id)) s.add(id);
@@ -3386,7 +3389,7 @@ export default function GridironLegends() {
               <div style={{ fontWeight: 800, fontStyle: "italic", textTransform: "uppercase" }}>{selected.name}</div>
               <div style={{ fontSize: 13, opacity: 0.85, marginTop: 4 }}>{!isPackUnlocked(selected.id, rebirth) ? "Rebirth " + packUnlockAt(selected.id) + " to unlock this pack. Rebirth costs " + money(rebirthCost) + "; you keep leftover coins (at least " + money(START_BAL) + ") and all of your cards." : selected.blurb + " 1 card · " + selected.hint + " · " + money(selected.price) + " per pack (10 packs " + money(selected.price * 10) + ")." + (selected.id === "season" ? " " + seasonLeft + "/" + seasonLimit + " opens today (resets at midnight)." : "")}</div>
               <div style={{ marginTop: 10, fontSize: 13 }}>{!isPackUnlocked(selected.id, rebirth) ? "Rebirth costs " + money(rebirthCost) + ". Pay it to unlock this pack; you keep leftover coins (at least " + money(START_BAL) + ") and all of your cards." : readyPack && readyPack.packId === selected.id ? "Your " + selected.name + " is ready below — tap the sealed pack to open it." : "Tap the tile to get a pack, then rip it below."}</div>
-              {selected.id !== "free" ? <ChaseRow packId={selected.id} supers={heldSupers} /> : null}
+              {selected.id !== "free" ? <ChaseRow packId={selected.id} supers={heldChaseSupers} /> : null}
               {selected.id === "boom" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>A 1/1 here can be any of the {HOME_CHASE_IDS.size} ★ home chase 1/1s (see the Chase Cards tab). Seasonal and POTW chase cards are only in their own packs.</div> : selected.id === "season" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>Active season: {SEASON_THEME[seasonOf()].name} ({SEASON_THEME[seasonOf()].range}). Changes to {SEASON_THEME[nextSeasonChange().id].name} on {formatLongDate(nextSeasonChange().at)}. Only this season's 3 ★ chase 1/1s can be pulled now.</div> : selected.id === "potw" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>This pack keeps a 25% shot at a green Player of the Week card. A small share of the rest can be a 1/1, including one of this pack's 3 ★ chase 1/1s.</div> : null}
             </div>
           ) : <div style={{ marginTop: 12, fontSize: 13, opacity: 0.8 }}>Tap a pack to select it.</div>}
@@ -3643,16 +3646,16 @@ export default function GridironLegends() {
       <Section heading="Chase Cards">
         <Text>Every home pack (and the Boom or Bust pack) hides named ★ chase 1/1s. The Season pack has three of its own, unique to the active season and different from every other season. Only the current season's three can be pulled; once you pull one it is gone from the pack, shows as Pulled here, and stays in your binder after the season changes (or you can sell it). The Player of the Week pack has three ★ chase 1/1s of its own. Rebirth packs get exclusive chase 1/1s at Rebirth 3 and 5. A chase pulled from the Free Pack is the same card as from its home pack and is listed only under that pack — the Free Pack has no chase section of its own.</Text>
         <Metrics metrics={[
-          { value: heldSupers.filter((id) => HOME_CHASE_IDS.has(id)).length + "/" + HOME_CHASE_IDS.size, label: "Home chase 1/1s", detail: "Rising Stars, Stars and Legends" },
-          { value: heldSupers.filter((id) => POTW_CHASE_IDS.has(id)).length + "/3", label: "POTW chase 1/1s", detail: "Player of the Week pack" },
-          { value: heldSupers.filter((id) => SEASON_CHASE[seasonOf()].some((p) => p.id === id)).length + "/3", label: "This season", detail: SEASON_THEME[seasonOf()].name + " chase 1/1s" },
-          { value: heldSupers.filter((id) => RB_CHASE_IDS.has(id)).length + "/" + RB_CHASE_IDS.size, label: "Rebirth chase 1/1s", detail: "Unlock at Rebirth 3 and 5" },
+          { value: heldChaseSupers.filter((id) => HOME_CHASE_IDS.has(id)).length + "/" + HOME_CHASE_IDS.size, label: "Home chase 1/1s", detail: "Rising Stars, Stars and Legends" },
+          { value: heldChaseSupers.filter((id) => POTW_CHASE_IDS.has(id)).length + "/3", label: "POTW chase 1/1s", detail: "Player of the Week pack" },
+          { value: heldChaseSupers.filter((id) => SEASON_CHASE[seasonOf()].some((p) => p.id === id)).length + "/3", label: "This season", detail: SEASON_THEME[seasonOf()].name + " chase 1/1s" },
+          { value: heldChaseSupers.filter((id) => RB_CHASE_IDS.has(id)).length + "/" + RB_CHASE_IDS.size, label: "Rebirth chase 1/1s", detail: "Unlock at Rebirth 3 and 5" },
         ]} />
-        <ChaseRow packId="season" supers={heldSupers} />
-        <ChaseRow packId="potw" supers={heldSupers} />
-        {HOME.filter((h) => chaseOf(h).length > 0).map((h) => <ChaseRow key={h} packId={h} supers={heldSupers} />)}
-        {RB_CHASE.length > 0 ? <ChaseRow packId="rb1" supers={heldSupers} /> : null}
-        {SEASON_IDS.filter((id) => id !== seasonOf() && SEASON_CHASE[id].some((pl) => heldSupers.includes(pl.id))).map((id) => <ChaseRow key={id} packId="season" season={id} supers={heldSupers} />)}
+        <ChaseRow packId="season" supers={heldChaseSupers} />
+        <ChaseRow packId="potw" supers={heldChaseSupers} />
+        {HOME.filter((h) => chaseOf(h).length > 0).map((h) => <ChaseRow key={h} packId={h} supers={heldChaseSupers} />)}
+        {RB_CHASE.length > 0 ? <ChaseRow packId="rb1" supers={heldChaseSupers} /> : null}
+        {SEASON_IDS.filter((id) => id !== seasonOf() && SEASON_CHASE[id].some((pl) => heldChaseSupers.includes(pl.id))).map((id) => <ChaseRow key={id} packId="season" season={id} supers={heldChaseSupers} />)}
       </Section>
       ) : null}
       {tab === "achievements" ? (
