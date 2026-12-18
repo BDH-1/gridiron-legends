@@ -12,7 +12,7 @@ interface Player { id: string; name: string; team: Team; pos: string; num: numbe
 interface Card { uid: string; playerId: string; rarity: RarityId; packId: PackId; seq: number; via?: PackId }
 interface RCard extends Card { flipped: boolean }
 interface Pack { id: PackId; name: string; hint: string; blurb: string; bg: string; trim: string; thumb: string; price: number }
-interface Meta { daily: string; dailyN: number; sets: string[]; ach: string[]; seasonDay: string; seasonN: number }
+interface Meta { daily: string; dailyN: number; sets: string[]; ach: string[]; seasonDay: string; seasonN: number; dealDay: string; dealN: number }
 interface BestPull { name: string; value: number; packId: PackId; date: string; rarity: RarityId; playerId: string }
 interface Boosts { luckPacks: number; chasePacks: number; coinSells: number; freeSkips: number; seasonBonus: number; seasonBonusDay: string }
 type ShopId = "luck" | "chase" | "coin" | "skip" | "season";
@@ -45,7 +45,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.57.00"; // visible version label
+const VERSION = "2.58.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -726,6 +726,144 @@ function collectorOffers(offered: Card, ownedIds: Set<string>, rebirth: number, 
   return out;
 }
 
+// ---- Better trade deals (2.58.00) ----
+// Projection: momentum from real recorded prices only. Current players: the change across the recorded weekly
+// market snapshots (market-history.json, kept in step with market.json). Legends: the change across their dated
+// price walk since Dec 1. Nothing is invented; with fewer than two recorded points the projection is flat.
+// Rule: the Collector wants players whose price is projected to rise, so it pays more for them. Among the 2-4 players
+// it lists today, the ones projected up are better-deal candidates; at most half of the listed players (rounded down,
+// at least 1 when any is projected up) get better deals, strongest projection first. Listed players projected flat or
+// down keep ordinary offers worth 80%-100% of the card you give.
+const DEAL_MAX_MULT = 2; // a better-deal offer is worth at most 2x the card you give
+const BETTER_DEALS_PER_DAY = 1; // one completed better deal per local day, so better deals cannot chain
+function projectedPct(name: string): number {
+  if (LEGEND_NAMES.has(name)) {
+    const today = marketDay();
+    const first = legendWalk(name, LEGEND_EPOCH).m, last = legendWalk(name, today).m;
+    return first > 0 && today > LEGEND_EPOCH ? (last / first - 1) * 100 : 0;
+  }
+  const pts: number[] = [];
+  for (const s of liveHistory.snapshots) {
+    const raw = s.players[name];
+    pts.push(typeof raw === "number" && Number.isFinite(raw) && raw > 0 ? raw : 1);
+  }
+  const live = liveMarket.players[name];
+  const lastSnap = liveHistory.snapshots[liveHistory.snapshots.length - 1];
+  if (live) {
+    if (!lastSnap || liveMarket.asOf > lastSnap.asOf) pts.push(live[0]);
+    else if (liveMarket.asOf === lastSnap.asOf && pts.length > 0) pts[pts.length - 1] = live[0];
+    if (pts.length < 2 && live[1] > 0) pts.unshift(live[1]);
+  }
+  if (pts.length < 2) return 0;
+  const first = pts[0] as number, last = pts[pts.length - 1] as number;
+  return first > 0 ? (last / first - 1) * 100 : 0;
+}
+// Upper end of the better-deal range for a player: stronger projected rise -> better possible deals. 1.10x to 2.00x.
+function dealCapMult(proj: number): number {
+  return Math.min(DEAL_MAX_MULT, 1.1 + Math.max(0, proj) / 25);
+}
+interface TradeStack { key: string; card: Card; count: number }
+function tradeStacks(collection: Card[], mode: "dup" | "all"): TradeStack[] {
+  const map = new Map<string, TradeStack>();
+  for (const c of collection) {
+    if (c.rarity === "super" || isChaseCard(c)) continue;
+    const key = c.playerId + "|" + c.rarity + "|" + sourceOf(c);
+    const prev = map.get(key);
+    if (prev) prev.count += 1;
+    else map.set(key, { key, card: c, count: 1 });
+  }
+  const allStacks = Array.from(map.values()).sort((a, b) => b.count - a.count || cardVal(b.card) - cardVal(a.card));
+  const modeList = mode === "dup" ? allStacks.filter((x) => x.count >= 2) : allStacks;
+  const byPlayer = new Map<string, TradeStack>();
+  for (const x of modeList) if (!byPlayer.has(x.card.playerId)) byPlayer.set(x.card.playerId, x);
+  const playerStacks = Array.from(byPlayer.values());
+  const daySeed = localDay() + "|" + mode;
+  const want = 2 + (hashStr("trade-count|" + daySeed) % 3);
+  return playerStacks.length <= 2 ? playerStacks : playerStacks
+    .slice()
+    .sort((a, b) => hashStr(daySeed + "|" + a.card.playerId) - hashStr(daySeed + "|" + b.card.playerId) || (a.key < b.key ? -1 : 1))
+    .slice(0, Math.min(4, want, playerStacks.length))
+    .sort((a, b) => b.count - a.count || cardVal(b.card) - cardVal(a.card));
+}
+const tradeListedCards = (collection: Card[], mode: "dup" | "all"): Card[] => tradeStacks(collection, mode).map((x) => x.card);
+
+function betterDealIds(listed: Card[], day: string, mode: string): Set<string> {
+  const up = listed.map((c) => ({ id: c.playerId, proj: projectedPct(playerOf(c.playerId).name) })).filter((x) => x.proj > 0.5);
+  up.sort((a, b) => b.proj - a.proj || hashStr(day + "|" + mode + "|deal|" + a.id) - hashStr(day + "|" + mode + "|deal|" + b.id));
+  const maxBetter = listed.length <= 1 ? (up.length ? 1 : 0) : Math.max(1, Math.floor(listed.length / 2));
+  return new Set(up.slice(0, Math.min(maxBetter, up.length)).map((x) => x.id));
+}
+// Offers for a better-deal player: up to 3 offers spread across a wide range. Each slot has its own band:
+// ordinary (80%-100%), a little better (just over 100% up to the middle), and much better (middle up to the cap).
+// "New offers" rotates which band each slot uses, but never adds bands above the cap.
+function betterOffers(offered: Card, ownedIds: Set<string>, rebirth: number, seed: number, capMult: number): Card[] {
+  if (offered.rarity === "super" || isChaseCard(offered)) return [];
+  const vGive = cardVal(offered);
+  const packs: PackId[] = (["standard", "rookie", "stars", "legends"] as PackId[]).filter((id) => isPackUnlocked(id, rebirth));
+  const mid = 1 + (capMult - 1) / 2;
+  const bands: [number, number][] = [[0.8, 1], [1.0, mid], [mid, capMult]];
+  const rot = ((seed % 3) + 3) % 3;
+  const all: { c: Card; v: number; h: number; unowned: number }[] = [];
+  for (const pk of packs) {
+    const pool = pk === "standard" ? PLAYERS : PLAYERS.filter((pl) => pl.packId === pk);
+    for (const pl of pool) {
+      if (pl.id === offered.playerId) continue;
+      for (const r of TRADE_RARS) {
+        const cand: Card = { uid: "tr-" + pl.id + "-" + r + "-" + pk, playerId: pl.id, rarity: r, packId: pk, seq: 0 };
+        all.push({ c: cand, v: cardVal(cand), unowned: ownedIds.has(pl.id) ? 0 : 1, h: hashStr("bd|" + offered.playerId + "|" + offered.rarity + "|" + sourceOf(offered) + "|" + seed + "|" + pl.id + "|" + r + "|" + pk) });
+      }
+    }
+  }
+  const out: Card[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < 3; i++) {
+    const band = bands[(i + rot) % 3] as [number, number];
+    const lo = band[0] * vGive, hi = band[1] * vGive;
+    const better = band[1] > 1;
+    const pick = all
+      .filter((x) => !seen.has(x.c.playerId) && x.v <= hi && (better ? x.v > vGive && x.v >= lo : x.v >= Math.max(1, Math.round(lo)) && x.v <= vGive))
+      .sort((a, b) => b.unowned - a.unowned || (a.h % 997) - (b.h % 997))[0];
+    if (!pick) continue;
+    seen.add(pick.c.playerId);
+    out.push(pick.c);
+  }
+  if (out.length === 0) return collectorOffers(offered, ownedIds, rebirth, seed);
+  return out;
+}
+// Daily better-deal counter. Kept in meta (additive save fields dealDay/dealN) and in a side-channel stamp so a
+// backup restore, collection reset, or clock rollback cannot bring today's better deal back.
+const DEAL_KEY = "gl-legends-2026-deal-day";
+let memDeal: { day: string; n: number } = { day: "", n: 0 };
+function readDealStamp(): { day: string; n: number } {
+  let best = memDeal;
+  if (typeof window === "undefined") return best;
+  for (const store of [window.localStorage, window.sessionStorage]) {
+    try {
+      const raw = store.getItem(DEAL_KEY);
+      if (!raw) continue;
+      const [day = "", nRaw = "0"] = raw.split("|");
+      const n = Math.max(0, Math.floor(Number(nRaw) || 0));
+      if (day > best.day || (day === best.day && n > best.n)) best = { day, n };
+    } catch { /* blocked */ }
+  }
+  return best;
+}
+function writeDealStamp(day: string, n: number): void {
+  const cur = readDealStamp();
+  if (cur.day > day || (cur.day === day && cur.n >= n)) { memDeal = cur; return; }
+  memDeal = { day, n };
+  if (typeof window === "undefined") return;
+  for (const store of [window.localStorage, window.sessionStorage]) {
+    try { store.setItem(DEAL_KEY, day + "|" + n); } catch { /* blocked */ }
+  }
+}
+function betterDealsUsedToday(meta: Meta, today = localDay()): number {
+  const st = readDealStamp();
+  // A stamp or save dated after today means the clock went back: treat today's better deal as used.
+  if (st.day > today || (meta.dealDay || "") > today) return BETTER_DEALS_PER_DAY;
+  return Math.max(st.day === today ? st.n : 0, meta.dealDay === today ? meta.dealN || 0 : 0);
+}
+
 // ---- Daily challenges (2.54.00): 3 deterministic goals per local day, each claimable once per day ----
 interface DailyChallenge { id: string; name: string; desc: string; target: number; reward: number; value: (d: DailyState) => number }
 const DC_PACKS: DailyChallenge[] = [
@@ -1040,7 +1178,7 @@ function drawCard(packId: PackId, takenSuper: Set<string>, boost?: { luck?: bool
 // ---- persistence (localStorage with in-memory fallback) ----
 const SAVE_KEY = "gl-legends-2026-v2";
 const zeroCounts = (): Record<PackId, number> => ({ rookie: 0, stars: 0, legends: 0, standard: 0, potw: 0, boom: 0, season: 0, free: 0, rb1: 0, rb2: 0, rb3: 0 });
-const defaultMeta = (): Meta => ({ daily: "", dailyN: 0, sets: [], ach: [], seasonDay: "", seasonN: 0 });
+const defaultMeta = (): Meta => ({ daily: "", dailyN: 0, sets: [], ach: [], seasonDay: "", seasonN: 0, dealDay: "", dealN: 0 });
 const localDay = (d: Date = new Date()): string => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 function shopHeld(id: ShopItem["id"], b: Boosts, now = Date.now()): number {
   if (id === "luck") return b.luckPacks;
@@ -1091,7 +1229,9 @@ function loadMeta(raw: unknown): Meta {
   if (/^\d{4}-\d{2}-\d{2}$/.test(daily)) daily = daily === localDay() ? String(Date.now()) : "";
   const seasonDay = typeof m.seasonDay === "string" ? m.seasonDay : "";
   const seasonN = typeof m.seasonN === "number" && m.seasonN >= 0 ? Math.floor(m.seasonN) : 0;
-  return { daily, dailyN: typeof m.dailyN === "number" && m.dailyN >= 0 ? Math.floor(m.dailyN) : 0, sets: strs(m.sets), ach: strs(m.ach), seasonDay, seasonN };
+  const dealDay = typeof m.dealDay === "string" ? m.dealDay : "";
+  const dealN = typeof m.dealN === "number" && m.dealN >= 0 ? Math.floor(m.dealN) : 0;
+  return { daily, dailyN: typeof m.dailyN === "number" && m.dailyN >= 0 ? Math.floor(m.dailyN) : 0, sets: strs(m.sets), ach: strs(m.ach), seasonDay, seasonN, dealDay, dealN };
 }
 const isPack = (v: unknown): v is PackId => v === "rookie" || v === "stars" || v === "legends" || v === "standard" || v === "potw" || v === "boom" || v === "season" || v === "free" || v === "rb1" || v === "rb2" || v === "rb3";
 const isRarity = (v: unknown): v is RarityId => typeof v === "string" && v in RB;
@@ -3318,11 +3458,29 @@ export default function GridironLegends() {
     const key = offered.playerId + "|" + offered.rarity + "|" + srcPk + "->" + receive.playerId + "|" + receive.rarity + "|" + receive.packId;
     if (copies.length <= 1 && confirmLastTrade !== key) { setConfirmLastTrade(key); return; }
     const give = copies[0] as Card;
-    if (cardVal(receive) > cardVal(give)) return;
+    // 2.58.00: only accept a card the Collector is actually offering for this card right now.
+    const day = localDay();
+    const offerSeed = hashStr(day) + tradeSeed;
+    const ownedNow = new Set(latestRef.current.collection.map((c) => c.playerId));
+    const listed = tradeListedCards(latestRef.current.collection, tradeMode);
+    const betterIds = betterDealIds(listed, day, tradeMode);
+    const isBetterPlayer = betterIds.has(give.playerId) && listed.some((c) => c.playerId === give.playerId && c.rarity === give.rarity && sourceOf(c) === srcPk);
+    const betterOpen = isBetterPlayer && betterDealsUsedToday(latestRef.current.meta, day) < BETTER_DEALS_PER_DAY;
+    const shown = betterOpen ? betterOffers(give, ownedNow, latestRef.current.rebirth, offerSeed, dealCapMult(projectedPct(playerOf(give.playerId).name))) : collectorOffers(give, ownedNow, latestRef.current.rebirth, offerSeed);
+    if (!shown.some((o) => o.playerId === receive.playerId && o.rarity === receive.rarity && o.packId === receive.packId)) return;
+    const betterDeal = cardVal(receive) > cardVal(give);
+    if (betterDeal && (!betterOpen || cardVal(receive) > cardVal(give) * DEAL_MAX_MULT)) return;
     const plIn = playerOf(receive.playerId);
     const made = makeDrawn(plIn, receive.rarity, receive.packId);
     const nextCol = latestRef.current.collection.filter((c) => c.uid !== give.uid).concat([made]);
     const nextStats = bumpDaily(latestRef.current.stats, { trades: 1 });
+    let nextMeta = latestRef.current.meta;
+    if (betterDeal) {
+      const used = betterDealsUsedToday(nextMeta, day);
+      nextMeta = { ...nextMeta, dealDay: day, dealN: used + 1 };
+      writeDealStamp(day, used + 1);
+      setMeta(nextMeta);
+    }
     const rec = nextBests(latestRef.current, [made], nextCol);
     setCollection(nextCol);
     setStats(nextStats);
@@ -3331,10 +3489,10 @@ export default function GridironLegends() {
     setConfirmLastTrade("");
     setTradeSeed((n) => n + 1);
     if (copies.length <= 1) setTradeKey("");
-    latestRef.current = { ...latestRef.current, collection: nextCol, stats: nextStats, bestPull: rec.bestPull, bestCollection: rec.bestCollection };
+    latestRef.current = { ...latestRef.current, collection: nextCol, stats: nextStats, bestPull: rec.bestPull, bestCollection: rec.bestCollection, meta: nextMeta };
     playSound("ach", soundRef.current, true);
-    setNotice("Traded ✓ Gave " + playerOf(give.playerId).name + " (" + RB[give.rarity].short + ") for " + plIn.name + " (" + RB[made.rarity].short + ").");
-    flushSave({ collection: nextCol, stats: nextStats, bestPull: rec.bestPull, bestCollection: rec.bestCollection }, true);
+    setNotice((betterDeal ? "Good deal ✓ " : "Traded ✓ ") + "Gave " + playerOf(give.playerId).name + " (" + RB[give.rarity].short + ") for " + plIn.name + " (" + RB[made.rarity].short + ").");
+    flushSave({ collection: nextCol, stats: nextStats, bestPull: rec.bestPull, bestCollection: rec.bestCollection, meta: nextMeta }, true);
   };
 
   const quickSellKey = (c: Card): string => c.playerId + "|" + c.rarity;
@@ -4085,41 +4243,27 @@ export default function GridironLegends() {
       ) : null}
       {tab === "trade" ? (
       <Section heading="Trade with the Collector">
-        <Text>Swap duplicate cards for players you need. Offers are matched to current market prices so every trade is fair. 1/1s and chase cards can't be traded.</Text>
+        <Text>Swap duplicate cards for players you need. Most offers are matched to current market prices. 1/1s and chase cards can't be traded.</Text>
         <Text>The Collector looks at 2 to 4 of your players at a time and picks different players each day.</Text>
+        <Text>Based on recent price trends, the Collector pays more for players projected to go up: some of today's players get <b>Good deal</b> offers worth more than the card you trade, from a little more to as much as double. You can make one Good deal trade per day.</Text>
         <div className="gl-ach-slide" role="tablist" aria-label="Trade card filter">
           <button type="button" role="tab" aria-selected={tradeMode === "dup"} className="gl-ach-btn" onClick={() => { setTradeMode("dup"); setConfirmLastTrade(""); }}>Duplicates (2+)</button>
           <button type="button" role="tab" aria-selected={tradeMode === "all"} className="gl-ach-btn" onClick={() => { setTradeMode("all"); setConfirmLastTrade(""); }}>All tradeable</button>
         </div>
         {(() => {
-          const map = new Map<string, { key: string; card: Card; count: number }>();
-          for (const c of collection) {
-            if (c.rarity === "super" || isChaseCard(c)) continue;
-            const key = c.playerId + "|" + c.rarity + "|" + sourceOf(c);
-            const prev = map.get(key);
-            if (prev) prev.count += 1;
-            else map.set(key, { key, card: c, count: 1 });
-          }
-          const allStacks = Array.from(map.values()).sort((a, b) => b.count - a.count || cardVal(b.card) - cardVal(a.card));
-          const modeList = tradeMode === "dup" ? allStacks.filter((x) => x.count >= 2) : allStacks;
-          // 2.57.00: the Collector only deals for 2-4 of your players at a time. One stack per player; the pick is seeded
-          // by the local day and the view, so it stays the same all day and rotates the next day.
-          const byPlayer = new Map<string, { key: string; card: Card; count: number }>();
-          for (const x of modeList) if (!byPlayer.has(x.card.playerId)) byPlayer.set(x.card.playerId, x);
-          const playerStacks = Array.from(byPlayer.values());
-          const daySeed = localDay() + "|" + tradeMode;
-          const want = 2 + (hashStr("trade-count|" + daySeed) % 3);
-          const list = playerStacks.length <= 2 ? playerStacks : playerStacks
-            .slice()
-            .sort((a, b) => hashStr(daySeed + "|" + a.card.playerId) - hashStr(daySeed + "|" + b.card.playerId) || (a.key < b.key ? -1 : 1))
-            .slice(0, Math.min(4, want, playerStacks.length))
-            .sort((a, b) => b.count - a.count || cardVal(b.card) - cardVal(a.card));
-          const active = list.find((x) => x.key === tradeKey) ?? list[0] ?? null;
+          const list = tradeStacks(collection, tradeMode);
+const active = list.find((x) => x.key === tradeKey) ?? list[0] ?? null;
           const ownedIds = new Set(collection.map((c) => c.playerId));
           if (list.length === 0) {
             return <div style={{ padding: "12px 14px", borderRadius: 12, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.12)", fontSize: 13 }}>{tradeMode === "dup" ? "No duplicate cards right now. Open packs to collect duplicates, or switch to All tradeable (last-copy trades ask to confirm)." : "No tradeable cards in your binder yet. Open a pack in the Store first."}</div>;
           }
-          const offers = active ? collectorOffers(active.card, ownedIds, rebirth, hashStr(localDay()) + tradeSeed) : [];
+          const dealDay = localDay();
+          const betterIds = betterDealIds(list.map((x) => x.card), dealDay, tradeMode);
+          const dealsLeft = Math.max(0, BETTER_DEALS_PER_DAY - betterDealsUsedToday(meta, dealDay));
+          const activeBetter = !!active && betterIds.has(active.card.playerId);
+          const offerSeed = hashStr(dealDay) + tradeSeed;
+          const activeProj = active ? projectedPct(playerOf(active.card.playerId).name) : 0;
+          const offers = active ? (activeBetter && dealsLeft > 0 ? betterOffers(active.card, ownedIds, rebirth, offerSeed, dealCapMult(activeProj)) : collectorOffers(active.card, ownedIds, rebirth, offerSeed)) : [];
           return (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <div>
@@ -4136,6 +4280,7 @@ export default function GridironLegends() {
                           <span>{money(cardVal(it.card))}<MarketTag name={pl.name} /></span>
                           <span style={{ color: it.count <= 1 ? "#fca5a5" : "#ffe27a" }}>{it.count <= 1 ? "Last copy" : "×" + it.count}</span>
                         </div>
+                        {betterIds.has(it.card.playerId) ? <div data-gl-better="1" style={{ display: "inline-block", marginTop: 4, fontSize: 10, fontWeight: 900, padding: "2px 7px", borderRadius: 999, background: "linear-gradient(180deg, #ffe27a, #d4a72c)", color: "#1a1200" }}>★ Better deals{projectedPct(playerOf(it.card.playerId).name) > 0 ? " · ▲" + Math.round(projectedPct(playerOf(it.card.playerId).name)) + "%" : ""}</div> : null}
                       </button>
                     );
                   })}
@@ -4147,6 +4292,7 @@ export default function GridironLegends() {
                     <div>
                       <div style={{ fontSize: 13, fontWeight: 800, color: "#ffe27a" }}>2. Collector's offers for {playerOf(active.card.playerId).name} ({RB[active.card.rarity].short} · {money(cardVal(active.card))})</div>
                       {active.count <= 1 ? <div style={{ fontSize: 11, color: "#fca5a5", marginTop: 2 }}>⚠️ This is your last copy — trading it requires confirmation.</div> : null}
+                      {activeBetter ? <div data-gl-better-note="1" style={{ fontSize: 11, color: "#ffe27a", marginTop: 3 }}>{dealsLeft > 0 ? "★ Projected to rise ▲" + Math.round(activeProj) + "% · the Collector pays more for this player. Good deal offers are worth more than your card." : "★ Projected to rise, but you already made today's Good deal trade. Better deals return tomorrow."}</div> : null}
                     </div>
                     <Button label="New offers" onClick={() => { setTradeSeed((n) => n + 1); setConfirmLastTrade(""); }} />
                   </div>
@@ -4163,6 +4309,7 @@ export default function GridironLegends() {
                               <div style={{ fontSize: 13, fontWeight: 800 }}>{pl.name} {isNew ? <span style={{ fontSize: 10, padding: "2px 6px", borderRadius: 999, background: "rgba(31,157,85,0.28)", color: "#86efac", marginLeft: 4 }}>New player</span> : null}</div>
                               <div style={{ fontSize: 11, opacity: 0.8 }}>{pl.team.name} · {pl.pos} · {RB[of.rarity].name} · {PB[of.packId].name}</div>
                               <div style={{ fontSize: 12, fontWeight: 700, marginTop: 2 }}>Market value {money(cardVal(of))}<MarketTag name={pl.name} /></div>
+                              {cardVal(of) > cardVal(active.card) ? <div data-gl-good-deal="1" style={{ display: "inline-block", marginTop: 4, fontSize: 11, fontWeight: 900, padding: "2px 8px", borderRadius: 999, background: "linear-gradient(180deg, #ffe27a, #d4a72c)", color: "#1a1200" }}>★ Good deal · +{money(cardVal(of) - cardVal(active.card))} (+{Math.round((cardVal(of) / cardVal(active.card) - 1) * 100)}%)</div> : null}
                             </div>
                             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                               <Button label={asking ? "Confirm last-copy trade" : "Trade"} variant="primary" onClick={() => executeTrade(active.card, of)} />
