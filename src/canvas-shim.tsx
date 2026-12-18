@@ -265,7 +265,7 @@ export function BackToTop(): ReactNode {
         height: 44,
         borderRadius: "50%",
         border: "1px solid rgba(255,226,122,0.5)",
-        background: "#0b2447",
+        background: "#0a0804",
         color: "#ffe27a",
         fontWeight: 800,
         cursor: "pointer",

@@ -29,7 +29,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.52.00"; // visible version label
+const VERSION = "2.53.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -1686,7 +1686,7 @@ const CSS = `
 .gl-pack-btn:focus-visible{outline:2px solid #c3cad6;outline-offset:4px}
 .gl-shell{transform-origin:50% 60%;transition:transform .2s ease}
 @media (prefers-reduced-motion:reduce){.gl-flip{transition-duration:.35s}.gl-flip.gl-super{transition-duration:.45s}.gl-pack-btn:hover .gl-shell{transform:none}}
-.gl-store{background:radial-gradient(120% 60% at 50% -8%,rgba(70,225,205,0.24),rgba(70,225,205,0) 62%),repeating-linear-gradient(0deg,rgba(255,255,255,0) 0 46px,rgba(255,255,255,0.045) 46px 48px),linear-gradient(180deg,#0b2447 0%,#0a3547 55%,#06222c 100%);color:#eef7fb;border-radius:16px;padding:12px 12px 16px;overflow:hidden}
+.gl-store{background:radial-gradient(120% 50% at 50% -10%,rgba(246,209,96,0.16),rgba(246,209,96,0) 65%),linear-gradient(180deg,#100c05 0%,#030303 100%);border:1px solid rgba(246,209,96,0.5);color:#eef7fb;border-radius:16px;padding:12px 12px 16px;overflow:hidden}
 .gl-store-title{margin:0;font-style:italic;font-weight:800;font-size:30px;letter-spacing:1px;line-height:1;text-transform:uppercase}
 .gl-grid3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}.gl-packcell{min-width:0;display:flex;flex-direction:column;height:100%}
 .gl-blurb{font-size:11px;opacity:.8;margin-top:4px;line-height:1.35;flex:1 1 auto;width:100%;overflow:visible}
@@ -1694,10 +1694,12 @@ const CSS = `
 .gl-hi{animation:glHi 1.5s ease-out 1}
 @media (prefers-reduced-motion:reduce){.gl-hi{animation:none;outline:3px solid #ffe27a;outline-offset:2px}}
 html,body,#root{overflow-x:hidden;max-width:100%}
+html,body{background:#000000}
+body{background:radial-gradient(120% 45% at 50% -5%, rgba(246,209,96,0.30), rgba(212,146,10,0.10) 40%, rgba(0,0,0,0) 70%), radial-gradient(90% 35% at 100% 100%, rgba(212,146,10,0.14), rgba(0,0,0,0) 70%), linear-gradient(180deg, #0a0804 0%, #000000 55%, #050402 100%);background-attachment:fixed}
 .gl-rip{position:relative;max-width:min(520px,100%);width:100%;margin:0 auto;overflow:hidden;box-sizing:border-box}
 .gl-reveal{position:relative;overflow:hidden;max-width:100%;box-sizing:border-box;clip-path:inset(0)}
 @media (max-width:560px){.gl-grid3{gap:8px}.gl-store-title{font-size:24px}.gl-tile{padding:7px 5px 9px}.gl-tile-name{font-size:11px}.gl-blurb{font-size:10px;line-height:1.35}}
-.gl-tabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px;border-radius:16px;background:radial-gradient(120% 140% at 50% -40%,rgba(70,225,205,0.28),rgba(70,225,205,0) 65%),linear-gradient(180deg,#0b2447 0%,#07303a 100%)}
+.gl-tabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px;border-radius:16px;background:radial-gradient(120% 140% at 50% -40%,rgba(246,209,96,0.22),rgba(246,209,96,0) 65%),linear-gradient(180deg,#14100a 0%,#070604 100%);border:1px solid rgba(246,209,96,0.5);}
 .gl-tabs::-webkit-scrollbar{display:none}
 .gl-top-save{position:fixed;z-index:60;top:calc(env(safe-area-inset-top, 0px) + 12px);right:max(12px, env(safe-area-inset-right, 0px));appearance:none;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid #fff3b0;background:linear-gradient(180deg,#ffe27a,#ffc83a);color:#2b1a02;font:inherit;font-size:14px;font-weight:800;line-height:1.2;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 12px rgba(0,0,0,0.45);white-space:nowrap}
 h1[data-gl-title]{padding-right:96px;box-sizing:border-box}
