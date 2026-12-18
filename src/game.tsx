@@ -29,7 +29,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.51.00"; // visible version label
+const VERSION = "2.52.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -1699,6 +1699,10 @@ html,body,#root{overflow-x:hidden;max-width:100%}
 @media (max-width:560px){.gl-grid3{gap:8px}.gl-store-title{font-size:24px}.gl-tile{padding:7px 5px 9px}.gl-tile-name{font-size:11px}.gl-blurb{font-size:10px;line-height:1.35}}
 .gl-tabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px;border-radius:16px;background:radial-gradient(120% 140% at 50% -40%,rgba(70,225,205,0.28),rgba(70,225,205,0) 65%),linear-gradient(180deg,#0b2447 0%,#07303a 100%)}
 .gl-tabs::-webkit-scrollbar{display:none}
+.gl-top-save{position:fixed;z-index:60;top:calc(env(safe-area-inset-top, 0px) + 12px);right:max(12px, env(safe-area-inset-right, 0px));appearance:none;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid #fff3b0;background:linear-gradient(180deg,#ffe27a,#ffc83a);color:#2b1a02;font:inherit;font-size:14px;font-weight:800;line-height:1.2;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 12px rgba(0,0,0,0.45);white-space:nowrap}
+h1[data-gl-title]{padding-right:96px;box-sizing:border-box}
+@media (max-width:520px){h1[data-gl-title]{font-size:25px !important}}
+@media (max-width:350px){h1[data-gl-title]{font-size:21px !important}}
 .gl-tab{flex:0 0 auto;appearance:none;-webkit-appearance:none;min-height:44px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#eef7fb;font:inherit;font-size:14px;font-weight:800;font-style:italic;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .gl-tab[aria-selected="true"]{background:linear-gradient(180deg,#ffe27a,#ffc83a);color:#2b1a02;border-color:#fff3b0;box-shadow:0 0 0 2px rgba(255,226,122,0.35)}
 .gl-ach-slide{display:flex;flex-wrap:nowrap;gap:6px;margin:10px 0 12px;padding:4px;border-radius:12px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:rgba(0,0,0,0.22);border:1px solid rgba(255,255,255,0.1)}
@@ -2313,8 +2317,8 @@ function SetRow(p: { def: SetDef; n: number; claimed: boolean; onClaim: () => vo
 }
 
 // ---- tabs ----
-type TabId = "store" | "shop" | "collection" | "achievements" | "chase" | "movers";
-const TABS: [TabId, string][] = [["store", "Store"], ["shop", "Coin Shop"], ["collection", "Collection"], ["achievements", "Achievements"], ["chase", "Chase Cards"], ["movers", "Top Movers"]];
+type TabId = "store" | "shop" | "collection" | "achievements" | "chase" | "movers" | "savecode";
+const TABS: [TabId, string][] = [["store", "Store"], ["shop", "Coin Shop"], ["collection", "Collection"], ["achievements", "Achievements"], ["chase", "Chase Cards"], ["movers", "Top Movers"], ["savecode", "Save Code"]];
 const TAB_KEY = "gl-legends-tab";
 const FILTER_KEY = "gl-legends-filters";
 interface BinderFilters { team: string; rarity: string; pack: string; query: string }
@@ -3304,10 +3308,10 @@ export default function GridironLegends() {
       <style>{CSS}</style>
       {fx ? <ScreenFx r={fx.rarity} token={fx.token} dal={cowboysHit > 0} boom={fx.boom === true} bust={fx.bust === true} /> : null}
       {teamFx ? <TeamFx team={teamFx.team} rarity={teamFx.rarity} token={teamFx.token} /> : null}
-      <div style={{ marginTop: -6 }}>
+      <button type="button" className="gl-top-save" onClick={saveNow} aria-label="Save the game">💾 Save</button>
+      <div style={{ marginTop: -6, paddingRight: 104 }}>
         <div style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.15, letterSpacing: 0.3, color: "#d4920a" }}>Version {VERSION}</div>
         <div style={{ marginTop: 4, fontSize: 13, fontWeight: 700, letterSpacing: 0.2, color: "#ffe27a" }}>{"Rebirth, Records & Chase Odds"}</div>
-        <button type="button" onClick={saveNow} aria-label="Don't forget to save the game. Tap to save." style={{ appearance: "none", display: "inline-block", marginTop: 8, padding: "6px 12px", borderRadius: 999, border: "1px solid rgba(255,226,122,0.55)", background: "linear-gradient(180deg, #0b2447 0%, #07303a 100%)", color: "#ffe27a", font: "inherit", fontSize: 12, fontWeight: 700, lineHeight: 1.3, cursor: "pointer", touchAction: "manipulation", WebkitTapHighlightColor: "transparent", boxShadow: "0 2px 8px rgba(0,0,0,0.25)" }}>Don't forget to save the game 😁</button>
         <div style={{ marginTop: 6, fontSize: 12, lineHeight: 1.4, opacity: 0.6 }}>Fan-made simulator. Not affiliated with the NFL or any card company.</div>
       </div>
       {inspectCard ? <InspectModal card={inspectCard} onClose={() => setInspectCard(null)} onSell={(c: Card) => { sellCards([c]); setInspectCard(null); }} /> : null}
@@ -3321,9 +3325,7 @@ export default function GridironLegends() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-              <Button label="💾 Save" variant="primary" onClick={saveNow} />
               <button type="button" onClick={resetAll} disabled={opening} aria-label="Reset all progress" style={{ appearance: "none", minHeight: 44, padding: "8px 14px", borderRadius: 10, border: "1px solid #ffb4b4", background: "linear-gradient(180deg,#e24b4b,#b91c1c)", color: "#fff", font: "inherit", fontSize: 14, fontWeight: 800, cursor: opening ? "default" : "pointer", opacity: opening ? 0.55 : 1, touchAction: "manipulation" }}>Reset All</button>
-              {!persistOk && persistReady ? <Button label="Copy backup code" onClick={() => copyBackup()} /> : null}
               <Toggle label={locked ? "Collection locked" : "Collection unlocked"} value={locked} onChange={(v: boolean) => { setLocked(v); if (v) setConfirmReset(false); }} />
               {locked ? null : <Button label={confirmReset ? "Confirm reset" : "Reset collection"} onClick={resetCollection} disabled={opening} />}
               {confirmReset ? <Button label="Cancel" onClick={() => setConfirmReset(false)} /> : null}
@@ -3334,7 +3336,7 @@ export default function GridironLegends() {
           </div>
           {!persistOk && persistReady ? (
             <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 12, background: "rgba(90,30,0,0.55)", border: "1px solid rgba(255,180,80,0.55)", color: "#ffe9c8", fontSize: 13, lineHeight: 1.4 }}>
-              This page couldn't keep a durable save in this browser, which can happen in iPhone Safari. Tap Save and copy a backup code (also on the Collection tab), then paste it into Restore the next time you open the game, or your progress may be lost when you close the page.
+              This page couldn't keep a durable save in this browser, which can happen in iPhone Safari. Tap Save at the top right and copy a backup code on the Save Code tab, then paste it into Restore the next time you open the game, or your progress may be lost when you close the page.
             </div>
           ) : null}
           {balance < MIN_PRICE && collection.length === 0 ? <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}><span style={{ fontSize: 13 }}>You can't afford a pack and have no cards to sell.</span><Button label={"Get " + money(BAILOUT) + " bailout"} variant="primary" onClick={bailout} /></div> : null}
@@ -3517,30 +3519,13 @@ export default function GridironLegends() {
       </Section>
       ) : null}
 
-      {tab === "collection" ? (
-      <Section heading="Collection">
-        <Text>Your binder, records, and Rebirth progress.</Text>
-        <div style={{ fontSize: 11, opacity: 0.75, marginTop: 4 }} data-market={marketAsOf}>Market updated {fmtMarketDate(liveMarket.asOf)}{liveMarket.week ? " · NFL week " + liveMarket.week : ""} · <span style={{ color: "#1f9d55", fontWeight: 800 }}>▲</span>/<span style={{ color: "#d64545", fontWeight: 800 }}>▼</span> show the change since the last update. Legends move every few days.</div>
-        <div style={{ margin: "8px 0 14px", padding: "12px 14px", borderRadius: 12, background: "rgba(40,16,70,0.35)", border: "1px solid rgba(226,200,255,0.35)" }}>
-          <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 8 }}>Records & Rebirth</div>
-          <Metrics metrics={[
-            { value: bestPull ? money(bestPull.value) : "—", label: "Best Pull", detail: bestPull ? bestPull.name + " · " + RB[bestPull.rarity].name + " · " + packOf(bestPull.packId).name.replace(" Pack", "") + (bestPull.date ? " · " + bestPull.date : "") : "Open a pack to set your first best pull" },
-            { value: money(bestCollection), label: "Best Collection", detail: "Peak binder value · now " + money(binderValue) },
-            { value: String(rebirth), label: "Rebirths", detail: "Next costs " + money(rebirthCost) + (canRebirth ? " · ready" : "") },
-          ]} />
-          <div style={{ marginTop: 10, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-            <Button label={confirmRebirth ? "Confirm Rebirth · pay " + money(rebirthCost) + ", keep leftover (min " + money(START_BAL) + "), cards kept" : "Rebirth · " + money(rebirthCost)} variant="primary" onClick={doRebirth} disabled={opening || !canRebirth} />
-            {confirmRebirth ? <Button label="Cancel" onClick={() => setConfirmRebirth(false)} /> : null}
-            {!canRebirth ? <span style={{ fontSize: 12, opacity: 0.75 }}>Need {money(rebirthShort)} coins</span> : <span style={{ fontSize: 12, opacity: 0.75 }}>Pays {money(rebirthCost)}; you keep leftover coins (at least {money(START_BAL)}) and all of your cards.</span>}
-          </div>
-        </div>
+      {tab === "savecode" ? (
+      <Section heading="Save Code">
+        <Text>Copy your save code to keep a backup or move your progress to another device. To load a backup, paste its code below and tap Restore from code. You'll be asked to confirm before anything is replaced.</Text>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-          <Button label="💾 Save" variant="primary" onClick={saveNow} />
-          <span style={{ fontSize: 12, color: theme.text.secondary }}>{savedText}</span>
-          <Toggle label={locked ? "Collection locked" : "Collection unlocked"} value={locked} onChange={(v: boolean) => { setLocked(v); if (v) setConfirmReset(false); }} />
-          <Button label="Copy backup code" onClick={() => copyBackup()} />
+          <Button label="Copy backup code" variant="primary" onClick={() => copyBackup()} />
           {typeof navigator !== "undefined" && typeof navigator.share === "function" ? <Button label="Share / save backup" onClick={shareBackup} /> : null}
-          <button type="button" onClick={resetAll} disabled={opening} aria-label="Reset all progress" style={{ appearance: "none", minHeight: 44, padding: "8px 14px", borderRadius: 10, border: "1px solid #ffb4b4", background: "linear-gradient(180deg,#e24b4b,#b91c1c)", color: "#fff", font: "inherit", fontSize: 14, fontWeight: 800, cursor: opening ? "default" : "pointer", opacity: opening ? 0.55 : 1, touchAction: "manipulation" }}>Reset All</button>
+          <span style={{ fontSize: 12, opacity: 0.8 }}>{savedText}</span>
         </div>
         {backupCode ? (
           <div>
@@ -3564,6 +3549,30 @@ export default function GridironLegends() {
             </div>
           </Callout>
         ) : null}
+      </Section>
+      ) : null}
+      {tab === "collection" ? (
+      <Section heading="Collection">
+        <Text>Your binder, records, and Rebirth progress.</Text>
+        <div style={{ fontSize: 11, opacity: 0.75, marginTop: 4 }} data-market={marketAsOf}>Market updated {fmtMarketDate(liveMarket.asOf)}{liveMarket.week ? " · NFL week " + liveMarket.week : ""} · <span style={{ color: "#1f9d55", fontWeight: 800 }}>▲</span>/<span style={{ color: "#d64545", fontWeight: 800 }}>▼</span> show the change since the last update. Legends move every few days.</div>
+        <div style={{ margin: "8px 0 14px", padding: "12px 14px", borderRadius: 12, background: "rgba(40,16,70,0.35)", border: "1px solid rgba(226,200,255,0.35)" }}>
+          <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 8 }}>Records & Rebirth</div>
+          <Metrics metrics={[
+            { value: bestPull ? money(bestPull.value) : "—", label: "Best Pull", detail: bestPull ? bestPull.name + " · " + RB[bestPull.rarity].name + " · " + packOf(bestPull.packId).name.replace(" Pack", "") + (bestPull.date ? " · " + bestPull.date : "") : "Open a pack to set your first best pull" },
+            { value: money(bestCollection), label: "Best Collection", detail: "Peak binder value · now " + money(binderValue) },
+            { value: String(rebirth), label: "Rebirths", detail: "Next costs " + money(rebirthCost) + (canRebirth ? " · ready" : "") },
+          ]} />
+          <div style={{ marginTop: 10, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+            <Button label={confirmRebirth ? "Confirm Rebirth · pay " + money(rebirthCost) + ", keep leftover (min " + money(START_BAL) + "), cards kept" : "Rebirth · " + money(rebirthCost)} variant="primary" onClick={doRebirth} disabled={opening || !canRebirth} />
+            {confirmRebirth ? <Button label="Cancel" onClick={() => setConfirmRebirth(false)} /> : null}
+            {!canRebirth ? <span style={{ fontSize: 12, opacity: 0.75 }}>Need {money(rebirthShort)} coins</span> : <span style={{ fontSize: 12, opacity: 0.75 }}>Pays {money(rebirthCost)}; you keep leftover coins (at least {money(START_BAL)}) and all of your cards.</span>}
+          </div>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+          <span style={{ fontSize: 12, color: theme.text.secondary }}>{savedText}</span>
+          <Toggle label={locked ? "Collection locked" : "Collection unlocked"} value={locked} onChange={(v: boolean) => { setLocked(v); if (v) setConfirmReset(false); }} />
+          <button type="button" onClick={resetAll} disabled={opening} aria-label="Reset all progress" style={{ appearance: "none", minHeight: 44, padding: "8px 14px", borderRadius: 10, border: "1px solid #ffb4b4", background: "linear-gradient(180deg,#e24b4b,#b91c1c)", color: "#fff", font: "inherit", fontSize: 14, fontWeight: 800, cursor: opening ? "default" : "pointer", opacity: opening ? 0.55 : 1, touchAction: "manipulation" }}>Reset All</button>
+        </div>
         <Metrics metrics={[
           { value: String(totalPacks), label: "Packs opened", detail: packMix },
           { value: String(totalPulled), label: "Cards pulled", detail: collection.length + " in binder worth " + money(binderValue) + " · " + uniquePlayers + " unique" },
