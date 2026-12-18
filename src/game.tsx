@@ -45,7 +45,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.54.00"; // visible version label
+const VERSION = "2.55.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -1852,9 +1852,13 @@ body{background:radial-gradient(120% 45% at 50% -5%, rgba(246,209,96,0.30), rgba
 .gl-tabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 0;border-radius:0;background:transparent;border:none;}
 .gl-tabs::-webkit-scrollbar{display:none}
 .gl-top-save{position:fixed;z-index:60;top:calc(env(safe-area-inset-top, 0px) + 12px);right:max(12px, env(safe-area-inset-right, 0px));appearance:none;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid #fff3b0;background:linear-gradient(180deg,#ffe27a,#ffc83a);color:#2b1a02;font:inherit;font-size:14px;font-weight:800;line-height:1.2;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 12px rgba(0,0,0,0.45);white-space:nowrap}
-h1[data-gl-title]{padding-right:96px;box-sizing:border-box}
-@media (max-width:520px){h1[data-gl-title]{font-size:25px !important}}
-@media (max-width:350px){h1[data-gl-title]{font-size:21px !important}}
+/* 2.55.00: the page title is the main heading. The text stays in the DOM for screen readers; the visible title is drawn
+   in two balanced gold lines ("GRIDIRON LEGENDS" / "26") so it never wraps awkwardly and stays clear of the Save button. */
+h1[data-gl-title]{padding-right:0;box-sizing:border-box;color:transparent !important;font-size:0 !important;line-height:0 !important;margin-bottom:12px !important}
+h1[data-gl-title]::before{content:"GRIDIRON";display:block;padding-right:92px;font-size:60px;line-height:1;font-weight:900;font-style:italic;letter-spacing:1px;white-space:nowrap;background:linear-gradient(180deg,#fff6c2 0%,#ffe27a 42%,#f0b429 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 rgba(122,78,0,0.85)) drop-shadow(0 0 16px rgba(246,209,96,0.5))}
+h1[data-gl-title]::after{content:"LEGENDS 26";display:block;margin-top:6px;font-size:42px;line-height:1;font-weight:900;font-style:italic;letter-spacing:3px;white-space:nowrap;color:#ffd75e;-webkit-text-fill-color:#ffd75e;text-shadow:0 2px 0 rgba(122,78,0,0.8), 0 0 14px rgba(246,209,96,0.5)}
+@media (max-width:520px){h1[data-gl-title]::before{font-size:48px}h1[data-gl-title]::after{font-size:36px}}
+@media (max-width:350px){h1[data-gl-title]::before{padding-right:86px;font-size:35px}h1[data-gl-title]::after{font-size:31px;letter-spacing:2px}}
 .gl-tab{flex:0 0 auto;appearance:none;-webkit-appearance:none;min-height:44px;padding:0 15px;border-radius:999px;border:1px solid rgba(246,209,96,0.18);background:rgba(255,255,255,0.05);color:#eef7fb;font:inherit;font-size:14px;font-weight:800;font-style:italic;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .gl-tab[aria-selected="true"]{background:linear-gradient(180deg,#ffe27a,#ffc83a);color:#2b1a02;border-color:#fff3b0;box-shadow:0 0 0 2px rgba(255,226,122,0.35)}
 .gl-ach-slide{display:flex;flex-wrap:nowrap;gap:8px;margin:10px 0 12px;padding:2px 0;border-radius:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:transparent;border:none}
@@ -2469,8 +2473,8 @@ function SetRow(p: { def: SetDef; n: number; claimed: boolean; onClaim: () => vo
 }
 
 // ---- tabs ----
-type TabId = "store" | "shop" | "collection" | "trade" | "achievements" | "chase" | "movers" | "savecode";
-const TABS: [TabId, string][] = [["store", "Store"], ["shop", "Coin Shop"], ["collection", "Collection"], ["trade", "Trade"], ["achievements", "Achievements"], ["chase", "Chase Cards"], ["movers", "Top Movers"], ["savecode", "Save Code"]];
+type TabId = "store" | "shop" | "collection" | "trade" | "achievements" | "movers" | "savecode";
+const TABS: [TabId, string][] = [["store", "Store"], ["shop", "Coin Shop"], ["collection", "Collection"], ["trade", "Trade"], ["achievements", "Achievements"], ["movers", "Top Movers"], ["savecode", "Save Code"]];
 const TAB_KEY = "gl-legends-tab";
 const FILTER_KEY = "gl-legends-filters";
 interface BinderFilters { team: string; rarity: string; pack: string; query: string }
@@ -2496,10 +2500,14 @@ function writeFilters(f: BinderFilters, hideAll: boolean): void {
 // A toast links to the tab and element it is about (an achievement card or a set row), found by element id.
 interface AppToast { text: string; token: number; tab: TabId; target: string }
 const isTab = (v: unknown): v is TabId => TABS.some((t) => t[0] === v);
+// 2.55.00: the Chase Cards tab moved into Collection > Chase Binder. Someone whose last tab was "chase" lands there.
+let openChaseBinderOnLoad = false;
 function readTab(): TabId {
-  try { const v = window.localStorage.getItem(TAB_KEY); if (isTab(v)) return v; } catch { /* blocked */ }
-  try { const v = window.sessionStorage.getItem(TAB_KEY); if (isTab(v)) return v; } catch { /* blocked */ }
-  return "store";
+  let v: string | null = null;
+  try { v = window.localStorage.getItem(TAB_KEY); } catch { /* blocked */ }
+  if (!v) { try { v = window.sessionStorage.getItem(TAB_KEY); } catch { /* blocked */ } }
+  if (v === "chase") { openChaseBinderOnLoad = true; return "collection"; }
+  return isTab(v) ? v : "store";
 }
 
 // ---- page ----
@@ -2554,6 +2562,7 @@ export default function GridironLegends() {
   const [boosts, setBoosts] = useState<Boosts>(boot.boosts);
   const [stats, setStats] = useState<LifeStats>(boot.stats);
   const [achFilter, setAchFilter] = useState<"todo" | "done">("todo");
+  const [binderView, setBinderView] = useState<"mine" | "chase">(() => (openChaseBinderOnLoad ? "chase" : "mine"));
   const [moversTab, setMoversTab] = useState<"up" | "down">("up");
   const [tradeMode, setTradeMode] = useState<"dup" | "all">("dup");
   const [tradeKey, setTradeKey] = useState("");
@@ -3139,7 +3148,8 @@ export default function GridironLegends() {
     setBalance(nextBal);
     setConfirmSell("");
     setNotice("Sold ✓ " + (first && cards.length === 1 ? playerOf(first.playerId).name : cards.length + " cards") + " for " + money(total) + (boosted ? " (Coin Boost)" : "") + ".");
-    flushSave({ collection: nextCol, balance: nextBal, boosts: nextBoosts });
+    // A sale shrinks the binder, which lowers saveScore; force the write so sold cards don't come back on reload.
+    flushSave({ collection: nextCol, balance: nextBal, boosts: nextBoosts }, true);
   };
 
   const claimDailyChallenge = (ch: DailyChallenge): void => {
@@ -3286,14 +3296,14 @@ export default function GridironLegends() {
   }, []);
 
   const saveNow = (): void => {
-    const ok = writeSave(snapshot());
+    const ok = writeSave(snapshot(), true);
     setPersistOk(ok);
     const t = Date.now();
     if (ok) { setSavedAt({ t, manual: true }); setNotice("Saved ✓"); }
     else {
       void askStorageAccess().then((granted) => {
         if (!granted) return;
-        const ok2 = writeSave(snapshot());
+        const ok2 = writeSave(snapshot(), true);
         setPersistOk(ok2);
         if (ok2) { setSavedAt({ t: Date.now(), manual: true }); setNotice("Saved ✓"); }
       });
@@ -3663,7 +3673,7 @@ export default function GridironLegends() {
               <div style={{ fontSize: 13, opacity: 0.85, marginTop: 4 }}>{!isPackUnlocked(selected.id, rebirth) ? "Rebirth " + packUnlockAt(selected.id) + " to unlock this pack. Rebirth costs " + money(rebirthCost) + "; you keep leftover coins (at least " + money(START_BAL) + ") and all of your cards." : selected.blurb + " 1 card · " + selected.hint + " · " + money(selected.price) + " per pack (10 packs " + money(selected.price * 10) + ")." + (selected.id === "season" ? " " + seasonLeft + "/" + seasonLimit + " opens today (resets at midnight)." : "")}</div>
               <div style={{ marginTop: 10, fontSize: 13 }}>{!isPackUnlocked(selected.id, rebirth) ? "Rebirth costs " + money(rebirthCost) + ". Pay it to unlock this pack; you keep leftover coins (at least " + money(START_BAL) + ") and all of your cards." : readyPack && readyPack.packId === selected.id ? "Your " + selected.name + " is ready below — tap the sealed pack to open it." : "Tap the tile to get a pack, then rip it below."}</div>
               {selected.id !== "free" ? <ChaseRow packId={selected.id} supers={heldChaseSupers} /> : null}
-              {selected.id === "boom" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>A 1/1 here can be any of the {HOME_CHASE_IDS.size} ★ home chase 1/1s (see the Chase Cards tab). Seasonal and POTW chase cards are only in their own packs.</div> : selected.id === "season" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>Active season: {SEASON_THEME[seasonOf()].name} ({SEASON_THEME[seasonOf()].range}). Changes to {SEASON_THEME[nextSeasonChange().id].name} on {formatLongDate(nextSeasonChange().at)}. Only this season's 3 ★ chase 1/1s can be pulled now.</div> : selected.id === "potw" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>This pack keeps a 25% shot at a green Player of the Week card. A small share of the rest can be a 1/1, including one of this pack's 3 ★ chase 1/1s.</div> : null}
+              {selected.id === "boom" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>A 1/1 here can be any of the {HOME_CHASE_IDS.size} ★ home chase 1/1s (see the Chase Binder in Collection). Seasonal and POTW chase cards are only in their own packs.</div> : selected.id === "season" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>Active season: {SEASON_THEME[seasonOf()].name} ({SEASON_THEME[seasonOf()].range}). Changes to {SEASON_THEME[nextSeasonChange().id].name} on {formatLongDate(nextSeasonChange().at)}. Only this season's 3 ★ chase 1/1s can be pulled now.</div> : selected.id === "potw" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>This pack keeps a 25% shot at a green Player of the Week card. A small share of the rest can be a 1/1, including one of this pack's 3 ★ chase 1/1s.</div> : null}
             </div>
           ) : <div style={{ marginTop: 12, fontSize: 13, opacity: 0.8 }}>Tap a pack to select it.</div>}
           {oddsPack ? (
@@ -3824,6 +3834,28 @@ export default function GridironLegends() {
       ) : null}
       {tab === "collection" ? (
       <Section heading="Collection">
+        <div className="gl-ach-slide" role="tablist" aria-label="Binder view">
+          <button type="button" role="tab" aria-selected={binderView === "mine"} className="gl-ach-btn" onClick={() => setBinderView("mine")}>My Binder</button>
+          <button type="button" role="tab" aria-selected={binderView === "chase"} className="gl-ach-btn" onClick={() => setBinderView("chase")}>★ Chase Binder ({new Set(heldChaseSupers).size})</button>
+        </div>
+        {binderView === "chase" ? (
+        <div data-gl-chase-binder="1">
+        <div style={{ fontSize: 18, fontStyle: "italic", fontWeight: 900, letterSpacing: 0.4, textTransform: "uppercase", color: "#ffe27a", margin: "4px 0 8px" }}>★ Chase Binder</div>
+        <Text>Every home pack (and the Boom or Bust pack) hides named ★ chase 1/1s. The Season pack has three of its own, unique to the active season and different from every other season. Only the current season's three can be pulled; once you pull one it is gone from the pack, shows as Pulled here, and stays in your binder after the season changes (or you can sell it). The Player of the Week pack has three ★ chase 1/1s of its own. Rebirth packs get exclusive chase 1/1s at Rebirth 3 and 5. A chase pulled from the Free Pack is the same card as from its home pack and is listed only under that pack — the Free Pack has no chase section of its own.</Text>
+        <Metrics metrics={[
+          { value: heldChaseSupers.filter((id) => HOME_CHASE_IDS.has(id)).length + "/" + HOME_CHASE_IDS.size, label: "Home chase 1/1s", detail: "Rising Stars, Stars and Legends" },
+          { value: heldChaseSupers.filter((id) => POTW_CHASE_IDS.has(id)).length + "/3", label: "POTW chase 1/1s", detail: "Player of the Week pack" },
+          { value: heldChaseSupers.filter((id) => SEASON_CHASE[seasonOf()].some((p) => p.id === id)).length + "/3", label: "This season", detail: SEASON_THEME[seasonOf()].name + " chase 1/1s" },
+          { value: heldChaseSupers.filter((id) => RB_CHASE_IDS.has(id)).length + "/" + RB_CHASE_IDS.size, label: "Rebirth chase 1/1s", detail: "Unlock at Rebirth 3 and 5" },
+        ]} />
+        <ChaseRow packId="season" supers={heldChaseSupers} />
+        <ChaseRow packId="potw" supers={heldChaseSupers} />
+        {HOME.filter((h) => chaseOf(h).length > 0).map((h) => <ChaseRow key={h} packId={h} supers={heldChaseSupers} />)}
+        {RB_CHASE.length > 0 ? <ChaseRow packId="rb1" supers={heldChaseSupers} /> : null}
+        {SEASON_IDS.filter((id) => id !== seasonOf() && SEASON_CHASE[id].some((pl) => heldChaseSupers.includes(pl.id))).map((id) => <ChaseRow key={id} packId="season" season={id} supers={heldChaseSupers} />)}
+        </div>
+        ) : (
+        <>
         <Text>Your binder, records, and Rebirth progress.</Text>
         <div style={{ fontSize: 11, opacity: 0.75, marginTop: 4 }} data-market={marketAsOf}>Market updated {fmtMarketDate(liveMarket.asOf)}{liveMarket.week ? " · NFL week " + liveMarket.week : ""} · <span style={{ color: "#1f9d55", fontWeight: 800 }}>▲</span>/<span style={{ color: "#d64545", fontWeight: 800 }}>▼</span> show the change since the last update. Legends move every few days.</div>
         <div style={{ margin: "8px 0 14px", padding: "12px 14px", borderRadius: 12, background: "rgba(40,16,70,0.35)", border: "1px solid rgba(226,200,255,0.35)" }}>
@@ -3925,6 +3957,8 @@ export default function GridironLegends() {
             ) : null}
           </>
         ) : <Text>Open a pack in the Store to start your binder. The Rising Stars, Stars, and Legends packs never share a player.</Text>}
+        </>
+        )}
       </Section>
       ) : null}
       {tab === "trade" ? (
@@ -4057,22 +4091,6 @@ export default function GridironLegends() {
             </>
           );
         })()}
-      </Section>
-      ) : null}
-      {tab === "chase" ? (
-      <Section heading="Chase Cards">
-        <Text>Every home pack (and the Boom or Bust pack) hides named ★ chase 1/1s. The Season pack has three of its own, unique to the active season and different from every other season. Only the current season's three can be pulled; once you pull one it is gone from the pack, shows as Pulled here, and stays in your binder after the season changes (or you can sell it). The Player of the Week pack has three ★ chase 1/1s of its own. Rebirth packs get exclusive chase 1/1s at Rebirth 3 and 5. A chase pulled from the Free Pack is the same card as from its home pack and is listed only under that pack — the Free Pack has no chase section of its own.</Text>
-        <Metrics metrics={[
-          { value: heldChaseSupers.filter((id) => HOME_CHASE_IDS.has(id)).length + "/" + HOME_CHASE_IDS.size, label: "Home chase 1/1s", detail: "Rising Stars, Stars and Legends" },
-          { value: heldChaseSupers.filter((id) => POTW_CHASE_IDS.has(id)).length + "/3", label: "POTW chase 1/1s", detail: "Player of the Week pack" },
-          { value: heldChaseSupers.filter((id) => SEASON_CHASE[seasonOf()].some((p) => p.id === id)).length + "/3", label: "This season", detail: SEASON_THEME[seasonOf()].name + " chase 1/1s" },
-          { value: heldChaseSupers.filter((id) => RB_CHASE_IDS.has(id)).length + "/" + RB_CHASE_IDS.size, label: "Rebirth chase 1/1s", detail: "Unlock at Rebirth 3 and 5" },
-        ]} />
-        <ChaseRow packId="season" supers={heldChaseSupers} />
-        <ChaseRow packId="potw" supers={heldChaseSupers} />
-        {HOME.filter((h) => chaseOf(h).length > 0).map((h) => <ChaseRow key={h} packId={h} supers={heldChaseSupers} />)}
-        {RB_CHASE.length > 0 ? <ChaseRow packId="rb1" supers={heldChaseSupers} /> : null}
-        {SEASON_IDS.filter((id) => id !== seasonOf() && SEASON_CHASE[id].some((pl) => heldChaseSupers.includes(pl.id))).map((id) => <ChaseRow key={id} packId="season" season={id} supers={heldChaseSupers} />)}
       </Section>
       ) : null}
       {tab === "achievements" ? (
