@@ -428,37 +428,36 @@ def main():
             "games": [{"week": w, "pts": round(v, 2)} for w, v in (st["games"] if st else [])],
         }
 
-    # Download real ESPN headshots locally for the top risers and biggest drops.
+    # 2.60.00b: download real ESPN headshots locally for ALL matched current players in the game.
+    # A player only gets an id in market.json's ids map when a valid PNG (>500 bytes) exists, so missing photos fall back to initials.
     HEADSHOTS.mkdir(exist_ok=True)
-    tier_of = {p["name"]: p.get("tier", 3) for p in players}
     espn_of = {p["name"]: p["espn"]["id"] for p in players if p.get("espn")}
-    ranked = [(n, v[0], v[1], round((v[0] / v[1] - 1) * 100) if v[1] > 0 else 0) for n, v in market.items()]
-    top_up = sorted([x for x in ranked if x[3] > 0], key=lambda x: (-x[3], -x[1], -tier_of.get(x[0], 3), x[0]))[:15]
-    top_dn = sorted([x for x in ranked if x[3] < 0], key=lambda x: (x[3], x[1], -tier_of.get(x[0], 3), x[0]))[:15]
-    want_names = {x[0] for x in top_up + top_dn}
 
     def fetch_headshot(name):
         eid = espn_of.get(name)
         if not eid:
             return name, None
         dest = HEADSHOTS / f"{eid}.png"
-        if dest.exists() and dest.stat().st_size > 500:
+        if dest.exists() and dest.stat().st_size > 500 and dest.read_bytes()[:4] == b"\x89PNG":
             return name, eid
         url = f"https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/{eid}.png&w=160&h=116"
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
-                raw = r.read()
-            if raw.startswith(b"\x89PNG") and len(raw) > 500:
-                dest.write_bytes(raw)
-                return name, eid
-        except Exception:
-            pass
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
+                    raw = r.read()
+                if raw.startswith(b"\x89PNG") and len(raw) > 500:
+                    dest.write_bytes(raw)
+                    return name, eid
+                return name, None
+            except Exception:
+                time.sleep(1 + attempt)
         return name, None
 
-    with concurrent.futures.ThreadPoolExecutor(8) as ex:
-        got = dict(ex.map(fetch_headshot, sorted(want_names)))
-    ids = {n: eid for n, eid in espn_of.items() if (HEADSHOTS / f"{eid}.png").exists()}
-    print(f"headshots ready: {len(ids)} local PNGs ({sum(1 for v in got.values() if v)}/{len(want_names)} movers)")
+    with concurrent.futures.ThreadPoolExecutor(16) as ex:
+        got = dict(ex.map(fetch_headshot, sorted(espn_of)))
+    ids = {n: eid for n, eid in got.items() if eid and (HEADSHOTS / f"{eid}.png").exists() and (HEADSHOTS / f"{eid}.png").stat().st_size > 500}
+    missing = sorted(n for n in espn_of if n not in ids)
+    print(f"headshots ready: {len(ids)}/{len(players)} current players have real ESPN photos; no valid ESPN photo: {missing}")
 
     as_of = datetime.date.today().isoformat()
     source = f"ESPN 2026 regular-season game logs, rosters, schedules and injury report through week {latest}"
