@@ -12,11 +12,14 @@ Data (all public ESPN endpoints, nothing invented):
 
 Each current (non-Legend) player gets a sell-price multiplier:
   points per game from position-appropriate stats (half-PPR style for offense, IDP style for defense),
-  score = 0.4 * season points-per-game + 0.6 * average over the team's last 4 played weeks (missed games count 0),
-  ratio = score / median season PPG of that position group in the card pool,
-  multiplier = clamp(ratio ** 0.6, 0.5, 2.0), then status: practice squad x0.75, IR x0.85, Out x0.92, Doubtful x0.95.
-  Players not on any NFL roster (unsigned or retired) are set to 0.70. Players with no game-log data
-  (offensive linemen, players who have not played) start at 1.00 and only take the status adjustment.
+  2.60.00 recurring-trend model: form = 0.6 * season PPG + 0.4 * average over the team's last 4 played weeks
+  (missed games count 0), relative to the position-group median; raw = clamp(form ** 0.6, 0.5, 2.0).
+  The price walks week by week from 1.00, moving halfway toward raw each week, capped by the streak of
+  consecutive games above/below the player's own season average: 1 game 3%, 2 games 7%, 3 games 12%, 4+ games 18%.
+  Status after the walk: practice squad x0.75, IR x0.85, Out x0.92, Doubtful x0.95.
+  Players not on any NFL roster (unsigned or retired) are set to 0.70.
+  Offensive linemen (and K/P) use real ESPN team box scores per game: 0.5*points + 0.04*rush yds + 0.015*total yds - 0.75*sacks allowed.
+  previous = the same model through the previous week, so the weekly % reflects the latest week.
 Legends are not priced here; the app moves them with a seeded random walk.
 
 Outputs:
@@ -215,69 +218,214 @@ def main():
         p["gp"] = len(p["games"])
         p["ppg"] = round(sum(g["pts"] for g in p["games"]) / p["gp"], 2) if p["gp"] else None
 
-    med = {}
-    for grp in ("QB", "RB", "WR", "TE", "DL", "LB", "DB"):
-        vals = [p["ppg"] for p in players if p["group"] == grp and p["ppg"] is not None and p["ppg"] > 0]
-        med[grp] = round(median(vals), 2) if vals else None
-    print("group medians (season PPG):", med)
+    # Team game info (dates, scores) and, for offensive linemen, real team box-score offense per game.
+    team_games = {}  # team -> {week: {"date", "pts", "oppPts", "event"}}
+    for ab, d in schedules.items():
+        team = ESPN_TO_GAME.get(ab, ab)
+        tg = {}
+        for ev in d.get("events", []):
+            comp = (ev.get("competitions") or [{}])[0]
+            done = ((comp.get("status") or {}).get("type") or {}).get("completed")
+            w = (ev.get("week") or {}).get("number")
+            if not (done and w):
+                continue
+            me = next((c for c in comp.get("competitors", []) if str(c.get("id")) == str(next((t[0] for t in tids if t[1] == ab), ""))), None)
+            opp = next((c for c in comp.get("competitors", []) if c is not me), None)
+            def sc(c):
+                v = (c or {}).get("score")
+                if isinstance(v, dict):
+                    v = v.get("value", v.get("displayValue"))
+                return fnum(v) if v is not None else None
+            tg[int(w)] = {"date": (ev.get("date") or "")[:10], "pts": sc(me), "oppPts": sc(opp), "event": ev.get("id")}
+        team_games[team] = tg
 
-    prev = {}
-    if OUT.exists():
+    ol_teams = sorted({(p["espn"]["team"] if p["espn"] else p["team"]) for p in players if p["group"] == "OL"})
+    ev_ids = sorted({g["event"] for t in ol_teams for g in team_games.get(t, {}).values() if g.get("event")})
+
+    def summary(eid):
         try:
-            old = json.loads(OUT.read_text())
-            # Arrows compare against the previous NFL week's prices; re-running within the same week keeps that baseline.
-            col = 1 if int(old.get("week") or 0) == latest else 0
-            prev = {k: v[col] for k, v in old.get("players", {}).items()}
+            return eid, get(f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={eid}")
         except Exception:
-            prev = {}
+            return eid, None
+
+    with concurrent.futures.ThreadPoolExecutor(10) as ex:
+        summaries = dict(ex.map(summary, ev_ids))
+    team_box = {}  # team -> {week: {stat: value}}
+    for t in ol_teams:
+        for w, g in team_games.get(t, {}).items():
+            d = summaries.get(g.get("event"))
+            if not d:
+                continue
+            for tb in (d.get("boxscore") or {}).get("teams", []):
+                ab = (tb.get("team") or {}).get("abbreviation")
+                if ESPN_TO_GAME.get(ab, ab) != t:
+                    continue
+                st = {x.get("name"): x.get("displayValue") for x in tb.get("statistics", [])}
+                sacks = fnum(str(st.get("sacksYardsLost", "0")).split("-")[0])
+                team_box.setdefault(t, {})[w] = {"rush": fnum(st.get("rushingYards", 0)), "sacks": sacks,
+                                                 "yards": fnum(st.get("totalYards", 0)), "pts": g["pts"]}
+    print(f"team box scores for OL: {len(ev_ids)} games, {sum(len(v) for v in team_box.values())} team-games")
+
+    def ol_points(team, w):
+        b = team_box.get(team, {}).get(w)
+        if not b or b["pts"] is None:
+            return None
+        # Team offense line score: points scored, rushing yards, total yards, minus sacks allowed.
+        return 0.5 * b["pts"] + 0.04 * b["rush"] + 0.015 * b["yards"] - 0.75 * b["sacks"]
+
+    # ---- 2.60.00 recurring-trend pricing model ----
+    # For an as-of week W, each player's multiplier is built from real games up to week W only:
+    #   season  = average points over the team's played weeks <= W (missed games count 0), relative to the group median
+    #   recent  = average over the team's last 4 played weeks <= W, relative to the group median
+    #   form    = 0.6 * season + 0.4 * recent
+    #   raw     = clamp(form ** 0.6, 0.5, 2.0)
+    # The price then walks week by week from 1.00: each week it moves a fraction (0.5) of the way toward raw,
+    # with the weekly move capped by the current streak of consecutive games above/below the player's own
+    # season baseline: 1 game -> 3%, 2 -> 7%, 3 -> 12%, 4+ -> 18%. One odd game can only nudge the price.
+    GROUPS = ("QB", "RB", "WR", "TE", "DL", "LB", "DB", "OL")
+
+    def perf_series(p):
+        team = p["espn"]["team"] if p["espn"] else p["team"]
+        weeks = played_weeks.get(team, [])
+        if p["group"] == "OL":
+            by_week = {w: ol_points(team, w) for w in weeks}
+            by_week = {w: v for w, v in by_week.items() if v is not None}
+            return team, weeks, by_week, True
+        return team, weeks, {g["week"]: g["pts"] for g in p["games"]}, False
+
+    series = {p["name"]: perf_series(p) for p in players}
+
+    def stats_through(p, W):
+        team, weeks, by_week, team_based = series[p["name"]]
+        ws = [w for w in weeks if w <= W]
+        if team_based:
+            vals = [by_week[w] for w in ws if w in by_week]
+            if not vals:
+                return None
+            season = sum(vals) / len(vals)
+            last = [by_week[w] for w in ws[-4:] if w in by_week]
+            recent = sum(last) / len(last) if last else season
+            games = [(w, by_week[w]) for w in ws if w in by_week]
+        else:
+            if not p["games"] or not ws:
+                return None
+            vals = [by_week.get(w, 0.0) for w in ws]
+            season = sum(vals) / len(vals)
+            last = ws[-4:]
+            recent = sum(by_week.get(w, 0.0) for w in last) / len(last)
+            games = [(w, by_week.get(w, 0.0)) for w in ws]
+        return {"season": season, "recent": recent, "games": games, "weeks": ws}
+
+    def medians_through(W):
+        out = {}
+        for grp in GROUPS:
+            vals = []
+            for p in players:
+                if p["group"] != grp or not p["espn"]:
+                    continue
+                st = stats_through(p, W)
+                if st and st["season"] > 0:
+                    vals.append(st["season"])
+            out[grp] = median(vals) if vals else None
+        return out
+
+    CAPS = {1: 0.03, 2: 0.07, 3: 0.12}
+    def cap_for(streak):
+        return CAPS.get(streak, 0.18 if streak >= 4 else 0.03)
+
+    def streak_of(games, season):
+        # consecutive most-recent games on the same side of the player's own season average (within 5% counts as neutral and stops the streak)
+        if len(games) < 1 or season <= 0:
+            return 0, "flat"
+        base = season
+        def side(v):
+            if v > base * 1.05: return "up"
+            if v < base * 0.95: return "down"
+            return "flat"
+        last = side(games[-1][1])
+        if last == "flat":
+            return 0, "flat"
+        n = 0
+        for _, v in reversed(games):
+            if side(v) == last:
+                n += 1
+            else:
+                break
+        return n, last
+
+    med_cache = {}
+    def price_through(p, W, trail=None):
+        if not p["espn"]:
+            return 0.70
+        m = 1.0
+        first = 1
+        for w in range(first, W + 1):
+            st = stats_through(p, w)
+            if w not in med_cache:
+                med_cache[w] = medians_through(w)
+            md = med_cache[w].get(p["group"])
+            if not st or not md:
+                if trail is not None:
+                    trail.append({"week": w, "price": round(m, 4), "note": "no games yet"})
+                continue
+            form = 0.6 * st["season"] / md + 0.4 * st["recent"] / md
+            raw = max(LO, min(HI, form ** 0.6 if form > 0 else LO))
+            streak, direction = streak_of(st["games"], st["season"])
+            want = 0.5 * (raw - m)
+            cap = cap_for(streak)
+            # A move against the current streak (e.g. price drifting while form is mixed) is limited to the one-game cap.
+            step = max(-cap * m, min(cap * m, want))  # caps are percentages of the current price
+            m = max(LO, min(HI, m + step))
+            if trail is not None:
+                trail.append({"week": w, "price": round(m, 4), "season": round(st["season"], 2), "recent": round(st["recent"], 2),
+                              "groupMedian": round(md, 2), "raw": round(raw, 3), "streak": streak, "streakDir": direction, "cap": cap})
+        return m
+
+    def status_factor(p):
+        e = p["espn"]
+        if not e:
+            return 1.0, ""
+        f, note = 1.0, ""
+        if e["status"] == "Practice Squad":
+            f *= 0.75; note += "; practice squad x0.75"
+        low = injuries.get(e["id"], "").lower()
+        if "reserve" in low or low == "ir":
+            f *= 0.85; note += "; injured reserve x0.85"
+        elif low == "out":
+            f *= 0.92; note += "; out x0.92"
+        elif low == "doubtful":
+            f *= 0.95; note += "; doubtful x0.95"
+        return f, note
+
+    med = {g: (round(v, 2) if v else None) for g, v in medians_through(latest).items()}
+    print("group medians (season PPG through week", latest, "):", med)
 
     market, details = {}, {}
+    weekly = {}  # week -> {name: multiplier}
     for p in players:
         e = p["espn"]
         status = e["status"] if e else "Not on an NFL roster"
         inj_status = injuries.get(e["id"], "") if e else ""
         team = e["team"] if e else p["team"]
-        weeks = played_weeks.get(team, [])
-        last4 = weeks[-4:]
-        by_week = {g["week"]: g["pts"] for g in p["games"]}
-        recent = round(sum(by_week.get(w, 0.0) for w in last4) / len(last4), 2) if last4 else None
-        note = ""
-        if not e:
-            mult = 0.70
-            note = "unsigned or retired: set to 0.70"
-            score = None
-        elif p["ppg"] is None or p["group"] == "OL" or not med.get(p["group"]):
-            mult = 1.0
-            score = None
-            note = "no game-log stats: 1.00 base"
-        else:
-            score = round(0.4 * p["ppg"] + 0.6 * (recent or 0.0), 2)
-            ratio = score / med[p["group"]] if med[p["group"]] else 1.0
-            mult = max(LO, min(HI, ratio ** 0.6 if ratio > 0 else LO))
-        if e:
-            if status == "Practice Squad":
-                mult *= 0.75; note += "; practice squad x0.75"
-            low = inj_status.lower()
-            if "reserve" in low or low == "ir":
-                mult *= 0.85; note += "; injured reserve x0.85"
-            elif low == "out":
-                mult *= 0.92; note += "; out x0.92"
-            elif low == "doubtful":
-                mult *= 0.95; note += "; doubtful x0.95"
-        mult = round(max(LO, min(HI, mult)), 2)
-        before = round(prev.get(p["name"], 1.0), 2)
+        trail = []
+        cur_raw = price_through(p, latest, trail)
+        prev_raw = price_through(p, latest - 1) if latest >= 1 else 1.0
+        f, snote = status_factor(p)
+        mult = round(max(LO, min(HI, cur_raw * f)), 2)
+        before = round(max(LO, min(HI, prev_raw * f)), 2)
+        for w in range(max(1, latest - 7), latest + 1):
+            weekly.setdefault(w, {})[p["name"]] = round(max(LO, min(HI, price_through(p, w) * f)), 2)
+        note = ("unsigned or retired: set to 0.70" if not e else "") + snote
         market[p["name"]] = [mult, before]
-        totals = {}
-        for g in p["games"]:
-            for k, v in g["row"].items():
-                if k in ("passingYards", "passingTouchdowns", "interceptions", "rushingYards", "rushingTouchdowns", "receptions",
-                         "receivingYards", "receivingTouchdowns", "totalTackles", "sacks", "passesDefended", "fumblesForced"):
-                    totals[k] = round(totals.get(k, 0) + fnum(v), 1)
+        st = stats_through(p, latest) if e else None
         details[p["name"]] = {
             "team": team, "pos": p["pos"], "group": p["group"], "espnId": e["id"] if e else None,
             "rosterStatus": status, "injury": inj_status or None, "gp": p["gp"], "ppg": p["ppg"],
-            "last4Weeks": last4, "last4Avg": recent, "score": score, "groupMedianPPG": med.get(p["group"]),
-            "multiplier": mult, "previous": before, "note": note.strip("; "), "seasonTotals": totals,
+            "season": round(st["season"], 2) if st else None, "recent4": round(st["recent"], 2) if st else None,
+            "groupMedian": med.get(p["group"]), "multiplier": mult, "previous": before,
+            "changePct": round((mult / before - 1) * 100, 1) if before > 0 else 0,
+            "trail": trail, "note": note.strip("; "),
+            "games": [{"week": w, "pts": round(v, 2)} for w, v in (st["games"] if st else [])],
         }
 
     # Download real ESPN headshots locally for the top risers and biggest drops.
@@ -317,19 +465,27 @@ def main():
     payload = {"asOf": as_of, "week": latest, "source": source, "players": market, "ids": ids}
     OUT.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n")
 
-    # 2.56.00: keep a dated history of every weekly snapshot for the card price-trend chart.
-    # Real recorded multipliers only; re-running on the same day replaces that day's snapshot.
+    # Price history for the card trend chart and the Market tab.
+    # 2.60.00: weekly snapshots computed from real ESPN game logs up to each week with the same model, for the last
+    # 8 completed weeks. Earlier recorded snapshots from before 2.60.00 are kept only if older than that window.
+    def week_end_date(w):
+        ds = [g["date"] for tg in team_games.values() for ww, g in tg.items() if ww == w and g.get("date")]
+        return max(ds) if ds else as_of
     snaps = []
     if HISTORY.exists():
         try:
             snaps = [s for s in json.loads(HISTORY.read_text()).get("snapshots", []) if isinstance(s, dict) and isinstance(s.get("asOf"), str)]
         except Exception:
             snaps = []
-    snaps = [s for s in snaps if s["asOf"] != as_of]
-    snaps.append({"asOf": as_of, "week": latest, "players": {n: v[0] for n, v in market.items()}})
-    snaps.sort(key=lambda s: s["asOf"])
+    weekly_snaps = []
+    for w in sorted(weekly):
+        d = as_of if w == latest else week_end_date(w)
+        weekly_snaps.append({"asOf": d, "week": w, "model": "2.60.00", "players": weekly[w]})
+    first_weekly = weekly_snaps[0]["asOf"] if weekly_snaps else as_of
+    kept = [s for s in snaps if s.get("model") != "2.60.00" and s["asOf"] < first_weekly and s.get("week") != weekly_snaps[0]["week"]]
+    snaps = sorted(kept + weekly_snaps, key=lambda s: (s["asOf"], s.get("week") or 0))
     HISTORY.write_text(json.dumps({"snapshots": snaps}, separators=(",", ":"), ensure_ascii=False) + "\n")
-    print(f"market history: {len(snaps)} snapshots ({snaps[0]['asOf']} to {snaps[-1]['asOf']})")
+    print(f"market history: {len(snaps)} snapshots ({snaps[0]['asOf']} to {snaps[-1]['asOf']}); weekly model weeks {sorted(weekly)}")
     DETAILS.write_text(json.dumps({"asOf": as_of, "week": latest, "source": source, "groupMedians": med, "players": details}, indent=1, ensure_ascii=False) + "\n")
 
     t = GAME.read_text()
