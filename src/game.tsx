@@ -12,7 +12,7 @@ interface Player { id: string; name: string; team: Team; pos: string; num: numbe
 interface Card { uid: string; playerId: string; rarity: RarityId; packId: PackId; seq: number; via?: PackId }
 interface RCard extends Card { flipped: boolean }
 interface Pack { id: PackId; name: string; hint: string; blurb: string; bg: string; trim: string; thumb: string; price: number }
-// 2.60.00 Player Market: shares of current NFL players bought with coins. Keyed by player name. cost = coins still invested in the shares held.
+// Legacy player shares from 2.60.00–2.61.00, read only to refund them in 2.62.00. Keyed by player name.
 type Portfolio = Record<string, { shares: number; cost: number }>;
 interface Meta { daily: string; dailyN: number; sets: string[]; ach: string[]; seasonDay: string; seasonN: number; dealDay: string; dealN: number }
 interface BestPull { name: string; value: number; packId: PackId; date: string; rarity: RarityId; playerId: string }
@@ -44,10 +44,10 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
   return { ...s, boostUsed: { ...s.boostUsed, [id]: (s.boostUsed[id] ?? 0) + n } };
 }
 
-interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio }
+interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.61.00"; // visible version label
+const VERSION = "2.62.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -262,7 +262,7 @@ const PLAYERS: Player[] = ([] as Player[]).concat(...HOME.map((packId) => ROSTER
   const team = ((cur ? TEAMS.find((t) => t.abbr === cur) : home) ?? home) as Team; // current team; idn keeps an old ID when a row is swapped
   return { id: home.abbr + "-" + (idn || name), name, team, pos, num: Number(num), tier: Number(tier), packId };
 })));
-// 2.61.00: lesser-known / young / mid-tier offensive linemen were removed from the game (packs, sets, Stock Trader).
+// 2.61.00: lesser-known / young / mid-tier offensive linemen were removed from the game (packs and sets).
 // Their old rows stay here, registered in PBYID only, so cards of them already in a saved collection still load, show correctly and can be sold.
 const RETIRED_OL_ROWS: [HomeId, string][] = [
   ["rookie", "Amarius Mims,OT,71,2,CIN"], ["rookie", "Tyler Guyton,OT,60,3,DAL"], ["rookie", "Will Campbell,OT,77,3,NE"], ["rookie", "Olu Fashanu,OT,74,3,NYJ"],
@@ -594,8 +594,8 @@ function legendWalk(name: string, day: number = marketDay()): { m: number; prev:
   return out;
 }
 const LEGEND_NAMES = new Set(PLAYERS.filter((x) => x.packId === "legends").map((x) => x.name));
-// 2.61.00: last recorded market multipliers (week 15) and ESPN photo ids of the removed O-linemen, used only so shares
-// already held in an old save keep their real price and photo and can be sold. They are not in the Stock Trader list.
+// 2.61.00: last recorded market multipliers (week 15) and ESPN photo ids of the removed O-linemen, kept for owned cards
+// and for refunding any holdings of these players in an old save.
 const RETIRED_OL_MARKET: Record<string, [number, number]> = {"Amarius Mims":[1.06,1.08],"Tyler Guyton":[1.21,1.25],"Will Campbell":[1.02,1.02],"Olu Fashanu":[1.03,1.0],"Taliese Fuaga":[0.99,0.97],"Broderick Jones":[1.21,1.25],"Armand Membou":[1.03,1.0],"Kelvin Banks Jr.":[0.99,0.97],"Troy Fautanu":[0.94,0.96],"JC Latham":[1.02,1.04],"Spencer Fano":[0.97,0.97],"Francis Mauigoa":[1.02,1.03],"Kadyn Proctor":[0.81,0.83],"Darnell Wright":[1.18,1.18]};
 const RETIRED_OL_IDS: Record<string, string> = {"Amarius Mims":"4431571","Tyler Guyton":"4609048","Will Campbell":"4685298","Olu Fashanu":"4431809","Taliese Fuaga":"4606711","Broderick Jones":"4428990","Armand Membou":"4789907","Kelvin Banks Jr.":"4685260","Troy Fautanu":"4427170","JC Latham":"4431437","Spencer Fano":"4870723","Francis Mauigoa":"4870914","Kadyn Proctor":"4870976","Darnell Wright":"4426358"};
 const marketOf = (name: string): { m: number; prev: number } => {
@@ -704,97 +704,24 @@ function PriceTrend(p: { card: Card }): ReactNode {
     </div>
   );
 }
-// ---- 2.60.00 Player Market: stock-style shares of current NFL players ----
-// Share price = the player's base-card value (tier) x live market multiplier, so an investment moves by the same % as the player's multiplier.
-const groupLabel = (pos: string): string => {
-  const x = pos.toUpperCase();
-  if (x === "QB") return "QB";
-  if (x === "RB" || x === "FB") return "RB";
-  if (x === "WR") return "WR";
-  if (x === "TE") return "TE";
-  if (["OT", "G", "C", "OL", "OG", "T"].includes(x)) return "OL";
-  return "DEF";
-};
+// ---- 2.62.00: one-time refund of holdings from the removed player shares feature ----
+// Same price as a full sell before removal: the player's base-card value (tier) x live market multiplier, rounded down per holding.
 const MARKET_LIST: Player[] = PLAYERS.filter((p) => p.packId !== "legends" && !LEGEND_NAMES.has(p.name));
 const MARKET_BY_NAME: Record<string, Player> = Object.fromEntries(MARKET_LIST.map((p) => [p.name, p]));
-// Lookup for holdings: tradable players plus removed O-linemen that an old save may still hold (sell only).
 const HOLDING_BY_NAME: Record<string, Player> = { ...RETIRED_OL_BY_NAME, ...MARKET_BY_NAME };
 const shareBaseOf = (p: Player): number => Math.max(1, valueOf(p, "base"));
 const sharePriceOf = (p: Player): number => shareBaseOf(p) * marketMult(p.name);
-const fmtShares = (n: number): string => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
-const fmtPrice = (n: number): string => "🪙 " + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fmtCoins = (n: number): string => Math.round(n).toLocaleString("en-US");
-const signedCoins = (n: number): string => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(Math.round(n)).toLocaleString("en-US");
-const signedPct = (n: number): string => (n > 0 ? "▲" : n < 0 ? "▼" : "▬ ") + Math.abs(n).toFixed(1) + "%";
-const plColor = (n: number): string => (n > 0 ? "#4ade80" : n < 0 ? "#f87171" : "#cbd5e1");
-// Cash-out is always rounded down to whole coins, so buying and selling at the same price can never create coins.
 const cashOutOf = (shares: number, price: number): number => Math.max(0, Math.floor(shares * price + 1e-7));
-
-function marketSeries(p: Player): { label: string; v: number }[] {
-  const base = shareBaseOf(p);
-  const pts: { label: string; v: number }[] = [];
-  for (const s of liveHistory.snapshots) {
-    const raw = s.players[p.name];
-    const m = typeof raw === "number" && Number.isFinite(raw) && raw > 0 ? Math.max(0.5, Math.min(2, raw)) : 1;
-    pts.push({ label: fmtMarketDate(s.asOf), v: base * m });
+function portfolioRefund(pf: Portfolio): number {
+  let total = 0;
+  for (const [name, h] of Object.entries(pf)) {
+    const pl = HOLDING_BY_NAME[name];
+    total += pl ? cashOutOf(h.shares, sharePriceOf(pl)) : Math.floor(h.cost);
   }
-  const last = liveHistory.snapshots[liveHistory.snapshots.length - 1];
-  const cur = sharePriceOf(p);
-  if (!last || liveMarket.asOf > last.asOf) pts.push({ label: fmtMarketDate(liveMarket.asOf), v: cur });
-  else if (pts.length > 0) pts[pts.length - 1] = { label: fmtMarketDate(liveMarket.asOf), v: cur };
-  return pts;
+  return total;
 }
-
-function Sparkline(p: { player: Player; w?: number; h?: number }): ReactNode {
-  const pts = marketSeries(p.player);
-  const W = p.w ?? 64, H = p.h ?? 24;
-  if (pts.length < 2) return <svg width={W} height={H} aria-hidden="true" />;
-  const vals = pts.map((x) => x.v);
-  const lo = Math.min(...vals), hi = Math.max(...vals);
-  const up = (vals[vals.length - 1] ?? 0) >= (vals[0] ?? 0);
-  const color = up ? "#4ade80" : "#f87171";
-  const x = (i: number): number => 2 + (i * (W - 4)) / (pts.length - 1);
-  const y = (v: number): number => hi === lo ? H / 2 : 2 + ((hi - v) * (H - 4)) / (hi - lo);
-  const d = pts.map((pt, i) => (i === 0 ? "M" : "L") + x(i).toFixed(1) + " " + y(pt.v).toFixed(1)).join(" ");
-  return <svg width={W} height={H} viewBox={"0 0 " + W + " " + H} aria-label={"Trend for " + p.player.name}><path d={d} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" /></svg>;
-}
-
-function StockChart(p: { player: Player }): ReactNode {
-  const pts = marketSeries(p.player);
-  const W = 320, H = 150, padL = 44, padR = 10, padT = 10, padB = 22;
-  const first = pts[0], last = pts[pts.length - 1];
-  const up = pts.length >= 2 && last && first ? last.v >= first.v : true;
-  const color = up ? "#34d27b" : "#f05a5a";
-  const vals = pts.map((x) => x.v);
-  let lo = Math.min(...vals), hi = Math.max(...vals);
-  if (hi === lo) { hi += 1; lo -= 1; }
-  const span = hi - lo; lo -= span * 0.12; hi = Math.max(0, lo) + (hi - lo) + span * 0.12;
-  const x = (i: number): number => pts.length <= 1 ? (padL + W - padR) / 2 : padL + (i * (W - padL - padR)) / (pts.length - 1);
-  const y = (v: number): number => padT + ((hi - v) * (H - padT - padB)) / (hi - lo);
-  const path = pts.map((pt, i) => (i === 0 ? "M" : "L") + x(i).toFixed(1) + " " + y(pt.v).toFixed(1)).join(" ");
-  const area = pts.length >= 2 ? path + " L" + x(pts.length - 1).toFixed(1) + " " + (H - padB) + " L" + x(0).toFixed(1) + " " + (H - padB) + " Z" : "";
-  const chg = pts.length >= 2 && first && last && first.v > 0 ? (last.v / first.v - 1) * 100 : 0;
-  const gid = "glstock" + p.player.id.replace(/[^a-zA-Z0-9]/g, "");
-  return (
-    <div data-gl-stock-chart="1" style={{ padding: "10px 8px 6px", borderRadius: 12, background: "rgba(10,8,4,0.92)", border: "1px solid rgba(246,209,96,0.4)" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, padding: "0 4px" }}>
-        <div style={{ fontWeight: 800, color: "#ffe27a", letterSpacing: 0.4, textTransform: "uppercase", fontSize: 11 }}>📈 Share price · {pts.length} weeks</div>
-        <div style={{ fontWeight: 800, fontSize: 12 }}>{pts.length >= 2 ? <span style={{ color }}>{signedPct(chg)} since {first ? first.label : ""}</span> : null}</div>
-      </div>
-      <svg viewBox={"0 0 " + W + " " + H} width="100%" height={H} role="img" aria-label={"Share price chart for " + p.player.name} style={{ display: "block", marginTop: 4 }}>
-        <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity={0.35} /><stop offset="100%" stopColor={color} stopOpacity={0.02} /></linearGradient></defs>
-        {[0, 0.5, 1].map((t) => {
-          const v = lo + (hi - lo) * t;
-          return <g key={t}><line x1={padL} x2={W - padR} y1={y(v)} y2={y(v)} stroke="rgba(246,209,96,0.18)" strokeWidth={1} /><text x={padL - 4} y={y(v) + 3} fill="rgba(238,247,251,0.7)" fontSize={9} textAnchor="end">{v.toFixed(0)}</text></g>;
-        })}
-        {area ? <path d={area} fill={"url(#" + gid + ")"} /> : null}
-        {pts.length >= 2 ? <path d={path} fill="none" stroke={color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" /> : null}
-        {pts.map((pt, i) => <circle key={i} cx={x(i)} cy={y(pt.v)} r={i === pts.length - 1 ? 4.5 : 3} fill={i === pts.length - 1 ? color : "#0a0804"} stroke={color} strokeWidth={2} />)}
-        {first ? <text x={padL} y={H - 6} fill="rgba(238,247,251,0.7)" fontSize={10}>{first.label}</text> : null}
-        {pts.length > 1 && last ? <text x={W - padR} y={H - 6} fill="rgba(238,247,251,0.7)" fontSize={10} textAnchor="end">{last.label}</text> : null}
-      </svg>
-    </div>
-  );
+function migratedOverStale(a: Save, b: Save): boolean {
+  return a.stockRefund !== undefined && b.stockRefund === undefined && Object.keys(b.portfolio ?? {}).length > 0;
 }
 
 // Top Movers: the biggest market risers and biggest drops since the last update (current players only), up to five.
@@ -1382,7 +1309,7 @@ function applyShopBuy(id: ShopItem["id"], b: Boosts, now = Date.now()): Boosts {
   }
   return next;
 }
-// 2.60.00: portfolio holdings. Missing or malformed entries (old saves, old backup codes) load as an empty portfolio.
+// Legacy portfolio holdings. Missing or malformed entries (old saves, old backup codes) load as an empty portfolio.
 function loadPortfolio(raw: unknown): Portfolio {
   const out: Portfolio = {};
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
@@ -1391,7 +1318,7 @@ function loadPortfolio(raw: unknown): Portfolio {
     const o = v as Record<string, unknown>;
     const shares = Number(o.shares), cost = Number(o.cost);
     if (!Number.isFinite(shares) || shares <= 0 || !Number.isFinite(cost) || cost < 0) continue;
-    if (!PLAYERS.some((x) => x.name === k && x.packId !== "legends") && !RETIRED_OL_BY_NAME[k]) continue; // 2.61.00: shares of removed O-linemen stay held so they can be sold
+    if (k === "__proto__") continue;
     out[k] = { shares, cost: Math.round(cost) };
   }
   return out;
@@ -1478,7 +1405,7 @@ function saveScore(s: Save): number {
   return packs * 1e7 + s.collection.length * 1e4 + pullN * 100 + s.cardSeq + s.meta.sets.length * 20 + s.meta.ach.length + s.meta.dailyN;
 }
 function compactOf(s: Save): Record<string, unknown> {
-  return { v: 2, c: s.collection.map((x) => [x.uid, x.playerId, x.rarity, x.packId, x.seq, x.via ?? null]), o: s.openedCounts, s: s.soundOn ? 1 : 0, q: s.cardSeq, b: s.balance, p: s.pulls, u: s.supers, l: s.locked ? 1 : 0, m: s.meta, rb: s.rebirth, bp: s.bestPull, bc: s.bestCollection, bo: s.boosts, st: s.stats, pf: s.portfolio ?? {} };
+  return { v: 2, c: s.collection.map((x) => [x.uid, x.playerId, x.rarity, x.packId, x.seq, x.via ?? null]), o: s.openedCounts, s: s.soundOn ? 1 : 0, q: s.cardSeq, b: s.balance, p: s.pulls, u: s.supers, l: s.locked ? 1 : 0, m: s.meta, rb: s.rebirth, bp: s.bestPull, bc: s.bestCollection, bo: s.boosts, st: s.stats, pf: s.portfolio ?? {}, ...(s.stockRefund !== undefined ? { sr: s.stockRefund } : {}) };
 }
 function inflateRow(raw: string): Record<string, unknown> | null {
   try {
@@ -1561,8 +1488,9 @@ function loadSave(override?: string): Save {
     const boosts = loadBoosts(row.boosts);
     setLiveBoosts(boosts);
     const stats = loadLifeStats(row.stats, boosts);
-    const portfolio = loadPortfolio(row.portfolio);
-    return { v: 2, collection, openedCounts: oc, soundOn: row.soundOn !== false, cardSeq: seq, readyPack, balance, pulls, supers: Array.from(sup), locked: row.locked !== false, meta, rebirth, bestPull, bestCollection, boosts, stats, portfolio };
+    const refunded = typeof row.stockRefund === "number" && Number.isFinite(row.stockRefund) && row.stockRefund >= 0;
+    const portfolio = refunded ? {} : loadPortfolio(row.portfolio);
+    return { v: 2, collection, openedCounts: oc, soundOn: row.soundOn !== false, cardSeq: seq, readyPack, balance, pulls, supers: Array.from(sup), locked: row.locked !== false, meta, rebirth, bestPull, bestCollection, boosts, stats, portfolio, ...(refunded ? { stockRefund: Math.floor(row.stockRefund as number) } : {}) };
   } catch { return defaultSave(); }
 }
 function parseBestPull(raw: unknown): BestPull | null {
@@ -1671,7 +1599,7 @@ function readSaved(): string | null {
   let best: Save | null = null;
   for (const raw of raws) {
     const s = loadSave(raw);
-    if (!best || saveScore(s) > saveScore(best)) best = s;
+    if (!best || saveScore(s) > saveScore(best) || (saveScore(s) === saveScore(best) && migratedOverStale(s, best))) best = s;
   }
   return best ? JSON.stringify(best) : null;
 }
@@ -1780,7 +1708,7 @@ function fullFromRow(c: Record<string, unknown>): string | null {
   if (!c || typeof c !== "object") return null;
   if ((c.v === 2 || c.v === 1) && Array.isArray(c.c) && !Array.isArray(c.collection)) {
     const rows = (c.c as unknown[][]).map((a) => ({ uid: a[0], playerId: a[1], rarity: a[2], packId: a[3], seq: a[4], via: a[5] }));
-    return JSON.stringify({ v: 2, collection: rows, openedCounts: c.o, soundOn: c.s !== 0, cardSeq: c.q, balance: c.b, pulls: c.p, supers: c.u, locked: c.l !== 0, readyPack: null, meta: c.m, rebirth: c.rb, bestPull: c.bp, bestCollection: c.bc, boosts: c.bo, stats: c.st, portfolio: c.pf });
+    return JSON.stringify({ v: 2, collection: rows, openedCounts: c.o, soundOn: c.s !== 0, cardSeq: c.q, balance: c.b, pulls: c.p, supers: c.u, locked: c.l !== 0, readyPack: null, meta: c.m, rebirth: c.rb, bestPull: c.bp, bestCollection: c.bc, boosts: c.bo, stats: c.st, portfolio: c.pf, ...(c.sr !== undefined ? { stockRefund: c.sr } : {}) });
   }
   if (c.v === 2 || c.v === 1 || Array.isArray(c.collection)) return JSON.stringify(c);
   return null;
@@ -2961,10 +2889,7 @@ export default function GridironLegends() {
   const tabsRef = useRef<HTMLDivElement | null>(null);
   const ripRef = useRef<HTMLDivElement | null>(null);
   const scrollTopNow = (): void => { try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch { /* ignore */ } };
-  const openTrader = (): void => { setTraderOpen(true); setMkNote(""); scrollTopNow(); };
-  const closeTrader = (): void => { setTraderOpen(false); scrollTopNow(); };
   const pickTab = (t: TabId, toTop = true): void => {
-    setTraderOpen(false);
     setTab(t);
     try { window.localStorage.setItem(TAB_KEY, t); } catch { /* blocked */ }
     try { window.sessionStorage.setItem(TAB_KEY, t); } catch { /* blocked */ }
@@ -2992,6 +2917,7 @@ export default function GridironLegends() {
   const [boosts, setBoosts] = useState<Boosts>(boot.boosts);
   const [stats, setStats] = useState<LifeStats>(boot.stats);
   const [portfolio, setPortfolio] = useState<Portfolio>(boot.portfolio ?? {});
+  const stockRefundRef = useRef<number | undefined>(boot.stockRefund);
   const [achFilter, setAchFilter] = useState<"todo" | "done">("todo");
   const [binderView, setBinderView] = useState<"mine" | "chase">(() => (openChaseBinderOnLoad ? "chase" : "mine"));
   const [moversTab, setMoversTab] = useState<"up" | "down">("up");
@@ -3008,22 +2934,15 @@ export default function GridironLegends() {
   const codeRef = useRef<HTMLTextAreaElement | null>(null);
   const [kept, setKept] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
-  const [traderOpen, setTraderOpen] = useState(false);
-  const [mkQuery, setMkQuery] = useState("");
-  const [mkFilter, setMkFilter] = useState<string>("all");
-  const [mkSel, setMkSel] = useState<string | null>(null);
-  const [mkBuy, setMkBuy] = useState("");
-  const [mkSell, setMkSell] = useState("");
-  const [mkNote, setMkNote] = useState("");
-  const mkDetailRef = useRef<HTMLDivElement | null>(null);
   const [marketAsOf, setMarketAsOf] = useState(liveMarket.asOf);
+  const [marketSettled, setMarketSettled] = useState(false);
   useEffect(() => {
     let alive = true;
     try {
       if (typeof fetch !== "function") return;
       fetch("./market.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d: unknown) => {
         if (alive && isMarketData(d) && setLiveMarket(d)) setMarketAsOf(liveMarket.asOf + "#" + Date.now());
-      }).catch(() => { /* offline: keep the bundled market */ });
+      }).catch(() => { /* offline: keep the bundled market */ }).then(() => { if (alive) setMarketSettled(true); });
       fetch("./market-history.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d: unknown) => {
         if (alive && isMarketHistory(d) && setLiveHistory(d)) setMarketAsOf(liveMarket.asOf + "#h" + Date.now());
       }).catch(() => { /* offline: keep the bundled history */ });
@@ -3060,7 +2979,7 @@ export default function GridironLegends() {
   const [inspectCard, setInspectCard] = useState<Card | null>(null);
   const soundRef = useRef(soundOn);
   soundRef.current = soundOn;
-  latestRef.current = { v: 2, collection, openedCounts, soundOn, cardSeq, readyPack, balance, pulls, supers, locked, meta, rebirth, bestPull, bestCollection, boosts, stats, portfolio };
+  latestRef.current = { v: 2, collection, openedCounts, soundOn, cardSeq, readyPack, balance, pulls, supers, locked, meta, rebirth, bestPull, bestCollection, boosts, stats, portfolio, ...(stockRefundRef.current !== undefined ? { stockRefund: stockRefundRef.current } : {}) };
   setLiveBoosts(boosts);
   setLiveRebirth(rebirth);
   setLiveHeldRebirthChase(collection.filter(isRebirthChaseCard).map((c) => c.playerId));
@@ -3092,7 +3011,7 @@ export default function GridironLegends() {
 
   useEffect(() => {
     if (!persistReady) return;
-    const ok = writeSave({ v: 2, collection, openedCounts, soundOn, cardSeq, readyPack, balance, pulls, supers, locked, meta, rebirth, bestPull, bestCollection, boosts, stats, portfolio });
+    const ok = writeSave({ v: 2, collection, openedCounts, soundOn, cardSeq, readyPack, balance, pulls, supers, locked, meta, rebirth, bestPull, bestCollection, boosts, stats, portfolio, ...(stockRefundRef.current !== undefined ? { stockRefund: stockRefundRef.current } : {}) });
     setPersistOk(ok);
     if (ok) setSavedAt({ t: Date.now(), manual: false });
     void lastIdbWrite.then((idb) => {
@@ -3101,6 +3020,34 @@ export default function GridironLegends() {
       setSavedAt((prev) => prev ?? { t: Date.now(), manual: false });
     });
   }, [persistReady, collection, openedCounts, soundOn, readyPack, balance, pulls, supers, locked, meta, rebirth, bestPull, bestCollection]);
+
+  // 2.62.00: refund legacy holdings once, after the current market has loaded (or failed, leaving the bundled market).
+  useEffect(() => {
+    if (marketSettled) return;
+    const t = window.setTimeout(() => setMarketSettled(true), typeof fetch === "function" ? 3000 : 0);
+    return () => window.clearTimeout(t);
+  }, [marketSettled]);
+  useEffect(() => {
+    if (!persistReady || !marketSettled) return;
+    const cur = latestRef.current;
+    const pf = cur.portfolio ?? {};
+    if (Object.keys(pf).length === 0) return;
+    const already = stockRefundRef.current !== undefined;
+    const refund = already ? 0 : portfolioRefund(pf);
+    const total = already ? stockRefundRef.current : refund;
+    stockRefundRef.current = total;
+    const nextBal = cur.balance + refund;
+    const next: Save = { ...cur, balance: nextBal, portfolio: {}, stockRefund: total };
+    latestRef.current = next;
+    setPortfolio({});
+    setBalance((b) => b + refund);
+    const ok = writeSave(next);
+    setPersistOk(ok);
+    if (ok) setSavedAt({ t: Date.now(), manual: false });
+    if (!already) setNotice("Stock Trader removed: +" + Math.round(refund).toLocaleString("en-US") + " coins refunded");
+    // Persist the cleared portfolio even when the refund itself is zero.
+    setDayTick((n) => n + 1);
+  }, [persistReady, marketSettled, portfolio]);
 
   const filtersBooted = useRef(false);
   useEffect(() => {
@@ -3553,6 +3500,7 @@ export default function GridironLegends() {
     setLiveBoosts(fresh.boosts);
     setStats(fresh.stats);
     setPortfolio({});
+    stockRefundRef.current = fresh.stockRefund;
     setPendingRestore(null);
     setRestoreText("");
     setBackupCode("");
@@ -3574,59 +3522,6 @@ export default function GridironLegends() {
       for (const c of cards) { const k = c.packId + "|" + c.rarity; n[k] = (n[k] ?? 0) + 1; }
       return n;
     });
-  };
-
-  // 2.60.00 Player Market trades. Buys spend whole coins; sells pay whole coins rounded down. Every trade is flushed immediately.
-  const buyShares = (name: string, coins: number): void => {
-    const pl = MARKET_BY_NAME[name];
-    const spend = Math.floor(coins);
-    if (!pl || !Number.isFinite(spend) || spend < 1) { setMkNote("Enter at least 1 coin to invest."); return; }
-    const bal = latestRef.current.balance;
-    if (spend > bal) { setMkNote("Not enough coins. You have " + fmtCoins(bal) + "."); return; }
-    const price = sharePriceOf(pl);
-    if (!(price > 0)) return;
-    const pf: Portfolio = { ...(latestRef.current.portfolio ?? {}) };
-    const held = pf[name] ?? { shares: 0, cost: 0 };
-    pf[name] = { shares: held.shares + spend / price, cost: held.cost + spend };
-    const nextBal = bal - spend;
-    setPortfolio(pf); setBalance(nextBal);
-    flushSave({ portfolio: pf, balance: nextBal }, true);
-    setMkBuy("");
-    setMkNote("Bought " + fmtShares(spend / price) + " shares of " + name + " for " + fmtCoins(spend) + " coins at " + fmtPrice(price) + ".");
-  };
-  const sellShares = (name: string, fraction: number, coinAmount?: number): void => {
-    const pl = HOLDING_BY_NAME[name]; // removed O-linemen can still be sold
-    const pf0 = latestRef.current.portfolio ?? {};
-    const held = pf0[name];
-    if (!pl || !held || !(held.shares > 0)) { setMkNote("You don't own shares of " + name + "."); return; }
-    const price = sharePriceOf(pl);
-    let sellN: number;
-    if (coinAmount !== undefined) {
-      if (!Number.isFinite(coinAmount) || coinAmount <= 0) { setMkNote("Enter a coin amount to sell."); return; }
-      sellN = Math.min(held.shares, coinAmount / price);
-    } else {
-      sellN = fraction >= 1 ? held.shares : held.shares * Math.max(0, Math.min(1, fraction));
-    }
-    if (!(sellN > 0)) return;
-    const all = sellN >= held.shares * (1 - 1e-12);
-    if (all) sellN = held.shares;
-    const proceeds = cashOutOf(sellN, price);
-    const pf: Portfolio = { ...pf0 };
-    if (all) delete pf[name];
-    else pf[name] = { shares: held.shares - sellN, cost: Math.round(held.cost * (1 - sellN / held.shares)) };
-    const nextBal = latestRef.current.balance + proceeds;
-    setPortfolio(pf); setBalance(nextBal);
-    flushSave({ portfolio: pf, balance: nextBal }, true);
-    setMkSell("");
-    setMkNote("Sold " + fmtShares(sellN) + " shares of " + name + " for " + fmtCoins(proceeds) + " coins at " + fmtPrice(price) + ".");
-  };
-  const openMarketPlayer = (name: string, focus: "buy" | "sell" | null = null): void => {
-    setMkSel(name); setMkBuy(""); setMkSell(""); setMkNote("");
-    window.setTimeout(() => {
-      const el = mkDetailRef.current;
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      if (focus) { const inp = document.querySelector<HTMLInputElement>(focus === "buy" ? "[data-gl-buy-input]" : "[data-gl-sell-input]"); if (inp) inp.focus({ preventScroll: true }); }
-    }, 60);
   };
 
   const flushSave = (patch: Partial<Save>, force = false): void => {
@@ -3813,7 +3708,7 @@ export default function GridironLegends() {
     setReadyPack({ packId }); setSelectedPack(packId);
   };
 
-  const snapshot = (): Save => ({ v: 2, collection, openedCounts, soundOn, cardSeq, readyPack, balance, pulls, supers, locked, meta, rebirth, bestPull, bestCollection, boosts, stats, portfolio });
+  const snapshot = (): Save => ({ v: 2, collection, openedCounts, soundOn, cardSeq, readyPack, balance, pulls, supers, locked, meta, rebirth, bestPull, bestCollection, boosts, stats, portfolio, ...(stockRefundRef.current !== undefined ? { stockRefund: stockRefundRef.current } : {}) });
 
   useEffect(() => {
     let live = true;
@@ -3823,10 +3718,10 @@ export default function GridironLegends() {
       const syncSave = loadSave();
       const best = [syncSave, idbSave, memSave, latestRef.current].reduce((a, b) => {
         if (!b) return a;
-        if (!a || saveScore(b) > saveScore(a)) return b;
+        if (!a || saveScore(b) > saveScore(a) || (saveScore(b) === saveScore(a) && migratedOverStale(b, a))) return b;
         return a;
       }, null as Save | null) ?? defaultSave();
-      if (saveScore(best) > saveScore(boot) || (best.collection.length > 0 && boot.collection.length === 0)) applyRestore(best, true);
+      if (saveScore(best) > saveScore(boot) || (best.collection.length > 0 && boot.collection.length === 0) || (saveScore(best) === saveScore(boot) && migratedOverStale(best, boot))) applyRestore(best, true);
       persistReadyRef.current = true;
       setPersistReady(true);
     });
@@ -3883,7 +3778,8 @@ export default function GridironLegends() {
     setBoosts(restoredBoosts);
     setLiveBoosts(restoredBoosts);
     setStats(loadLifeStats(restored.stats, restoredBoosts));
-    setPortfolio(loadPortfolio(restored.portfolio));
+    stockRefundRef.current = restored.stockRefund;
+    setPortfolio(restored.stockRefund !== undefined ? {} : loadPortfolio(restored.portfolio));
     setReadyPack(null); setStage("idle"); resetView(); clearBusy(); setSelectedPack(null); setOddsPack(null); setInspectCard(null);
     setPendingRestore(null); setRestoreText(""); setBackupCode("");
     setTeamFilter("ALL"); setRarityFilter("ALL"); setPackFilter("ALL"); setQuery("");
@@ -4106,25 +4002,10 @@ export default function GridironLegends() {
         const uLabel = ui && cnt >= ui.need ? "Upgrade (" + ui.need + "× → " + RB[ui.to].short + (ui.fee > 0 ? " · " + money(ui.fee) : "") + ")" : undefined;
         return <InspectModal card={inspectCard} onClose={() => setInspectCard(null)} onSell={(c: Card) => { sellCards([c]); setInspectCard(null); }} upgradeLabel={uLabel} canUpgrade={ui ? balance >= ui.fee : false} onUpgrade={upgradeCard} />;
       })() : null}
-      {!traderOpen ? (
-      <button type="button" data-gl-trader-open="1" onClick={() => openTrader()} style={{ appearance: "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", marginTop: 12, minHeight: 48, padding: "10px 16px", borderRadius: 14, border: "2px solid #f6d160", background: "linear-gradient(180deg,#1c1608,#0a0804)", color: "#ffe27a", font: "inherit", fontSize: 16, fontWeight: 900, letterSpacing: 0.3, cursor: "pointer", boxShadow: "0 0 0 1px rgba(0,0,0,0.6), 0 4px 14px rgba(212,167,44,0.25)" }}>
-        <span aria-hidden="true">📈</span> Stock Trader <span style={{ fontSize: 12, fontWeight: 800, opacity: 0.8 }}>· Buy & sell player shares ›</span>
-      </button>
-      ) : (
-      <div data-gl-trader-header="1" style={{ marginTop: 12, padding: "10px 12px", borderRadius: 14, border: "2px solid #f6d160", background: "linear-gradient(180deg,#1c1608,#0a0804)", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <button type="button" data-gl-trader-back="1" onClick={() => closeTrader()} style={{ appearance: "none", minHeight: 40, padding: "7px 12px", borderRadius: 10, border: "1px solid #f6d160", background: "linear-gradient(180deg,#ffe27a,#d4a72c)", color: "#1a1200", font: "inherit", fontSize: 13, fontWeight: 900, cursor: "pointer" }}>← Back to Game</button>
-        <div style={{ flex: 1, minWidth: 120 }}>
-          <div style={{ fontWeight: 900, fontSize: 17, color: "#ffe27a" }}>📈 Stock Trader</div>
-          <div style={{ fontSize: 11, opacity: 0.8 }}>Balance {money(balance)}</div>
-        </div>
-      </div>
-      )}
-      {!traderOpen ? (
       <div ref={tabsRef} className="gl-tabs" role="tablist" aria-label="Sections">
         {TABS.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className="gl-tab" onClick={() => pickTab(id)}>{label}</button>)}
       </div>
-      ) : null}
-      {!traderOpen && (tab === "store") ? (
+      {(tab === "store") ? (
       <>
       <Section heading="Store">
         <div className="gl-store">
@@ -4367,7 +4248,7 @@ export default function GridironLegends() {
       </>
       ) : null}
 
-      {!traderOpen && (tab === "shop") ? (
+      {(tab === "shop") ? (
       <Section heading="Coin Shop">
         <div className="gl-store">
           <Text>Spend coins on boosts. Active boosts stay on this save and show remaining uses below.</Text>
@@ -4395,7 +4276,7 @@ export default function GridironLegends() {
       </Section>
       ) : null}
 
-      {!traderOpen && (tab === "savecode") ? (
+      {(tab === "savecode") ? (
       <Section heading="Save Code">
         <Text>Copy your save code to keep a backup or move your progress to another device. To load a backup, paste its code below and tap Restore from code. You'll be asked to confirm before anything is replaced.</Text>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
@@ -4427,7 +4308,7 @@ export default function GridironLegends() {
         ) : null}
       </Section>
       ) : null}
-      {!traderOpen && (tab === "collection" || tab === "stats") ? (
+      {(tab === "collection" || tab === "stats") ? (
       <Section heading={tab === "stats" ? "Stats" : "Collection"}>
         {tab === "collection" ? (
         <div className="gl-ach-slide" role="tablist" aria-label="Binder view">
@@ -4579,7 +4460,7 @@ export default function GridironLegends() {
         )}
       </Section>
       ) : null}
-      {!traderOpen && (tab === "trade") ? (
+      {(tab === "trade") ? (
       <Section heading="Trade with the Collector">
         <Text>Swap duplicate cards for players you need. Most offers are matched to current market prices. 1/1s and chase cards can't be traded.</Text>
         <Text>The Collector looks at 2 to 4 of your players at a time and picks different players each day.</Text>
@@ -4665,195 +4546,10 @@ const active = list.find((x) => x.key === tradeKey) ?? list[0] ?? null;
         })()}
       </Section>
       ) : null}
-      {traderOpen ? (
-      <Section heading="Stock Trader">
-        <div data-gl-market="1" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ fontSize: 12, fontWeight: 800, opacity: 0.85 }} data-market={marketAsOf}>Share prices · Market updated {fmtMarketDate(liveMarket.asOf)}{liveMarket.week ? " · NFL week " + liveMarket.week : ""}</div>
-          <Text>Invest coins in real NFL players. Each share price follows the player's live market multiplier, which moves with real 2026 stats: steady trends move prices, one odd game only nudges them.</Text>
-          {(() => {
-            const held = (Object.entries(portfolio) as [string, { shares: number; cost: number }][]).filter(([n, h]) => HOLDING_BY_NAME[n] && h.shares > 0);
-            let invested = 0, value = 0;
-            for (const [n, h] of held) { invested += h.cost; value += cashOutOf(h.shares, sharePriceOf(HOLDING_BY_NAME[n] as Player)); }
-            const gain = value - invested;
-            const gainPct = invested > 0 ? (gain / invested) * 100 : 0;
-            const box: CSSProperties = { padding: "10px 10px", borderRadius: 12, background: "rgba(10,8,4,0.75)", border: "1px solid rgba(246,209,96,0.35)" };
-            const stat = (label: string, v: ReactNode, color?: string) => (
-              <div style={{ flex: "1 1 0", minWidth: 0, textAlign: "center" }}>
-                <div style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5, opacity: 0.75, fontWeight: 800 }}>{label}</div>
-                <div style={{ fontSize: 15, fontWeight: 900, color: color ?? "#ffe27a", marginTop: 2, whiteSpace: "nowrap" }}>{v}</div>
-              </div>
-            );
-            const smallBtn = (bg: string, fg: string): CSSProperties => ({ appearance: "none", minHeight: 34, padding: "5px 10px", borderRadius: 9, border: "1px solid rgba(255,255,255,0.18)", background: bg, color: fg, font: "inherit", fontSize: 12, fontWeight: 800, cursor: "pointer" });
-            const goldBtn: CSSProperties = { appearance: "none", minHeight: 38, padding: "6px 12px", borderRadius: 10, border: "1px solid #f6d160", background: "linear-gradient(180deg,#ffe27a,#d4a72c)", color: "#1a1200", font: "inherit", fontSize: 13, fontWeight: 900, cursor: "pointer" };
-            const redBtn: CSSProperties = { appearance: "none", minHeight: 38, padding: "6px 12px", borderRadius: 10, border: "1px solid #ffb4b4", background: "linear-gradient(180deg,#e24b4b,#b91c1c)", color: "#fff", font: "inherit", fontSize: 13, fontWeight: 900, cursor: "pointer" };
-            const inputStyle: CSSProperties = { flex: "1 1 90px", minWidth: 0, minHeight: 38, padding: "6px 10px", borderRadius: 10, border: "1px solid rgba(246,209,96,0.5)", background: "rgba(0,0,0,0.45)", color: "#fff", font: "inherit", fontSize: 14 };
-            const wk = (name: string): ReactNode => { const ch = marketChange(name); return <span style={{ color: ch > 0 ? "#4ade80" : ch < 0 ? "#f87171" : "#cbd5e1", fontWeight: 900 }}>{ch > 0 ? "▲" + ch + "%" : ch < 0 ? "▼" + Math.abs(ch) + "%" : "▬ 0%"}</span>; };
-            const sel = mkSel ? HOLDING_BY_NAME[mkSel] : undefined;
-            const selHeld = sel ? portfolio[sel.name] : undefined;
-            const q = mkQuery.trim().toLowerCase();
-            let list = MARKET_LIST.filter((p) => !q || p.name.toLowerCase().includes(q) || p.team.abbr.toLowerCase().includes(q) || p.pos.toLowerCase().includes(q));
-            if (mkFilter === "held") list = list.filter((p) => (portfolio[p.name]?.shares ?? 0) > 0);
-            else if (mkFilter.startsWith("pos:")) { const g = mkFilter.slice(4); list = list.filter((p) => groupLabel(p.pos) === g); }
-            if (mkFilter === "up") list = list.filter((p) => marketChange(p.name) > 0).sort((a, b) => marketChange(b.name) - marketChange(a.name) || a.name.localeCompare(b.name));
-            else if (mkFilter === "down") list = list.filter((p) => marketChange(p.name) < 0).sort((a, b) => marketChange(a.name) - marketChange(b.name) || a.name.localeCompare(b.name));
-            else list = list.slice().sort((a, b) => b.tier - a.tier || a.name.localeCompare(b.name));
-            const pills: [string, string][] = [["all", "All"], ["held", "My Holdings"], ["up", "Top Risers"], ["down", "Biggest Drops"], ["pos:QB", "QB"], ["pos:RB", "RB"], ["pos:WR", "WR"], ["pos:TE", "TE"], ["pos:OL", "OL"], ["pos:DEF", "DEF"]];
-            const buyAmt = Math.floor(Number(mkBuy));
-            return (
-              <>
-                <div style={box} data-gl-portfolio="1">
-                  <div style={{ fontWeight: 900, color: "#ffe27a", letterSpacing: 0.4, textTransform: "uppercase", fontSize: 12, marginBottom: 8 }}>💼 My Portfolio</div>
-                  <div style={{ display: "flex", gap: 6 }}>
-                    {stat("Invested", "🪙 " + fmtCoins(invested))}
-                    {stat("Value", "🪙 " + fmtCoins(value))}
-                    {stat("Gain/Loss", <span>{signedCoins(gain)}<div style={{ fontSize: 11 }}>{held.length ? signedPct(gainPct) : "—"}</div></span>, plColor(gain))}
-                  </div>
-                  <div style={{ fontSize: 11, opacity: 0.75, marginTop: 6, textAlign: "center" }}>Coin balance: {money(balance)}</div>
-                  {held.length === 0 ? (
-                    <div style={{ marginTop: 10, fontSize: 13, opacity: 0.85, textAlign: "center" }}>No positions yet. Pick a player below and invest coins to start.</div>
-                  ) : (
-                    <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
-                      {held.sort((a, b) => cashOutOf(b[1].shares, sharePriceOf(HOLDING_BY_NAME[b[0]] as Player)) - cashOutOf(a[1].shares, sharePriceOf(HOLDING_BY_NAME[a[0]] as Player))).map(([n, h]) => {
-                        const pl = HOLDING_BY_NAME[n] as Player;
-                        const price = sharePriceOf(pl);
-                        const v = cashOutOf(h.shares, price);
-                        const g = v - h.cost;
-                        const gp = h.cost > 0 ? (g / h.cost) * 100 : 0;
-                        return (
-                          <div key={n} data-gl-holding={n} style={{ padding: 8, borderRadius: 10, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(246,209,96,0.22)" }}>
-                            <div style={{ display: "flex", gap: 8, alignItems: "center", cursor: "pointer" }} onClick={() => openMarketPlayer(n)}>
-                              <PlayerPhoto player={pl} size={40} />
-                              <div style={{ flex: 1, minWidth: 0 }}>
-                                <div style={{ fontWeight: 800, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n}</div>
-                                <div style={{ fontSize: 11, opacity: 0.75 }}>{pl.team.abbr} · {pl.pos} · {fmtShares(h.shares)} sh</div>
-                              </div>
-                              <div style={{ textAlign: "right" }}>
-                                <div style={{ fontWeight: 900, fontSize: 13 }}>🪙 {fmtCoins(v)}</div>
-                                <div style={{ fontSize: 11, fontWeight: 800, color: plColor(g) }}>{signedCoins(g)} ({h.cost > 0 ? signedPct(gp) : "—"})</div>
-                              </div>
-                            </div>
-                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, marginTop: 6, fontSize: 11 }}>
-                              <span style={{ opacity: 0.85 }}>Avg {fmtPrice(h.shares > 0 ? h.cost / h.shares : 0)} · Now {fmtPrice(price)} {wk(n)}</span>
-                              <span style={{ display: "flex", gap: 6 }}>
-                                {MARKET_BY_NAME[n] ? <button type="button" style={smallBtn("linear-gradient(180deg,#ffe27a,#d4a72c)", "#1a1200")} onClick={() => openMarketPlayer(n, "buy")}>Buy more</button> : <span style={{ fontSize: 10, opacity: 0.75 }}>Removed from game · sell only</span>}
-                                <button type="button" style={smallBtn("linear-gradient(180deg,#e24b4b,#b91c1c)", "#fff")} onClick={() => openMarketPlayer(n, "sell")}>Sell</button>
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                {sel ? (() => {
-                  const price = sharePriceOf(sel);
-                  const h = selHeld && selHeld.shares > 0 ? selHeld : null;
-                  const posVal = h ? cashOutOf(h.shares, price) : 0;
-                  const posGain = h ? posVal - h.cost : 0;
-                  return (
-                    <div ref={mkDetailRef} data-gl-market-detail={sel.name} style={{ ...box, border: "1px solid rgba(246,209,96,0.7)", scrollMarginTop: 70 }}>
-                      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                        <PlayerPhoto player={sel} size={56} />
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontWeight: 900, fontSize: 16 }}>{sel.name}</div>
-                          <div style={{ fontSize: 12, opacity: 0.8 }}>{sel.team.abbr} · {sel.pos} · Tier {sel.tier}</div>
-                        </div>
-                        <div style={{ textAlign: "right" }}>
-                          <div style={{ fontWeight: 900, fontSize: 17, color: "#ffe27a" }}>{fmtPrice(price)}</div>
-                          <div style={{ fontSize: 12 }}>{wk(sel.name)} <span style={{ opacity: 0.7 }}>this week</span></div>
-                        </div>
-                        <button type="button" aria-label="Close player" onClick={() => { setMkSel(null); setMkNote(""); }} style={{ appearance: "none", background: "transparent", border: "none", color: "#ffe27a", fontSize: 20, cursor: "pointer", padding: 4 }}>✕</button>
-                      </div>
-                      <div style={{ marginTop: 8 }}><StockChart player={sel} /></div>
-                      {h ? (
-                        <div style={{ marginTop: 8, fontSize: 12, display: "flex", flexWrap: "wrap", gap: "2px 12px" }} data-gl-detail-holding="1">
-                          <span>You own <b>{fmtShares(h.shares)}</b> sh</span>
-                          <span>Avg {fmtPrice(h.cost / h.shares)}</span>
-                          <span>Value 🪙 {fmtCoins(posVal)}</span>
-                          <span style={{ color: plColor(posGain), fontWeight: 800 }}>{signedCoins(posGain)} ({h.cost > 0 ? signedPct((posGain / h.cost) * 100) : "—"})</span>
-                        </div>
-                      ) : null}
-                      {!MARKET_BY_NAME[sel.name] ? (
-                        <div style={{ marginTop: 10, padding: 8, borderRadius: 10, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(246,209,96,0.3)", fontSize: 12 }}>This offensive lineman was removed from the game. You can still sell the shares you own.</div>
-                      ) : (
-                      <div style={{ marginTop: 10, padding: 8, borderRadius: 10, background: "rgba(31,157,85,0.10)", border: "1px solid rgba(74,222,128,0.35)" }}>
-                        <div style={{ fontWeight: 900, fontSize: 12, color: "#86efac", marginBottom: 6 }}>BUY · balance {money(balance)}</div>
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                          {[100, 500, 1000].map((amt) => (
-                            <button key={amt} type="button" style={{ ...goldBtn, opacity: balance >= amt ? 1 : 0.5 }} disabled={balance < amt} onClick={() => buyShares(sel.name, amt)}>{fmtCoins(amt)}</button>
-                          ))}
-                          <button type="button" style={{ ...goldBtn, opacity: balance >= 1 ? 1 : 0.5 }} disabled={balance < 1} onClick={() => buyShares(sel.name, balance)}>Max</button>
-                        </div>
-                        <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-                          <input data-gl-buy-input="1" inputMode="numeric" placeholder="Custom coins" value={mkBuy} onChange={(e: { target: { value: string } }) => setMkBuy(e.target.value.replace(/[^0-9]/g, ""))} style={inputStyle} aria-label="Custom coin amount to invest" />
-                          <button type="button" style={{ ...goldBtn, opacity: buyAmt >= 1 && buyAmt <= balance ? 1 : 0.5 }} onClick={() => buyShares(sel.name, buyAmt)}>Buy</button>
-                        </div>
-                        {buyAmt >= 1 ? <div style={{ fontSize: 11, opacity: 0.8, marginTop: 4 }}>≈ {fmtShares(buyAmt / price)} shares at {fmtPrice(price)}</div> : null}
-                      </div>
-                      )}
-                      {h ? (
-                        <div style={{ marginTop: 8, padding: 8, borderRadius: 10, background: "rgba(220,38,38,0.10)", border: "1px solid rgba(248,113,113,0.35)" }}>
-                          <div style={{ fontWeight: 900, fontSize: 12, color: "#fca5a5", marginBottom: 6 }}>SELL · position worth 🪙 {fmtCoins(posVal)}</div>
-                          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                            {([["25%", 0.25], ["50%", 0.5], ["All", 1]] as [string, number][]).map(([lab, f]) => (
-                              <button key={lab} type="button" style={redBtn} onClick={() => sellShares(sel.name, f)}>{lab} · 🪙 {fmtCoins(f >= 1 ? posVal : cashOutOf(h.shares * f, price))}</button>
-                            ))}
-                          </div>
-                          <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-                            <input data-gl-sell-input="1" inputMode="numeric" placeholder="Custom coins to sell" value={mkSell} onChange={(e: { target: { value: string } }) => setMkSell(e.target.value.replace(/[^0-9]/g, ""))} style={inputStyle} aria-label="Custom coin amount to sell" />
-                            <button type="button" style={redBtn} onClick={() => sellShares(sel.name, 0, Math.floor(Number(mkSell)))}>Sell</button>
-                          </div>
-                        </div>
-                      ) : null}
-                      {mkNote ? <div data-gl-market-note="1" style={{ marginTop: 8, fontSize: 12, fontWeight: 800, color: "#ffe27a" }}>{mkNote}</div> : null}
-                      <div style={{ fontSize: 10, opacity: 0.7, marginTop: 6 }}>Fractional shares are fine. Sales pay whole coins, rounded down.</div>
-                    </div>
-                  );
-                })() : null}
-
-                <div style={box} data-gl-market-list="1">
-                  <div style={{ fontWeight: 900, color: "#ffe27a", letterSpacing: 0.4, textTransform: "uppercase", fontSize: 12, marginBottom: 8 }}>Browse & Trade Players</div>
-                  <input value={mkQuery} onChange={(e: { target: { value: string } }) => setMkQuery(e.target.value)} placeholder="Search players, team or position" aria-label="Search market players" style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }} />
-                  <div style={{ display: "flex", gap: 6, overflowX: "auto", padding: "8px 0 4px", scrollbarWidth: "none" }}>
-                    {pills.map(([id, lab]) => (
-                      <button key={id} type="button" onClick={() => setMkFilter(id)} aria-pressed={mkFilter === id} style={{ appearance: "none", whiteSpace: "nowrap", padding: "5px 11px", borderRadius: 999, border: "1px solid " + (mkFilter === id ? "#f6d160" : "rgba(246,209,96,0.35)"), background: mkFilter === id ? "linear-gradient(180deg,#ffe27a,#d4a72c)" : "rgba(0,0,0,0.35)", color: mkFilter === id ? "#1a1200" : "#f6e7b0", font: "inherit", fontSize: 12, fontWeight: 800, cursor: "pointer" }}>{lab}</button>
-                    ))}
-                  </div>
-                  <div style={{ fontSize: 11, opacity: 0.7, marginBottom: 4 }}>{list.length} players</div>
-                  {list.length === 0 ? <div style={{ fontSize: 13, opacity: 0.8, padding: "8px 0" }}>No players match.</div> : null}
-                  <div style={{ display: "flex", flexDirection: "column" }}>
-                    {list.map((p) => {
-                      const price = sharePriceOf(p);
-                      const own = (portfolio[p.name]?.shares ?? 0) > 0;
-                      return (
-                        <button key={p.id} type="button" data-gl-market-row={p.name} onClick={() => openMarketPlayer(p.name)} style={{ appearance: "none", display: "flex", alignItems: "center", gap: 8, width: "100%", textAlign: "left", padding: "7px 4px", borderTop: "1px solid rgba(246,209,96,0.15)", borderLeft: "none", borderRight: "none", borderBottom: "none", background: mkSel === p.name ? "rgba(246,209,96,0.12)" : "transparent", color: "inherit", font: "inherit", cursor: "pointer" }}>
-                          <PlayerPhoto player={p} size={36} />
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ fontWeight: 800, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}{own ? <span style={{ fontSize: 9, marginLeft: 5, padding: "1px 5px", borderRadius: 999, background: "rgba(246,209,96,0.25)", color: "#ffe27a" }}>OWNED</span> : null}</div>
-                            <div style={{ fontSize: 11, opacity: 0.75 }}>{p.team.abbr} · {p.pos}</div>
-                          </div>
-                          <Sparkline player={p} />
-                          <div style={{ textAlign: "right", minWidth: 74 }}>
-                            <div style={{ fontWeight: 900, fontSize: 13, color: "#ffe27a" }}>{fmtPrice(price)}</div>
-                            <div style={{ fontSize: 11 }}>{wk(p.name)}</div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </>
-            );
-          })()}
-        </div>
-      </Section>
-      ) : null}
-      {!traderOpen && (tab === "movers") ? (
+      {(tab === "movers") ? (
       <Section heading="Top Movers">
         <div style={{ fontSize: 12, fontWeight: 800, opacity: 0.85 }} data-market={marketAsOf}>Week of {fmtMarketDate(liveMarket.asOf)}{liveMarket.week ? " · NFL week " + liveMarket.week : ""}</div>
         <Text>The biggest weekly risers and price drops across real NFL players. Every version of a player's card moves by the same percent.</Text>
-        <button type="button" data-gl-trader-open-movers="1" onClick={() => openTrader()} style={{ appearance: "none", display: "block", width: "100%", marginTop: 8, minHeight: 42, padding: "8px 14px", borderRadius: 12, border: "2px solid #f6d160", background: "linear-gradient(180deg,#1c1608,#0a0804)", color: "#ffe27a", font: "inherit", fontSize: 14, fontWeight: 900, cursor: "pointer" }}>📈 Open Stock Trader · invest in rising players ›</button>
         {(() => {
           const risers = topMovers(5);
           const fallers = topFallers(5);
@@ -4896,7 +4592,7 @@ const active = list.find((x) => x.key === tradeKey) ?? list[0] ?? null;
         })()}
       </Section>
       ) : null}
-      {!traderOpen && (tab === "achievements") ? (
+      {(tab === "achievements") ? (
       <Section heading="Achievements">
         <Metrics metrics={[
           { value: ACH.filter((d) => meta.ach.includes(d.id)).length + "/" + ACH.length, label: "Unlocked", detail: "Coin rewards" },
