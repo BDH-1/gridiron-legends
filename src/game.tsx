@@ -9,7 +9,7 @@ type Stage = "idle" | "tearing" | "reveal" | "multi";
 interface Rarity { id: RarityId; name: string; short: string; tenths: Record<PackId, number>; rank: number; frame: string; ink: string; glow: string; bg: string }
 interface Team { abbr: string; name: string; primary: string; secondary: string }
 interface Player { id: string; name: string; team: Team; pos: string; num: number; tier: number; packId: HomeId | "season"; season?: SeasonId }
-interface Card { uid: string; playerId: string; rarity: RarityId; packId: PackId; seq: number; via?: PackId }
+interface Card { uid: string; playerId: string; rarity: RarityId; packId: PackId; seq: number; via?: PackId; dyn?: number }
 interface RCard extends Card { flipped: boolean }
 interface Pack { id: PackId; name: string; hint: string; blurb: string; bg: string; trim: string; thumb: string; price: number }
 // Legacy player shares from 2.60.00–2.61.00, read only to refund them in 2.62.00. Keyed by player name.
@@ -47,7 +47,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.63.00"; // visible version label
+const VERSION = "2.64.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -533,8 +533,28 @@ const baseCardVal = (c: Card): number => {
   const via = sourceOf(c);
   return valueOf(playerOf(c.playerId), c.rarity, via === "free" ? playerOf(c.playerId).packId : via);
 };
+// 2.64.00: lower values for newly pulled Dynasty cards, by the tier they were pulled at.
+// Cards already owned before 2.64.00 have no dyn field and keep their previous value.
+const DYN_VALUE_SCALE = [0.541, 0.484, 0.706, 0.631, 0.573, 0.311, 0.259, 0.246, 0.211, 0.181];
+const validDynTier = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 10;
+function cardValAt(c: Card, m: number): number {
+  const base = baseCardVal(c);
+  if (!validDynTier(c.dyn) || !isRebirthPack(isChaseCard(c) ? originPack(c) : sourceOf(c))) return Math.max(1, Math.round(base * m));
+  const t = c.dyn;
+  if (c.rarity === "super") {
+    // Desired sale value, including the Rebirth perk at the tier pulled.
+    const target = t <= 2 ? 600 : t <= 5 ? 900 : t >= 8 ? 1050 : 1150;
+    const variation = 1 + 0.12 * Math.tanh(Math.log(Math.max(1, base) / 2000)) + (isChaseCard(c) ? 0.05 : 0);
+    const market = 1 + 0.15 * Math.tanh(m - 1);
+    return Math.max(1, Math.round(target * variation * market / (1 + rebirthSellBonus(t))));
+  }
+  // Keep every non-1/1 card below the value of a 1/1 from the same tier.
+  const capSell = t <= 2 ? 450 : t <= 5 ? 700 : 850;
+  const cap = capSell / (1 + rebirthSellBonus(t));
+  return Math.max(1, Math.round(Math.min(cap, base * m * (DYN_VALUE_SCALE[t - 1] as number))));
+}
 // Market price: the card's base value times its player's live market multiplier.
-const cardVal = (c: Card): number => Math.max(1, Math.round(baseCardVal(c) * marketMult(playerOf(c.playerId).name)));
+const cardVal = (c: Card): number => cardValAt(c, marketMult(playerOf(c.playerId).name));
 function sellVal(c: Card, boosts: Boosts = liveBoosts): number {
   const base = cardVal(c);
   // 2.59.00: permanent Rebirth perk, +5% sell value per Rebirth (up to +50%), on top of market value and before Coin Boost.
@@ -636,8 +656,7 @@ const dayLabel = (day: number): string => { const d = new Date(day * 86400000); 
 // Trend of this card's market value: recorded weekly multipliers for current players, the date-based walk for Legends.
 function trendOf(card: Card): { points: TrendPoint[]; legend: boolean } {
   const pl = playerOf(card.playerId);
-  const base = baseCardVal(card);
-  const val = (m: number): number => Math.max(1, Math.round(base * m));
+  const val = (m: number): number => cardValAt(card, m);
   if (LEGEND_NAMES.has(pl.name)) {
     const today = marketDay();
     const pts: TrendPoint[] = [];
@@ -1266,6 +1285,7 @@ function makeDrawn(player: Player, rarity: RarityId, packId: PackId, via?: PackI
   cardSeq += 1;
   const c: Card = { uid: "c" + cardSeq + "-" + Date.now().toString(36), playerId: player.id, rarity, packId, seq: cardSeq };
   if (via && via !== packId) c.via = via;
+  if (isRebirthPack(sourceOf(c))) c.dyn = Math.min(10, dynastyTier());
   return c;
 }
 function drawCard(packId: PackId, takenSuper: Set<string>, boost?: { luck?: boolean; chase?: boolean }): Card {
@@ -1427,7 +1447,7 @@ function saveScore(s: Save): number {
   return packs * 1e7 + s.collection.length * 1e4 + pullN * 100 + s.cardSeq + s.meta.sets.length * 20 + s.meta.ach.length + s.meta.dailyN;
 }
 function compactOf(s: Save): Record<string, unknown> {
-  return { v: 2, c: s.collection.map((x) => [x.uid, x.playerId, x.rarity, x.packId, x.seq, x.via ?? null]), o: s.openedCounts, s: s.soundOn ? 1 : 0, q: s.cardSeq, b: s.balance, p: s.pulls, u: s.supers, l: s.locked ? 1 : 0, m: s.meta, rb: s.rebirth, bp: s.bestPull, bc: s.bestCollection, bo: s.boosts, st: s.stats, pf: s.portfolio ?? {}, ...(s.stockRefund !== undefined ? { sr: s.stockRefund } : {}) };
+  return { v: 2, c: s.collection.map((x) => [x.uid, x.playerId, x.rarity, x.packId, x.seq, x.via ?? null, ...(x.dyn !== undefined ? [x.dyn] : [])]), o: s.openedCounts, s: s.soundOn ? 1 : 0, q: s.cardSeq, b: s.balance, p: s.pulls, u: s.supers, l: s.locked ? 1 : 0, m: s.meta, rb: s.rebirth, bp: s.bestPull, bc: s.bestCollection, bo: s.boosts, st: s.stats, pf: s.portfolio ?? {}, ...(s.stockRefund !== undefined ? { sr: s.stockRefund } : {}) };
 }
 function inflateRow(raw: string): Record<string, unknown> | null {
   try {
@@ -1463,7 +1483,7 @@ function loadSave(override?: string): Save {
         const packId = asPackId(it.packId, PBYID[it.playerId]?.packId === "season" ? "season" : PBYID[it.playerId]?.packId);
         if (!packId) continue;
         const via = asPackId(it.via);
-        collection.push(remapRetiredChaseCard({ uid: it.uid, playerId: it.playerId, rarity: it.rarity, packId, seq: typeof it.seq === "number" ? it.seq : collection.length + 1, ...(via && via !== packId ? { via } : {}) }));
+        collection.push(remapRetiredChaseCard({ uid: it.uid, playerId: it.playerId, rarity: it.rarity, packId, seq: typeof it.seq === "number" ? it.seq : collection.length + 1, ...(via && via !== packId ? { via } : {}), ...(validDynTier(it.dyn) ? { dyn: it.dyn } : {}) }));
       }
     }
     const oc = zeroCounts();
@@ -1729,7 +1749,7 @@ function fromB64(s: string): string | null {
 function fullFromRow(c: Record<string, unknown>): string | null {
   if (!c || typeof c !== "object") return null;
   if ((c.v === 2 || c.v === 1) && Array.isArray(c.c) && !Array.isArray(c.collection)) {
-    const rows = (c.c as unknown[][]).map((a) => ({ uid: a[0], playerId: a[1], rarity: a[2], packId: a[3], seq: a[4], via: a[5] }));
+    const rows = (c.c as unknown[][]).map((a) => ({ uid: a[0], playerId: a[1], rarity: a[2], packId: a[3], seq: a[4], via: a[5], ...(a[6] !== undefined ? { dyn: a[6] } : {}) }));
     return JSON.stringify({ v: 2, collection: rows, openedCounts: c.o, soundOn: c.s !== 0, cardSeq: c.q, balance: c.b, pulls: c.p, supers: c.u, locked: c.l !== 0, readyPack: null, meta: c.m, rebirth: c.rb, bestPull: c.bp, bestCollection: c.bc, boosts: c.bo, stats: c.st, portfolio: c.pf, ...(c.sr !== undefined ? { stockRefund: c.sr } : {}) });
   }
   if (c.v === 2 || c.v === 1 || Array.isArray(c.collection)) return JSON.stringify(c);
@@ -2571,7 +2591,7 @@ function ChaseRow(p: { packId: PackId; supers: string[]; season?: SeasonId }): R
           const gone = p.supers.includes(pl.id);
           const locked = isRebirthPack(p.packId) && !isRebirthChaseUnlocked(pl.id);
           const home: PackId = isRebirthPack(p.packId) ? "rb1" : p.packId;
-          const card: Card = { uid: "chase-" + pl.id, playerId: pl.id, rarity: "super", packId: home, seq: 0 };
+          const card: Card = { uid: "chase-" + pl.id, playerId: pl.id, rarity: "super", packId: home, seq: 0, ...(isRebirthPack(p.packId) ? { dyn: Math.min(10, dynastyTier()) } : {}) };
           return (
             <div key={pl.id} style={{ opacity: gone || locked ? 0.55 : 1, filter: gone || locked ? "grayscale(0.7)" : undefined }}>
               <div style={{ height: 196, borderRadius: 12, boxShadow: gone || locked ? "none" : "0 0 0 2px #ffd76a, 0 0 22px rgba(255,80,200,0.7), 0 0 36px rgba(80,200,255,0.45)", animation: gone || locked ? undefined : "glChaseGlow " + sp("1.8s", "3.6s") + " ease-in-out infinite" }}><CardFace card={card} compact /></div>
@@ -3615,6 +3635,16 @@ export default function GridironLegends() {
     const drop = new Set(copies.slice(0, info.need).map((c) => c.uid));
     const pl = playerOf(sample.playerId);
     const made = makeDrawn(pl, info.to, sample.packId, sample.via);
+    if (isRebirthPack(srcPk)) {
+      // Upgrading only pre-2.64.00 cards preserves their older pricing.
+      const used = copies.slice(0, info.need);
+      if (used.every((c) => c.dyn === undefined)) delete made.dyn;
+      else if (sample.dyn !== undefined) made.dyn = sample.dyn;
+      else {
+        const recent = used.find((c) => c.dyn !== undefined);
+        if (recent) made.dyn = recent.dyn;
+      }
+    }
     const nextCol = latestRef.current.collection.filter((c) => !drop.has(c.uid)).concat([made]);
     const nextBal = Math.round(latestRef.current.balance - info.fee);
     const nextStats = bumpDaily(latestRef.current.stats, { upgrades: 1 });
@@ -4051,40 +4081,6 @@ export default function GridironLegends() {
           ) : null}
           {balance < MIN_PRICE && collection.length === 0 ? <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}><span style={{ fontSize: 13 }}>You can't afford a pack and have no cards to sell.</span><Button label={"Get " + money(BAILOUT) + " bailout"} variant="primary" onClick={bailout} /></div> : null}
           {(() => { const nx = nextSeasonChange(); return <div style={{ marginTop: 14, padding: "10px 12px", borderRadius: 12, background: "rgba(0,0,0,0.22)", border: "1px solid " + SEASON_THEME[seasonOf()].trim, fontSize: 13, lineHeight: 1.4 }}><div style={{ fontWeight: 800, fontStyle: "italic", textTransform: "uppercase" }}>🎟 Season pack · {SEASON_THEME[seasonOf()].name}</div><div style={{ opacity: 0.85, marginTop: 3 }}>Active now ({SEASON_THEME[seasonOf()].range}). Changes to {SEASON_THEME[nx.id].name} on {formatLongDate(nx.at)}. Pulled Season cards stay in your collection after it switches, and only this season's 3 ★ chase 1/1s can be pulled until then. Limited to {seasonLimit} opens per day{rebirth > 0 ? " (15 + " + rebirthSeasonBonus(rebirth) + " from Rebirth " + rebirth + ")" : ""} (resets at midnight).</div></div>; })()}
-          <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 12, background: "rgba(40,16,70,0.45)", border: "1px solid rgba(226,200,255,0.4)", fontSize: 13, lineHeight: 1.4 }}>
-            <div style={{ fontWeight: 800 }}>Rebirth {rebirth}</div>
-            <div style={{ opacity: 0.85, marginTop: 3 }}>Rebirth costs {money(rebirthCost)} from your balance. You keep any coins left over, and never drop below {money(START_BAL)}. All cards stay in your binder. {unlocksAt(rebirth + 1).length ? "Unlocks: " + unlocksAt(rebirth + 1).map((id) => PB[id].name.replace(" Pack", "")).join(", ") + "." : "More Rebirths keep improving your perks and the Dynasty Pack."}</div>
-            <div style={{ marginTop: 8 }}><Button label={confirmRebirth ? "Confirm Rebirth · pay " + money(rebirthCost) + ", keep leftover (min " + money(START_BAL) + "), cards kept" : "Rebirth · " + money(rebirthCost)} variant="primary" onClick={doRebirth} disabled={opening || !canRebirth} />{confirmRebirth ? <Button label="Cancel" onClick={() => setConfirmRebirth(false)} /> : null}{!canRebirth ? <span style={{ marginLeft: 8, fontSize: 12, opacity: 0.75 }}>Need {money(rebirthShort)} coins</span> : null}</div>
-            {(() => {
-              const nx = rebirth + 1;
-              const pct = (n: number): string => "+" + Math.round(rebirthSellBonus(n) * 100) + "%";
-              const dyn = (n: number): string => n < 1 ? "Locked (unlocks at Rebirth 1)" : "Tier " + dynastyTier(n) + " · " + dynastyMinOvr(n) + "+ overall " + dynastyPoolName(n) + " · 1/1 odds " + formatPct(dynastyTenths(n).super / 10);
-              const rows: [string, string, string][] = [
-                ["Sell value bonus", pct(rebirth), pct(nx)],
-                ["Free Pack cooldown", cooldownText(freeCooldownMs(rebirth)), cooldownText(freeCooldownMs(nx))],
-                ["Season Packs per day", String(SEASON_DAILY_LIMIT + rebirthSeasonBonus(rebirth)), String(SEASON_DAILY_LIMIT + rebirthSeasonBonus(nx))],
-                ["Dynasty Pack", dyn(rebirth), dyn(nx)],
-              ];
-              const cell: CSSProperties = { padding: "4px 6px", borderTop: "1px solid rgba(226,200,255,0.18)", fontSize: 12 };
-              return (
-                <div data-gl-rebirth-perks="1" style={{ marginTop: 10, padding: "8px 10px", borderRadius: 10, background: "rgba(0,0,0,0.28)", border: "1px solid rgba(255,226,122,0.35)" }}>
-                  <div style={{ fontWeight: 800, color: "#ffe27a" }}>✨ Rebirth perks</div>
-                  <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr)", gap: 0, marginTop: 6 }}>
-                    <div style={{ ...cell, borderTop: "none", fontWeight: 800, opacity: 0.8 }}>Perk</div>
-                    <div style={{ ...cell, borderTop: "none", fontWeight: 800, opacity: 0.8 }}>Now (Rebirth {rebirth})</div>
-                    <div style={{ ...cell, borderTop: "none", fontWeight: 800, color: "#ffe27a" }}>Rebirth {nx}</div>
-                    {rows.map(([a, b, c]) => [
-                      <div key={a + "a"} style={{ ...cell, fontWeight: 700 }}>{a}</div>,
-                      <div key={a + "b"} style={cell}>{b}</div>,
-                      <div key={a + "c"} style={{ ...cell, color: "#ffe27a" }}>{c}</div>,
-                    ])}
-                  </div>
-                  <div style={{ marginTop: 8, fontSize: 12 }}><b style={{ color: "#ffe27a" }}>🎁 Rebirth {nx} bundle:</b> {bundleText(rebirthBundle(nx))}. Boosts stack on top of any you already have.</div>
-                  <div style={{ marginTop: 4, fontSize: 11, opacity: 0.75 }}>Perks are permanent and grow with every Rebirth. Sell bonus caps at +50%, the Free Pack cooldown stops at 2:00, and the Dynasty Pack reaches its best odds at Rebirth 10.</div>
-                </div>
-              );
-            })()}
-          </div>
           {(() => {
             const day = localDay();
             const dc = dailyOf(stats, day);
@@ -4189,7 +4185,14 @@ export default function GridironLegends() {
                 <span style={{ fontWeight: 700 }}>{oddsFocus === "standard" || chaseSlotPct(oddsFocus) === 0 ? (isRebirthPack(oddsFocus) && currentRebirth() < 3 ? "Unlocks at Rebirth 3" : "None") : formatPct(chaseSlotPct(oddsFocus))}</span>
               </div>
               <div style={{ marginTop: 8, fontSize: 13, fontWeight: 700 }}>{oddsFocus === "free" ? <>Free · average card value {money(evOf("free"))}</> : <>Price {money(packPrice(oddsFocus))} · average card value {money(evOf(oddsFocus))} ({Math.round((evOf(oddsFocus) / packPrice(oddsFocus)) * 100)}% of price)</>}</div>
-              <div style={{ fontSize: 12, marginTop: 8, opacity: 0.75 }}>{oddsFocus === "free" ? "Chance per pack. The Free Pack can pull any card obtainable in Standard, Rising Stars, Stars, Legends, Player of the Week, and the current Season pack, including inserts, the POTW pack's 3 ★ chase 1/1s, and this season's 3 ★ chase 1/1s. It cannot pull Boom or Bust cards. Mostly Base and Silver. Rookie Phenoms are a 0.01% sliver here (they mainly drop in Rising Stars). Card values match the source pack. Owned chase 1/1s cannot be pulled again." : <>Chance per pack. The cheapest card in this pack is worth {money(Math.min(...poolOf(oddsFocus).map((p) => valueOf(p, oddsFocus === "potw" ? "silver" : "base", oddsFocus))))}{oddsFocus === "potw" ? "." : " and every 1/1 is worth at least " + money(oddsFocus === "boom" ? BOOM_FLOOR.super : 1000) + "."} Card values swing widely: most pulls are worth less than the pack, and a rare hit is worth far more. {oddsFocus === "standard" ? "The Standard pack draws from every player in the set. Player of the Week cards (green) can drop in any pack at 0.4%. Rookie Phenoms can drop in any pack at 0.01%; they are mainly found in Rising Stars (3%)." : oddsFocus === "potw" ? "Silver cards come from every player in the set; Player of the Week cards come from this season's weekly award winners. A small share of pulls are 1/1s (taken from Silver; the 25% POTW chance is unchanged), and some of those 1/1s are one of this pack's 3 ★ chase 1/1s. Rookie Phenoms can drop at 0.01%." : oddsFocus === "boom" ? "Boom or Bust draws from every player in the set. Base is the Bust, worth only a few coins. An Autograph or 1/1 is the Boom: every Auto is worth at least " + money(BOOM_FLOOR.auto) + " and every 1/1 at least " + money(BOOM_FLOOR.super) + ". A 1/1 here can also be one of the " + CHASE_IDS.size + " chase 1/1s. Player of the Week cards (green) drop at 0.4%. Rookie Phenoms can drop at 0.01%." : oddsFocus === "season" ? "The Season pack draws from this season's themed player list. Base cards drop at 34%, with the other rarities rebalanced around that. Its three ★ chase 1/1s are unique to this season and cannot be pulled after the season changes (cards you already pulled stay in your binder). Player of the Week cards (green) can drop at 0.5%. Rookie Phenoms can drop at 0.01%." : "Each pack draws only from its own player pool, never shared with the other packs, except Rookie Phenoms, which are always the top young Rising Stars players. Rising Stars has a 3% shot at a Rookie Phenom; every other pack has a 0.01% shot. The Stars pack has a 4% shot at Gridiron Kings and a 4% shot at Defensive Walls. Player of the Week cards (green) can drop in any pack at 0.4%."}</>}</div>
+              <div style={{ fontSize: 12, marginTop: 8, opacity: 0.75 }}>{isRebirthPack(oddsFocus) ? (() => {
+                const dyn = Math.min(10, dynastyTier(rebirth));
+                const pool = poolOf(oddsFocus);
+                const values = pool.map((pl) => cardVal({ uid: "odds", playerId: pl.id, rarity: "base", packId: oddsFocus, seq: 0, dyn }));
+                const ones = pool.map((pl) => { const c: Card = { uid: "odds", playerId: pl.id, rarity: "super", packId: oddsFocus, seq: 0, dyn }; return c; });
+                const oneVals = ones.map((c) => cardVal(c));
+                return "Chance per pack. Each pack draws from the Dynasty player pool. The cheapest Base card is worth " + money(Math.min(...values)) + ". 1/1s are worth " + money(Math.min(...oneVals)) + " to " + money(Math.max(...oneVals)) + ". Your Rebirth sell bonus and any Coin Boost are added when you sell. Cards pulled before version 2.64.00 keep their previous values.";
+              })() : oddsFocus === "free" ? "Chance per pack. The Free Pack can pull any card obtainable in Standard, Rising Stars, Stars, Legends, Player of the Week, and the current Season pack, including inserts, the POTW pack's 3 ★ chase 1/1s, and this season's 3 ★ chase 1/1s. It cannot pull Boom or Bust cards. Mostly Base and Silver. Rookie Phenoms are a 0.01% sliver here (they mainly drop in Rising Stars). Card values match the source pack. Owned chase 1/1s cannot be pulled again." : <>Chance per pack. The cheapest card in this pack is worth {money(Math.min(...poolOf(oddsFocus).map((p) => valueOf(p, oddsFocus === "potw" ? "silver" : "base", oddsFocus))))}{oddsFocus === "potw" ? "." : " and every 1/1 is worth at least " + money(oddsFocus === "boom" ? BOOM_FLOOR.super : 1000) + "."} Card values swing widely: most pulls are worth less than the pack, and a rare hit is worth far more. {oddsFocus === "standard" ? "The Standard pack draws from every player in the set. Player of the Week cards (green) can drop in any pack at 0.4%. Rookie Phenoms can drop in any pack at 0.01%; they are mainly found in Rising Stars (3%)." : oddsFocus === "potw" ? "Silver cards come from every player in the set; Player of the Week cards come from this season's weekly award winners. A small share of pulls are 1/1s (taken from Silver; the 25% POTW chance is unchanged), and some of those 1/1s are one of this pack's 3 ★ chase 1/1s. Rookie Phenoms can drop at 0.01%." : oddsFocus === "boom" ? "Boom or Bust draws from every player in the set. Base is the Bust, worth only a few coins. An Autograph or 1/1 is the Boom: every Auto is worth at least " + money(BOOM_FLOOR.auto) + " and every 1/1 at least " + money(BOOM_FLOOR.super) + ". A 1/1 here can also be one of the " + CHASE_IDS.size + " chase 1/1s. Player of the Week cards (green) drop at 0.4%. Rookie Phenoms can drop at 0.01%." : oddsFocus === "season" ? "The Season pack draws from this season's themed player list. Base cards drop at 34%, with the other rarities rebalanced around that. Its three ★ chase 1/1s are unique to this season and cannot be pulled after the season changes (cards you already pulled stay in your binder). Player of the Week cards (green) can drop at 0.5%. Rookie Phenoms can drop at 0.01%." : "Each pack draws only from its own player pool, never shared with the other packs, except Rookie Phenoms, which are always the top young Rising Stars players. Rising Stars has a 3% shot at a Rookie Phenom; every other pack has a 0.01% shot. The Stars pack has a 4% shot at Gridiron Kings and a 4% shot at Defensive Walls. Player of the Week cards (green) can drop in any pack at 0.4%."}</>}</div>
             </div>
           ) : null}
         </div>
@@ -4300,7 +4303,45 @@ export default function GridironLegends() {
       ) : null}
 
       {(tab === "savecode") ? (
+      <>
+      <Section heading="Rebirth">
+          <div data-gl-rebirth="1" style={{ marginTop: 0, padding: "10px 12px", borderRadius: 12, background: "rgba(40,16,70,0.45)", border: "1px solid rgba(226,200,255,0.4)", fontSize: 13, lineHeight: 1.4 }}>
+            <div style={{ fontWeight: 800 }}>Rebirth {rebirth}</div>
+            <div style={{ opacity: 0.85, marginTop: 3 }}>Rebirth costs {money(rebirthCost)} from your balance. You keep any coins left over, and never drop below {money(START_BAL)}. All cards stay in your binder. {unlocksAt(rebirth + 1).length ? "Unlocks: " + unlocksAt(rebirth + 1).map((id) => PB[id].name.replace(" Pack", "")).join(", ") + "." : "More Rebirths keep improving your perks and the Dynasty Pack."}</div>
+            <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}><Button label={confirmRebirth ? "Confirm Rebirth · pay " + money(rebirthCost) + ", keep leftover (min " + money(START_BAL) + "), cards kept" : "Rebirth · " + money(rebirthCost)} variant="primary" onClick={doRebirth} disabled={opening || !canRebirth} />{confirmRebirth ? <Button label="Cancel" onClick={() => setConfirmRebirth(false)} /> : null}{!canRebirth ? <span style={{ fontSize: 12, opacity: 0.75 }}>Need {money(rebirthShort)} coins</span> : null}</div>
+            {(() => {
+              const nx = rebirth + 1;
+              const pct = (n: number): string => "+" + Math.round(rebirthSellBonus(n) * 100) + "%";
+              const dyn = (n: number): string => n < 1 ? "Locked (unlocks at Rebirth 1)" : "Tier " + dynastyTier(n) + " · " + dynastyMinOvr(n) + "+ overall " + dynastyPoolName(n) + " · 1/1 odds " + formatPct(dynastyTenths(n).super / 10);
+              const rows: [string, string, string][] = [
+                ["Sell value bonus", pct(rebirth), pct(nx)],
+                ["Free Pack cooldown", cooldownText(freeCooldownMs(rebirth)), cooldownText(freeCooldownMs(nx))],
+                ["Season Packs per day", String(SEASON_DAILY_LIMIT + rebirthSeasonBonus(rebirth)), String(SEASON_DAILY_LIMIT + rebirthSeasonBonus(nx))],
+                ["Dynasty Pack", dyn(rebirth), dyn(nx)],
+              ];
+              const cell: CSSProperties = { padding: "4px 6px", borderTop: "1px solid rgba(226,200,255,0.18)", fontSize: 12 };
+              return (
+                <div data-gl-rebirth-perks="1" style={{ marginTop: 10, padding: "8px 10px", borderRadius: 10, background: "rgba(0,0,0,0.28)", border: "1px solid rgba(255,226,122,0.35)" }}>
+                  <div style={{ fontWeight: 800, color: "#ffe27a" }}>✨ Rebirth perks</div>
+                  <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr)", gap: 0, marginTop: 6 }}>
+                    <div style={{ ...cell, borderTop: "none", fontWeight: 800, opacity: 0.8 }}>Perk</div>
+                    <div style={{ ...cell, borderTop: "none", fontWeight: 800, opacity: 0.8 }}>Now (Rebirth {rebirth})</div>
+                    <div style={{ ...cell, borderTop: "none", fontWeight: 800, color: "#ffe27a" }}>Rebirth {nx}</div>
+                    {rows.map(([a, b, c]) => [
+                      <div key={a + "a"} style={{ ...cell, fontWeight: 700 }}>{a}</div>,
+                      <div key={a + "b"} style={cell}>{b}</div>,
+                      <div key={a + "c"} style={{ ...cell, color: "#ffe27a" }}>{c}</div>,
+                    ])}
+                  </div>
+                  <div style={{ marginTop: 8, fontSize: 12 }}><b style={{ color: "#ffe27a" }}>🎁 Rebirth {nx} bundle:</b> {bundleText(rebirthBundle(nx))}. Boosts stack on top of any you already have.</div>
+                  <div style={{ marginTop: 4, fontSize: 11, opacity: 0.75 }}>Perks are permanent and grow with every Rebirth. Sell bonus caps at +50%, the Free Pack cooldown stops at 2:00, and the Dynasty Pack reaches its best odds at Rebirth 10.</div>
+                </div>
+              );
+            })()}
+          </div>
+      </Section>
       <Section heading="Save Code">
+
         <Text>Copy your save code to keep a backup or move your progress to another device. To load a backup, paste its code below and tap Restore from code. You'll be asked to confirm before anything is replaced.</Text>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
           <Button label="Copy backup code" variant="primary" onClick={() => copyBackup()} />
@@ -4330,6 +4371,7 @@ export default function GridironLegends() {
           </Callout>
         ) : null}
       </Section>
+      </>
       ) : null}
       {(tab === "collection" || tab === "stats") ? (
       <Section heading={tab === "stats" ? "Stats" : "Collection"}>
@@ -4372,11 +4414,6 @@ export default function GridironLegends() {
             { value: money(bestCollection), label: "Best Collection", detail: "Peak binder value · now " + money(binderValue) },
             { value: String(rebirth), label: "Rebirths", detail: "Next costs " + money(rebirthCost) + (canRebirth ? " · ready" : "") },
           ]} />
-          <div style={{ marginTop: 10, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-            <Button label={confirmRebirth ? "Confirm Rebirth · pay " + money(rebirthCost) + ", keep leftover (min " + money(START_BAL) + "), cards kept" : "Rebirth · " + money(rebirthCost)} variant="primary" onClick={doRebirth} disabled={opening || !canRebirth} />
-            {confirmRebirth ? <Button label="Cancel" onClick={() => setConfirmRebirth(false)} /> : null}
-            {!canRebirth ? <span style={{ fontSize: 12, opacity: 0.75 }}>Need {money(rebirthShort)} coins</span> : <span style={{ fontSize: 12, opacity: 0.75 }}>Pays {money(rebirthCost)}; you keep leftover coins (at least {money(START_BAL)}) and all of your cards.</span>}
-          </div>
         </div>
         </>
         ) : null}
