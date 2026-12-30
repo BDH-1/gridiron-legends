@@ -47,7 +47,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.64.00"; // visible version label
+const VERSION = "2.65.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -113,7 +113,7 @@ const RARITIES: Rarity[] = ([
 const RB = Object.fromEntries(RARITIES.map((r) => [r.id, r])) as Record<RarityId, Rarity>;
 
 const PACKS: Pack[] = [
-  { id: "standard", name: "Standard Pack", hint: "All players", blurb: "The whole set at regular odds. No chase cards.", bg: "repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 1px, rgba(0,0,0,0.05) 1px 3px), linear-gradient(165deg, #1e2429 0%, #8e98a3 45%, #39414a 100%)", trim: "#e6ebf0", thumb: "1", price: 10 },
+  { id: "standard", name: "Standard Pack", hint: "All players", blurb: "The whole set at regular odds, with a tiny shot at POTW chase 1/1s.", bg: "repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 1px, rgba(0,0,0,0.05) 1px 3px), linear-gradient(165deg, #1e2429 0%, #8e98a3 45%, #39414a 100%)", trim: "#e6ebf0", thumb: "1", price: 10 },
   { id: "rookie", name: "Rising Stars Pack", hint: "80+", blurb: "Young standouts from across the league, and the best shot at Rookie Phenoms.", bg: "linear-gradient(165deg, #061a40 0%, #2f7bff 45%, #0a2c78 100%)", trim: "#cfe2ff", thumb: "9", price: 75 },
   { id: "stars", name: "Stars Pack", hint: "80+", blurb: "Today's established stars, with a much better shot at Gridiron Kings and Defensive Walls.", bg: "linear-gradient(165deg, #3a0612 0%, #e0314f 45%, #5a0a1f 100%)", trim: "#ffd0d8", thumb: "15", price: 75 },
   { id: "legends", name: "Legends Pack", hint: "88+", blurb: "Retired all-time greats, three from each team.", bg: "linear-gradient(165deg, #4a3408 0%, #f0c44a 40%, #8a5a10 100%)", trim: "#fff3c0", thumb: "88", price: 375 },
@@ -162,8 +162,8 @@ const UNLOCK_AT: Record<PackId, number> = { free: 0, standard: 0, rookie: 0, sta
 const packUnlockAt = (id: PackId): number => UNLOCK_AT[id] ?? 0;
 const isPackUnlocked = (id: PackId, rebirth: number): boolean => rebirth >= packUnlockAt(id);
 // Store tiles: sort by the Rebirth needed, ascending, keeping current order within the same level.
-const storePacksOf = (rebirthOnly: boolean): Pack[] => PACKS.filter((p) => (rebirthOnly ? p.id === DYNASTY_ID : !isRebirthPack(p.id))).slice().sort((a, b) => packUnlockAt(a.id) - packUnlockAt(b.id));
-const unlocksAt = (n: number): PackId[] => PIDS.filter((id) => packUnlockAt(id) === n && (!isRebirthPack(id) || id === DYNASTY_ID));
+const storePacksOf = (rebirthOnly: boolean): Pack[] => PACKS.filter((p) => p.id !== "potw" && (rebirthOnly ? p.id === DYNASTY_ID : !isRebirthPack(p.id))).slice().sort((a, b) => packUnlockAt(a.id) - packUnlockAt(b.id));
+const unlocksAt = (n: number): PackId[] => PIDS.filter((id) => id !== "potw" && packUnlockAt(id) === n && (!isRebirthPack(id) || id === DYNASTY_ID));
 // Coin cost to take the next Rebirth (paid from your balance). After the listed steps, the cost rises about 1.5x and rounds to the nearest 1,000.
 const REBIRTH_REQ = [5000, 8000, 12000, 18000, 27000, 40000, 60000];
 const rebirthReq = (n: number): number => (n < REBIRTH_REQ.length ? REBIRTH_REQ[n] : Math.round(REBIRTH_REQ[REBIRTH_REQ.length - 1] * Math.pow(1.5, n - (REBIRTH_REQ.length - 1)) / 1000) * 1000);
@@ -210,7 +210,19 @@ function dynastyMinOvr(rebirth = liveRebirth): number {
 const dynastyPoolName = (rebirth = liveRebirth): string => { const t = dynastyTier(rebirth); return t <= 2 ? "elite current stars" : t <= 5 ? "top stars and legends" : "best of the best"; };
 const dynastyPrice = (rebirth = liveRebirth): number => { const t = dynastyTier(rebirth); return t <= 2 ? 125 : t <= 5 ? 200 : 250; };
 // Rarity odds for a pack: every Rebirth pack id uses the current Dynasty tier odds.
-const packTenths = (id: PackId, r: RarityId): number => (isRebirthPack(id) ? dynastyTenths()[r] : RB[r].tenths[id]);
+const originalPackTenths = (id: PackId, r: RarityId): number => (isRebirthPack(id) ? dynastyTenths()[r] : RB[r].tenths[id]);
+// 2.65.00: extra green POTW chances come from the most common rarity; 1/1 and chase odds stay the same.
+const packTenths = (id: PackId, r: RarityId): number => {
+  const base = originalPackTenths(id, r);
+  if (id === "potw" || (r !== "potw" && r !== "base" && r !== "silver")) return base;
+  const initial = originalPackTenths(id, "potw");
+  if (initial <= 0) return base;
+  const common: RarityId = originalPackTenths(id, "base") > 0 ? "base" : "silver";
+  if (r !== "potw" && r !== common) return base;
+  if (eligiblePotwPlayers(id).length === 0) return base;
+  const extra = Math.min(initial * (POTW_WEIGHT - 1), originalPackTenths(id, common));
+  return r === "potw" ? base + extra : base - extra;
+};
 
 // Rebirth perks (permanent, derived from the current Rebirth level, so existing Rebirth players get them too).
 const REBIRTH_SELL_PCT = 0.05; // +5% sell value per Rebirth
@@ -228,7 +240,6 @@ const bundleText = (b: RebirthBundle): string => [money(b.coins) + " coins", b.l
 const packPrice = (id: PackId): number => (isRebirthPack(id) ? dynastyPrice() : PB[id].price);
 const cooldownText = (ms: number): string => { const sec = Math.round(ms / 1000); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); };
 const chaseSlotPct = (id: PackId): number => {
-  if (id === "standard") return 0;
   // Free Pack can still pull home / POTW / season chases; the odds line is an aggregate, not a card list.
   if (id === "free" || chaseDraw(id).length > 0) return (packTenths(id, "super") / 10) * CHASE_SHARE;
   return 0;
@@ -304,10 +315,35 @@ const currentSeasonPlayers = (): Player[] => SEASON_PLAYERS.filter((p) => p.seas
 // Players of the Week: standout performers named weekly award winners in the 2026 season (NFL.com / Pro-Football-Reference). Any pack can pull one at a very rare rate; the POTW pack draws from this list too.
 const POTW_NAMES = ["Kenneth Walker III", "D'Andre Swift", "Josh Allen", "Brock Purdy", "Brock Bowers", "Bijan Robinson", "Drake Maye", "Tetairoa McMillan", "Jaylen Warren", "Jahmyr Gibbs", "C.J. Stroud", "Caleb Williams", "Joe Burrow", "Michael Penix Jr.", "Tee Higgins", "Jordan Love", "T.J. Watt", "Foyesade Oluokun", "Jalen Ramsey", "Chris Jones"];
 const POTW_PLAYERS: Player[] = POTW_NAMES.map((n) => PLAYERS.find((p) => p.name === n)).filter((p): p is Player => p !== undefined);
+// Regular cards of current Players of the Week share a boosted weight. Chase cards are not boosted.
+const POTW_WEIGHT = 2.5;
+const potwWeight = (p: Player, id?: PackId): number =>
+  id !== "potw" && (POTW_BOOST_NAMES.has(p.name)) ? POTW_WEIGHT : 1;
+const POTW_BOOST_NAMES = new Set(POTW_NAMES);
+function weightedPick<T>(list: T[], weight: (x: T) => number): T | undefined {
+  let total = 0;
+  let weighted = false;
+  for (const x of list) { const w = weight(x); total += w; if (w !== 1) weighted = true; }
+  if (!weighted) return list[Math.floor(Math.random() * list.length)];
+  let roll = Math.random() * total;
+  for (const x of list) { roll -= weight(x); if (roll < 0) return x; }
+  return list[list.length - 1];
+}
+function weightedAverage<T>(list: T[], weight: (x: T) => number, value: (x: T) => number): number {
+  let total = 0, sum = 0;
+  for (const x of list) { const w = weight(x); total += w; sum += w * value(x); }
+  return sum / total;
+}
+const eligiblePotwPlayers = (id: PackId): Player[] => {
+  if (id === "legends") return [];
+  if (id === "free" || id === "standard" || id === "boom" || id === "potw") return POTW_PLAYERS;
+  const allowed = new Set(poolOf(id).map((p) => p.name));
+  return POTW_PLAYERS.filter((p) => allowed.has(p.name));
+};
 const playerOf = (id: string): Player => PBYID[id] ?? (PLAYERS[0] as Player);
 const isDal = (c: Card): boolean => playerOf(c.playerId).team.abbr === "DAL";
 
-// Chase cards: named true one-of-ones in each home pack. On a 1/1 roll there is a CHASE_SHARE chance the 1/1 is one of the pack's chase players (while any are unpulled); otherwise it is a regular 1/1. The Standard pack draws from every player but never a chase 1/1.
+// Chase cards: named true one-of-ones in each home pack. On a 1/1 roll there is a CHASE_SHARE chance the 1/1 is one of the pack's chase players (while any are unpulled); otherwise it is a regular 1/1. The Standard pack draws from every player; its only chase 1/1s are the POTW chase cards.
 const CHASE_SHARE = 0.12;
 const poolOf = (id: PackId): Player[] => {
   if (id === "season") return currentSeasonPlayers();
@@ -395,30 +431,73 @@ const unlockedRebirthChases = (rebirth = liveRebirth): Player[] => RB_CHASE.filt
 // The Free Pack can still pull home/POTW/season chases, but chase lists never show a Free Pack section — each card is listed only under its home pack.
 const chaseOf = (id: PackId): Player[] => (id === "season" ? SEASON_CHASE[seasonOf()] : id === "free" || id === "standard" ? [] : id === "potw" ? POTW_CHASE : isRebirthPack(id) ? unlockedRebirthChases() : (id === "boom" ? [] : (CHASE[id as HomeId] ?? [])));
 // Boom or Bust (and the Free Pack) can hit a chase 1/1: Boom draws from the home chase players; the Free Pack can hit any home, POTW, or this season's chase, at the same CHASE_SHARE. Rebirth chases stay exclusive to Rebirth packs.
-const chaseDraw = (id: PackId): Player[] => (id === "boom" ? ALL_CHASE : chaseOf(id));
+const baseChaseDraw = (id: PackId): Player[] => (id === "boom" ? ALL_CHASE : chaseOf(id));
+// Former POTW pack chase 1/1s drop in every pack, with the same weight as other chase cards.
+// Existing chases keep their team slot; Season is exempt from the one-chase-per-team rule.
+function addPotwChases(id: PackId, base: Player[]): Player[] {
+  if (id === "potw" || id === "free") return base;
+  const out = base.slice();
+  for (const p of POTW_CHASE) {
+    if (out.some((x) => x.id === p.id)) continue;
+    if (id !== "season" && out.some((x) => x.team.abbr === p.team.abbr)) continue;
+    out.push(p);
+  }
+  return out;
+}
+const chaseDraw = (id: PackId): Player[] => addPotwChases(id, baseChaseDraw(id));
 const isRebirthChaseCard = (c: Card): boolean => c.rarity === "super" && (RB_CHASE_IDS.has(c.playerId) || LEGACY_RB_CHASE_IDS.has(c.playerId)) && (isRebirthPack(c.packId) || (c.via != null && isRebirthPack(c.via)));
 const isChaseCard = (c: Card): boolean => c.rarity === "super" && (CHASE_IDS.has(c.playerId) || LEGACY_HOME_CHASE_IDS.has(c.playerId) || isRebirthChaseCard(c));
 const isIns = (r: RarityId): boolean => r === "kings" || r === "walls" || r === "phenom";
 // Pull chance (percent) of a card's rarity in the pack it came from; a named chase 1/1 gets its own, smaller chance.
 const pullChance = (c: Card): number => {
-  const id = originPack(c);
-  const base = packTenths(id, c.rarity) / 10;
-  return isChaseCard(c) ? (base * CHASE_SHARE) / Math.max(1, chaseDraw(id).length) : base;
+  const actual = c.packId === "free" ? "free" : sourceOf(c);
+  const id = isChaseCard(c) && POTW_CHASE_IDS.has(c.playerId) && actual !== "potw" && actual !== "free" ? actual : originPack(c);
+  const base = packTenths(isChaseCard(c) && POTW_CHASE_IDS.has(c.playerId) && actual === "free" ? "free" : id, c.rarity) / 10;
+  if (isChaseCard(c)) {
+    const list = actual === "free" && POTW_CHASE_IDS.has(c.playerId) ? freeSuperPools(new Set()).chase.map((x) => x.player) : chaseDraw(id);
+    return (base * CHASE_SHARE) / Math.max(1, list.length);
+  }
+  return base;
 };
 const rarityPct = (c: Card): number => packTenths(originPack(c), c.rarity) / 10;
 // Chance (percent) of pulling this exact card from one pack: its rarity chance split over the players that can fill it.
 const exactChance = (c: Card): number => {
   if (isChaseCard(c)) return pullChance(c);
+  const pl = playerOf(c.playerId);
   if (c.packId === "free") {
     const pulls = c.rarity === "super" ? freeSuperPools(new Set()).reg : drawsForFree(c.rarity);
     const n = pulls.filter((x) => x.player.id === c.playerId && (!c.via || x.via === c.via)).length;
-    const share = c.rarity === "super" ? (chaseDraw("free").length > 0 ? 1 - CHASE_SHARE : 1) : 1;
-    return (rarityPct(c) * share * n) / Math.max(1, pulls.length);
+    const share = c.rarity === "super" ? 1 - CHASE_SHARE : 1;
+    const total = pulls.reduce((sum, x) => sum + potwWeight(x.player), 0);
+    return (rarityPct(c) * share * n * potwWeight(pl)) / Math.max(1, total);
   }
-  const pool = rpool(c.packId, c.rarity);
-  if (c.rarity !== "super") return rarityPct(c) / pool.length;
-  const reg = pool.filter((p) => !CHASE_IDS.has(p.id)).length;
-  return (rarityPct(c) * (chaseDraw(c.packId).length > 0 ? 1 - CHASE_SHARE : 1)) / Math.max(1, reg);
+  const regShare = (): number => {
+    const pool = rpool(c.packId, c.rarity);
+    const reg = c.rarity === "super" ? pool.filter((p) => !CHASE_IDS.has(p.id)) : pool;
+    const total = reg.reduce((sum, p) => sum + potwWeight(p, c.packId), 0);
+    return potwWeight(pl, c.packId) / Math.max(1, total);
+  };
+  if (c.rarity === "potw" && c.packId !== "potw") {
+    const original = originalPackTenths(c.packId, "potw");
+    const extra = Math.max(0, packTenths(c.packId, "potw") - original);
+    const eligible = eligiblePotwPlayers(c.packId);
+    return (original / 10) / Math.max(1, POTW_PLAYERS.length) + (eligible.some((p) => p.id === c.playerId) ? (extra / 10) / eligible.length : 0);
+  }
+  if (c.rarity !== "super") return rarityPct(c) * (c.packId === "potw" ? 1 / rpool(c.packId, c.rarity).length : regShare());
+  return rarityPct(c) * (chaseDraw(c.packId).length > 0 ? 1 - CHASE_SHARE : 1) * regShare();
+};
+const potwOddsText = (id: PackId): string => {
+  const green = formatPct(packTenths(id, "potw") / 10);
+  const eligible = eligiblePotwPlayers(id);
+  const main = id === "legends"
+    ? "Legends Pack draws retired players for its regular cards. Its original rare green Player of the Week card remains at " + green + "."
+    : eligible.length > 0
+      ? "Regular cards of Players of the Week that fit this pack are 2.5 times as likely as other players in the same draw. Green Player of the Week cards: " + green + "."
+      : "No current Player of the Week is in this pack's regular pool. Green Player of the Week cards: " + green + ".";
+  const list = id === "free" ? freeSuperPools(new Set()).chase.map((x) => x.player) : chaseDraw(id);
+  const potw = list.filter((p) => POTW_CHASE_IDS.has(p.id));
+  const share = potw.length / Math.max(1, list.length);
+  return main + " POTW chase 1/1s, at normal chase odds: " + potw.map((p) => p.name).join(", ") + " (" + formatPct(chaseSlotPct(id) * share) + " per pack when all chases are unpulled).";
 };
 const chanceText = (c: Card): string => RB[c.rarity].short + " · " + formatPct(rarityPct(c)) + " · this card " + formatPct(exactChance(c)) + (isChaseCard(c) ? " · ★ chase" : "") + (isBust(c) ? " · bust" : "");
 
@@ -539,7 +618,7 @@ const DYN_VALUE_SCALE = [0.541, 0.484, 0.706, 0.631, 0.573, 0.311, 0.259, 0.246,
 const validDynTier = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 10;
 function cardValAt(c: Card, m: number): number {
   const base = baseCardVal(c);
-  if (!validDynTier(c.dyn) || !isRebirthPack(isChaseCard(c) ? originPack(c) : sourceOf(c))) return Math.max(1, Math.round(base * m));
+  if (!validDynTier(c.dyn) || !isRebirthPack(isChaseCard(c) && !(POTW_CHASE_IDS.has(c.playerId) && isRebirthPack(sourceOf(c))) ? originPack(c) : sourceOf(c))) return Math.max(1, Math.round(base * m));
   const t = c.dyn;
   if (c.rarity === "super") {
     // Desired sale value, including the Rebirth perk at the tier pulled.
@@ -1054,7 +1133,7 @@ function drawsForFree(r: RarityId): FreePull[] {
 function freeSuperPools(taken: Set<string>): { chase: FreePull[]; reg: FreePull[] } {
   const chaseMap = new Map<string, FreePull>();
   for (const via of sourcePacksOf("super")) {
-    for (const p of chaseDraw(via)) {
+    for (const p of baseChaseDraw(via)) {
       if (taken.has(p.id) || chaseMap.has(p.id)) continue;
       const native: PackId = (p.packId === "season" || p.season) ? "season" : p.packId;
       chaseMap.set(p.id, { player: p, via: via === "boom" ? native : via });
@@ -1073,12 +1152,13 @@ function evOf(id: PackId): number {
       if (r.tenths.free === 0) continue;
       if (r.id === "super") {
         const { chase, reg } = freeSuperPools(new Set());
-        const avg = (a: FreePull[]): number => a.reduce((s, x) => s + valueOf(x.player, "super", x.via), 0) / a.length;
-        const a = chase.length && reg.length ? CHASE_SHARE * avg(chase) + (1 - CHASE_SHARE) * avg(reg) : avg((chase.length ? chase : reg));
-        ev += (r.tenths.free / 1000) * a;
+        const avg = (a: FreePull[]): number => weightedAverage(a, (x) => potwWeight(x.player), (x) => valueOf(x.player, "super", x.via));
+        const chaseAvg = chase.reduce((n, x) => n + valueOf(x.player, "super", x.via), 0) / chase.length;
+        const a = chase.length && reg.length ? CHASE_SHARE * chaseAvg + (1 - CHASE_SHARE) * avg(reg) : chase.length ? chaseAvg : avg(reg);
+        ev += (packTenths("free", r.id) / 1000) * a;
       } else {
         const pulls = drawsForFree(r.id);
-        ev += (r.tenths.free / 1000) * (pulls.reduce((s, x) => s + valueOf(x.player, r.id, x.via), 0) / pulls.length);
+        ev += (packTenths("free", r.id) / 1000) * weightedAverage(pulls, (x) => potwWeight(x.player), (x) => valueOf(x.player, r.id, x.via));
       }
     }
     return ev;
@@ -1086,12 +1166,22 @@ function evOf(id: PackId): number {
   const pl = poolOf(id);
   const ch = chaseDraw(id);
   const reg = pl.filter((p) => !CHASE_IDS.has(p.id));
-  const avg = (a: Player[], r: RarityId): number => a.reduce((s, p) => s + valueOf(p, r, id), 0) / a.length;
+  const avg = (a: Player[], r: RarityId): number => weightedAverage(a, (p) => potwWeight(p, id), (p) => valueOf(p, r, id));
   let ev = 0;
   for (const r of RARITIES) {
-    if (packTenths(id, r.id) === 0) continue;
-    const a = r.id === "super" ? (ch.length > 0 ? CHASE_SHARE * avg(ch, r.id) + (1 - CHASE_SHARE) * avg(reg, r.id) : avg(reg, r.id)) : avg(rpool(id, r.id), r.id);
-    ev += (packTenths(id, r.id) / 1000) * a;
+    const chance = packTenths(id, r.id);
+    if (chance === 0) continue;
+    if (r.id === "potw" && id !== "potw") {
+      const original = originalPackTenths(id, "potw");
+      ev += (original / 1000) * POTW_PLAYERS.reduce((n, p) => n + valueOf(p, "potw", id), 0) / POTW_PLAYERS.length;
+      if (chance > original) {
+        const eligible = eligiblePotwPlayers(id);
+        ev += ((chance - original) / 1000) * eligible.reduce((n, p) => n + valueOf(p, "potw", id), 0) / eligible.length;
+      }
+      continue;
+    }
+    const a = r.id === "super" ? (ch.length > 0 ? CHASE_SHARE * (ch.reduce((n, p) => n + valueOf(p, r.id, id), 0) / ch.length) + (1 - CHASE_SHARE) * avg(reg, r.id) : avg(reg, r.id)) : avg(rpool(id, r.id), r.id);
+    ev += (chance / 1000) * a;
   }
   return ev;
 }
@@ -1163,7 +1253,7 @@ const ACH: AchDef[] = [
   cnt("Free Pack Regular", "daily7", "Claim 7 free packs.", 850, 7, (x) => x.daily),
   { id: "seasonpack", name: "Season Ticket", desc: "Open a Season pack.", reward: 150, ok: (x) => (x.opened.season ?? 0) > 0 },
   { id: "seasonchase", name: "Season Star ★", desc: "Pull a seasonal chase 1/1.", reward: 2200, ok: (x) => x.cards.some((c) => c.rarity === "super" && SEASON_CHASE_IDS.has(c.playerId)) },
-  cnt("Pack Explorer", "allpacks", "Open every kind of pack.", 500, PIDS.length, (x) => PIDS.filter((id) => x.opened[id] > 0).length),
+  cnt("Pack Explorer", "allpacks", "Open every kind of pack.", 500, PIDS.filter((id) => id !== "potw").length, (x) => PIDS.filter((id) => id !== "potw" && x.opened[id] > 0).length),
   { id: "ovr99", name: "Maxed Out", desc: "Own a card rated 99.", reward: 250, ok: (x) => x.cards.some((c) => cardOvr(c) >= 99) },
   { id: "rebirth1", name: "Born Again", desc: "Complete your first Rebirth.", reward: 850, ok: (x) => x.rebirth >= 1 },
   { id: "rebirth3", name: "Third Life", desc: "Reach Rebirth 3.", reward: 2200, ok: (x) => x.rebirth >= 3 },
@@ -1299,29 +1389,37 @@ function drawCard(packId: PackId, takenSuper: Set<string>, boost?: { luck?: bool
       const { chase, reg } = freeSuperPools(takenSuper);
       let pull: FreePull | undefined;
       if (chase.length > 0 && (reg.length === 0 || Math.random() < chaseShare)) pull = pickOne(chase);
-      else if (reg.length > 0) pull = pickOne(reg);
+      else if (reg.length > 0) pull = weightedPick(reg, (x) => potwWeight(x.player));
       else rarity = "auto";
       if (pull) { takenSuper.add(pull.player.id); return makeDrawn(pull.player, "super", "free", pull.via); }
     }
     let pulls = drawsForFree(rarity);
     if (pulls.length === 0) { rarity = "base"; pulls = drawsForFree("base"); }
-    const pull = pickOne(pulls) ?? { player: PLAYERS[0] as Player, via: "standard" as PackId };
+    const pull = weightedPick(pulls, (x) => potwWeight(x.player)) ?? { player: PLAYERS[0] as Player, via: "standard" as PackId };
     return makeDrawn(pull.player, rarity, "free", pull.via);
   }
   const all = poolOf(packId);
   let pool = all;
-  if (rarity === "potw") pool = POTW_PLAYERS;
+  let greenWeighted = packId === "potw";
+  let unweightedChase = false;
+  if (rarity === "potw") {
+    pool = POTW_PLAYERS;
+    const original = originalPackTenths(packId, "potw");
+    const extra = packTenths(packId, "potw") - original;
+    if (extra > 0 && Math.random() < extra / (original + extra)) pool = eligiblePotwPlayers(packId);
+    greenWeighted = true;
+  }
   else if (INSERT_POOL[rarity]) { pool = rpool(packId, rarity); if (pool.length === 0) { rarity = "base"; pool = all; } }
   if (rarity === "super") {
     // Owned chase 1/1s stay out of the pool. If every chase for this pack is already owned, fall back to a regular 1/1 (or Auto if none remain).
     const chaseHeld = isRebirthPack(packId) ? liveHeldRebirthChase : takenSuper;
-    const chase = chaseDraw(packId).filter((p) => !chaseHeld.has(p.id));
+    const chase = chaseDraw(packId).filter((p) => !(chaseHeld.has(p.id) || (isRebirthPack(packId) && POTW_CHASE_IDS.has(p.id) && takenSuper.has(p.id))));
     const reg = all.filter((p) => !takenSuper.has(p.id) && !CHASE_IDS.has(p.id) && !LEGACY_HOME_CHASE_IDS.has(p.id) && !(isRebirthPack(packId) && (RB_CHASE_IDS.has(p.id) || LEGACY_RB_CHASE_IDS.has(p.id))));
-    if (chase.length > 0 && (reg.length === 0 || Math.random() < chaseShare)) pool = chase;
+    if (chase.length > 0 && (reg.length === 0 || Math.random() < chaseShare)) { pool = chase; unweightedChase = true; }
     else if (reg.length > 0) pool = reg;
     else rarity = "auto";
   }
-  const player = (pool[Math.floor(Math.random() * pool.length)] ?? all[0]) as Player;
+  const player = (weightedPick(pool, (p) => greenWeighted || unweightedChase ? 1 : potwWeight(p, packId)) ?? all[0]) as Player;
   if (rarity === "super") takenSuper.add(player.id);
   return makeDrawn(player, rarity, packId);
 }
@@ -1532,7 +1630,7 @@ function loadSave(override?: string): Save {
     const stats = loadLifeStats(row.stats, boosts);
     const refunded = typeof row.stockRefund === "number" && Number.isFinite(row.stockRefund) && row.stockRefund >= 0;
     const portfolio = refunded ? {} : loadPortfolio(row.portfolio);
-    return { v: 2, collection, openedCounts: oc, soundOn: row.soundOn !== false, cardSeq: seq, readyPack, balance, pulls, supers: Array.from(sup), locked: row.locked !== false, meta, rebirth, bestPull, bestCollection, boosts, stats, portfolio, ...(refunded ? { stockRefund: Math.floor(row.stockRefund as number) } : {}) };
+    return { v: 2, collection, openedCounts: oc, soundOn: row.soundOn !== false, cardSeq: seq, readyPack: readyPack?.packId === "potw" ? null : readyPack, balance, pulls, supers: Array.from(sup), locked: row.locked !== false, meta, rebirth, bestPull, bestCollection, boosts, stats, portfolio, ...(refunded ? { stockRefund: Math.floor(row.stockRefund as number) } : {}) };
   } catch { return defaultSave(); }
 }
 function parseBestPull(raw: unknown): BestPull | null {
@@ -2580,7 +2678,8 @@ function PackArt(p: { tearing: boolean; packId: PackId; charged: boolean; disabl
 
 function ChaseRow(p: { packId: PackId; supers: string[]; season?: SeasonId }): ReactNode {
   if (p.packId === "free") return null;
-  const list = p.packId === "season" ? SEASON_CHASE[p.season ?? seasonOf()] : isRebirthPack(p.packId) ? RB_CHASE : chaseOf(p.packId);
+  const baseList = p.packId === "season" ? SEASON_CHASE[p.season ?? seasonOf()] : isRebirthPack(p.packId) ? RB_CHASE : p.packId === "boom" ? [] : chaseOf(p.packId);
+  const list = p.packId === "boom" ? baseList : addPotwChases(p.packId, baseList);
   if (list.length === 0) return null;
   const title = p.packId === "season" ? "Season Pack · " + SEASON_THEME[p.season ?? seasonOf()].name : isRebirthPack(p.packId) ? "Dynasty Pack" : packOf(p.packId).name;
   return (
@@ -2589,7 +2688,7 @@ function ChaseRow(p: { packId: PackId; supers: string[]; season?: SeasonId }): R
       <div style={{ display: "grid", gridTemplateColumns: "repeat(" + Math.min(list.length, 3) + ", minmax(0, 124px))", gap: 10, justifyContent: "center" }}>
         {list.map((pl) => {
           const gone = p.supers.includes(pl.id);
-          const locked = isRebirthPack(p.packId) && !isRebirthChaseUnlocked(pl.id);
+          const locked = isRebirthPack(p.packId) && !POTW_CHASE_IDS.has(pl.id) && !isRebirthChaseUnlocked(pl.id);
           const home: PackId = isRebirthPack(p.packId) ? "rb1" : p.packId;
           const card: Card = { uid: "chase-" + pl.id, playerId: pl.id, rarity: "super", packId: home, seq: 0, ...(isRebirthPack(p.packId) ? { dyn: Math.min(10, dynastyTier()) } : {}) };
           return (
@@ -3172,7 +3271,7 @@ export default function GridironLegends() {
     };
     const cur = seasonOf();
     add("season", "Season Pack · " + SEASON_THEME[cur].name, "Season chase 1/1s", SEASON_THEME[cur].name + " · owned", ownedChaseCards.filter((c) => seasonIdOf(c) === cur));
-    add("potw", packOf("potw").name, "POTW chase 1/1s", "Owned", ownedChaseCards.filter((c) => POTW_CHASE_IDS.has(c.playerId)));
+    add("potw", "Players of the Week", "POTW chase 1/1s", "Owned", ownedChaseCards.filter((c) => POTW_CHASE_IDS.has(c.playerId)));
     for (const h of HOME) add(h, packOf(h).name, packOf(h).name.replace(" Pack", "") + " chase 1/1s", "Owned", ownedChaseCards.filter((c) => HOME_CHASE_IDS.has(c.playerId) && playerOf(c.playerId).packId === h));
     add("legacy", "Earlier chase 1/1s", "Earlier chase 1/1s", "Owned", ownedChaseCards.filter((c) => LEGACY_HOME_CHASE_IDS.has(c.playerId)));
     add("rb", "Rebirth Packs", "Rebirth chase 1/1s", "Owned", ownedChaseCards.filter((c) => isRebirthChaseCard(c)));
@@ -3254,6 +3353,7 @@ export default function GridironLegends() {
     const paid = typeof want === "string" && want !== "free" && want in PB;
     if (busyRef.current || (!fromFree && !paid && !readyPack)) return;
     const id: PackId = fromFree ? "free" : paid ? want as PackId : (readyPack?.packId ?? "standard");
+    if (id === "potw") { setReadyPack(null); setSelectedPack(null); setPackId("standard"); setNotice("The Player of the Week Pack has been retired. Its players are now more common in other packs."); return; }
     if (id === "free") {
       // Only claimDaily may open a Free Pack, and only by consuming the one-shot token it just armed.
       if (!fromFree || !consumeFreeClaim()) return;
@@ -3327,7 +3427,7 @@ export default function GridironLegends() {
 
   const openMany = (n: number): void => {
     const id = readyPack?.packId ?? selectedPack;
-    if (busyRef.current || !id || id === "free") return;
+    if (busyRef.current || !id || id === "free" || id === "potw") return;
     const qty = Math.max(1, Math.min(MULTI_MAX, Math.floor(n)));
     if (!isPackUnlocked(id, latestRef.current.rebirth)) { setNotice("Rebirth " + packUnlockAt(id) + " to unlock the " + PB[id].name + "."); return; }
     if (qty === 1) { startOpen(); return; }
@@ -3443,6 +3543,7 @@ export default function GridironLegends() {
   };
 
   const pickPack = (id: PackId): void => {
+    if (id === "potw") return;
     setSelectedPack(id);
     setOddsPack(null);
     setConfirmReset(false);
@@ -3822,7 +3923,7 @@ export default function GridironLegends() {
   const applyRestore = (s: Save, silent = false): void => {
     genRef.current += 1;
     cardSeq = Math.max(cardSeq, s.cardSeq);
-    const restored: Save = { ...s, meta: mergeSeasonMeta(mergeFreeMeta(s.meta)), readyPack: s.readyPack && s.readyPack.packId !== "free" && isPackUnlocked(s.readyPack.packId, s.rebirth) ? s.readyPack : null };
+    const restored: Save = { ...s, meta: mergeSeasonMeta(mergeFreeMeta(s.meta)), readyPack: s.readyPack && s.readyPack.packId !== "free" && s.readyPack.packId !== "potw" && isPackUnlocked(s.readyPack.packId, s.rebirth) ? s.readyPack : null };
     setCollection(restored.collection); setOpenedCounts(restored.openedCounts); setBalance(restored.balance); setPulls(restored.pulls); setSupers(restored.supers); setSoundOn(restored.soundOn); setLocked(restored.locked); setMeta(restored.meta); achDone.current = new Set(restored.meta.ach);
     setRebirth(restored.rebirth); setBestPull(restored.bestPull); setBestCollection(restored.bestCollection); setConfirmRebirth(false);
     setLiveRebirth(restored.rebirth);
@@ -3864,7 +3965,7 @@ export default function GridironLegends() {
 
   // ---- stats ----
   const totalPacks = PIDS.reduce((n, id) => n + openedCounts[id], 0);
-  const packMix = PACKS.concat([FREE_PACK]).filter((p) => openedCounts[p.id] > 0).map((p) => openedCounts[p.id] + " " + p.name).join(" · ") || "None yet";
+  const packMix = PACKS.concat([FREE_PACK]).filter((p) => openedCounts[p.id] > 0).map((p) => openedCounts[p.id] + " " + (p.id === "potw" ? "Earlier Player of the Week packs (retired)" : p.name)).join(" · ") || "None yet";
   const best = collection.length === 0 ? null : collection.reduce((a, b) => {
     const d = RB[b.rarity].rank - RB[a.rarity].rank;
     return d !== 0 ? (d > 0 ? b : a) : cardOvr(b) > cardOvr(a) ? b : a;
@@ -4020,7 +4121,7 @@ export default function GridironLegends() {
   const shownTotal = shownList.reduce((s, c) => s + sellVal(c), 0);
   const filtersOn = teamFilter !== "ALL" || rarityFilter !== "ALL" || packFilter !== "ALL" || query.trim() !== "";
 
-  const packOptions = [{ value: "ALL", label: "All packs" }, ...PACKS.filter((p) => p.id !== "rb1" && p.id !== "rb3").concat([FREE_PACK]).map((p) => ({ value: p.id, label: p.name }))];
+  const packOptions = [{ value: "ALL", label: "All packs" }, ...PACKS.filter((p) => p.id !== "rb1" && p.id !== "rb3" && (p.id !== "potw" || packUsedIn(openedCounts, collection, null, "potw"))).concat([FREE_PACK]).map((p) => ({ value: p.id, label: p.id === "potw" ? "Earlier Player of the Week cards (retired pack)" : p.name }))];
   const oddsFocus = oddsPack ?? selectedPack ?? packId;
   const multiTop: RarityId | null = multi.length ? multi.reduce((a, b) => (RB[b.rarity].rank > RB[a.rarity].rank ? b : a)).rarity : null;
   const cowboyCard = reveal && reveal.flipped && isDal(reveal) ? reveal : multi.find(isDal);
@@ -4168,7 +4269,8 @@ export default function GridironLegends() {
                 <div><b style={{ color: "#ffe27a" }}>Tier {dynastyTier(rebirth)} · Rebirth {rebirth}</b> · players {dynastyMinOvr(rebirth)}+ overall ({dynastyPoolName(rebirth)}) · ★ Rebirth chase 1/1s unlocked: {unlockedRebirthChases(rebirth).length} of {RB_CHASE.length}</div>
                 <div style={{ color: "#ffe27a" }}>At Rebirth {rebirth + 1}: Tier {dynastyTier(rebirth + 1)} · {dynastyMinOvr(rebirth + 1)}+ overall ({dynastyPoolName(rebirth + 1)}) · 1/1 odds {formatPct(dynastyTenths(rebirth).super / 10)} → {formatPct(dynastyTenths(rebirth + 1).super / 10)} · ★ chase odds {formatPct(chaseSlotPct(DYNASTY_ID))} → {formatPct((dynastyTenths(rebirth + 1).super / 10) * CHASE_SHARE)}</div>
               </div> : null}
-              {selected.id === "boom" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>A 1/1 here can be any of the {HOME_CHASE_IDS.size} ★ home chase 1/1s (see the Chase Binder in Collection). Seasonal and POTW chase cards are only in their own packs.</div> : selected.id === "season" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>Active season: {SEASON_THEME[seasonOf()].name} ({SEASON_THEME[seasonOf()].range}). Changes to {SEASON_THEME[nextSeasonChange().id].name} on {formatLongDate(nextSeasonChange().at)}. Only this season's 3 ★ chase 1/1s can be pulled now.</div> : selected.id === "potw" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>This pack keeps a 25% shot at a green Player of the Week card. A small share of the rest can be a 1/1, including one of this pack's 3 ★ chase 1/1s.</div> : null}
+              {selected.id === "boom" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>A 1/1 here can be any of the {HOME_CHASE_IDS.size} ★ home chase 1/1s or an eligible POTW chase 1/1 (see the Chase Binder in Collection). Seasonal chase cards are only in the Season Pack and the Free Pack.</div> : selected.id === "season" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>Active season: {SEASON_THEME[seasonOf()].name} ({SEASON_THEME[seasonOf()].range}). Changes to {SEASON_THEME[nextSeasonChange().id].name} on {formatLongDate(nextSeasonChange().at)}. This season's 3 ★ chase 1/1s can be pulled now, along with the 3 ★ POTW chase 1/1s.</div>: null}
+              <div data-gl-potw-info="1" style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>{potwOddsText(selected.id)}</div>
             </div>
           ) : <div style={{ marginTop: 12, fontSize: 13, opacity: 0.8 }}>Tap a pack to select it.</div>}
           {oddsPack ? (
@@ -4182,8 +4284,9 @@ export default function GridironLegends() {
               ))}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "5px 0", borderTop: "1px solid rgba(0,0,0,0.08)", fontSize: 13 }}>
                 <span style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ width: 12, height: 12, borderRadius: 3, background: RAINBOW }} />★ Chase 1/1</span>
-                <span style={{ fontWeight: 700 }}>{oddsFocus === "standard" || chaseSlotPct(oddsFocus) === 0 ? (isRebirthPack(oddsFocus) && currentRebirth() < 3 ? "Unlocks at Rebirth 3" : "None") : formatPct(chaseSlotPct(oddsFocus))}</span>
+                <span style={{ fontWeight: 700 }}>{chaseSlotPct(oddsFocus) === 0 ? (isRebirthPack(oddsFocus) && currentRebirth() < 3 ? "Unlocks at Rebirth 3" : "None") : formatPct(chaseSlotPct(oddsFocus))}</span>
               </div>
+              <div data-gl-potw-odds="1" style={{ marginTop: 8, fontSize: 12, lineHeight: 1.45 }}>{potwOddsText(oddsFocus)}</div>
               <div style={{ marginTop: 8, fontSize: 13, fontWeight: 700 }}>{oddsFocus === "free" ? <>Free · average card value {money(evOf("free"))}</> : <>Price {money(packPrice(oddsFocus))} · average card value {money(evOf(oddsFocus))} ({Math.round((evOf(oddsFocus) / packPrice(oddsFocus)) * 100)}% of price)</>}</div>
               <div style={{ fontSize: 12, marginTop: 8, opacity: 0.75 }}>{isRebirthPack(oddsFocus) ? (() => {
                 const dyn = Math.min(10, dynastyTier(rebirth));
@@ -4192,7 +4295,7 @@ export default function GridironLegends() {
                 const ones = pool.map((pl) => { const c: Card = { uid: "odds", playerId: pl.id, rarity: "super", packId: oddsFocus, seq: 0, dyn }; return c; });
                 const oneVals = ones.map((c) => cardVal(c));
                 return "Chance per pack. Each pack draws from the Dynasty player pool. The cheapest Base card is worth " + money(Math.min(...values)) + ". 1/1s are worth " + money(Math.min(...oneVals)) + " to " + money(Math.max(...oneVals)) + ". Your Rebirth sell bonus and any Coin Boost are added when you sell. Cards pulled before version 2.64.00 keep their previous values.";
-              })() : oddsFocus === "free" ? "Chance per pack. The Free Pack can pull any card obtainable in Standard, Rising Stars, Stars, Legends, Player of the Week, and the current Season pack, including inserts, the POTW pack's 3 ★ chase 1/1s, and this season's 3 ★ chase 1/1s. It cannot pull Boom or Bust cards. Mostly Base and Silver. Rookie Phenoms are a 0.01% sliver here (they mainly drop in Rising Stars). Card values match the source pack. Owned chase 1/1s cannot be pulled again." : <>Chance per pack. The cheapest card in this pack is worth {money(Math.min(...poolOf(oddsFocus).map((p) => valueOf(p, oddsFocus === "potw" ? "silver" : "base", oddsFocus))))}{oddsFocus === "potw" ? "." : " and every 1/1 is worth at least " + money(oddsFocus === "boom" ? BOOM_FLOOR.super : 1000) + "."} Card values swing widely: most pulls are worth less than the pack, and a rare hit is worth far more. {oddsFocus === "standard" ? "The Standard pack draws from every player in the set. Player of the Week cards (green) can drop in any pack at 0.4%. Rookie Phenoms can drop in any pack at 0.01%; they are mainly found in Rising Stars (3%)." : oddsFocus === "potw" ? "Silver cards come from every player in the set; Player of the Week cards come from this season's weekly award winners. A small share of pulls are 1/1s (taken from Silver; the 25% POTW chance is unchanged), and some of those 1/1s are one of this pack's 3 ★ chase 1/1s. Rookie Phenoms can drop at 0.01%." : oddsFocus === "boom" ? "Boom or Bust draws from every player in the set. Base is the Bust, worth only a few coins. An Autograph or 1/1 is the Boom: every Auto is worth at least " + money(BOOM_FLOOR.auto) + " and every 1/1 at least " + money(BOOM_FLOOR.super) + ". A 1/1 here can also be one of the " + CHASE_IDS.size + " chase 1/1s. Player of the Week cards (green) drop at 0.4%. Rookie Phenoms can drop at 0.01%." : oddsFocus === "season" ? "The Season pack draws from this season's themed player list. Base cards drop at 34%, with the other rarities rebalanced around that. Its three ★ chase 1/1s are unique to this season and cannot be pulled after the season changes (cards you already pulled stay in your binder). Player of the Week cards (green) can drop at 0.5%. Rookie Phenoms can drop at 0.01%." : "Each pack draws only from its own player pool, never shared with the other packs, except Rookie Phenoms, which are always the top young Rising Stars players. Rising Stars has a 3% shot at a Rookie Phenom; every other pack has a 0.01% shot. The Stars pack has a 4% shot at Gridiron Kings and a 4% shot at Defensive Walls. Player of the Week cards (green) can drop in any pack at 0.4%."}</>}</div>
+              })() : oddsFocus === "free" ? "Chance per pack. The Free Pack can pull any card obtainable in Standard, Rising Stars, Stars, Legends, and the current Season pack, including inserts, green Player of the Week cards, the 3 ★ POTW chase 1/1s, and this season's 3 ★ chase 1/1s. It cannot pull Boom or Bust cards. Mostly Base and Silver. Rookie Phenoms are a 0.01% sliver here (they mainly drop in Rising Stars). Card values match the source pack. Owned chase 1/1s cannot be pulled again." : <>Chance per pack. The cheapest card in this pack is worth {money(Math.min(...poolOf(oddsFocus).map((p) => valueOf(p, oddsFocus === "potw" ? "silver" : "base", oddsFocus))))}{oddsFocus === "potw" ? "." : " and every 1/1 is worth at least " + money(oddsFocus === "boom" ? BOOM_FLOOR.super : 1000) + "."} Card values swing widely: most pulls are worth less than the pack, and a rare hit is worth far more. {oddsFocus === "standard" ? "The Standard pack draws from every player in the set. Green Player of the Week cards drop here at " + formatPct(packTenths("standard", "potw") / 10) + ". Rookie Phenoms can drop in any pack at 0.01%; they are mainly found in Rising Stars (3%)." : oddsFocus === "potw" ? "Silver cards come from every player in the set; Player of the Week cards come from this season's weekly award winners. A small share of pulls are 1/1s (taken from Silver; the 25% POTW chance is unchanged), and some of those 1/1s are one of this pack's 3 ★ chase 1/1s. Rookie Phenoms can drop at 0.01%." : oddsFocus === "boom" ? "Boom or Bust draws from every player in the set. Base is the Bust, worth only a few coins. An Autograph or 1/1 is the Boom: every Auto is worth at least " + money(BOOM_FLOOR.auto) + " and every 1/1 at least " + money(BOOM_FLOOR.super) + ". A 1/1 here can also be one of the " + CHASE_IDS.size + " chase 1/1s. Green Player of the Week cards drop here at " + formatPct(packTenths("boom", "potw") / 10) + ". Rookie Phenoms can drop at 0.01%." : oddsFocus === "season" ? "The Season pack draws from this season's themed player list. Base cards drop at 34%, with the other rarities rebalanced around that. Its three seasonal ★ chase 1/1s are unique to this season and cannot be pulled after the season changes (cards you already pulled stay in your binder). Green Player of the Week cards drop here at " + formatPct(packTenths("season", "potw") / 10) + ". Rookie Phenoms can drop at 0.01%." : "Each pack draws only from its own player pool, never shared with the other packs, except Rookie Phenoms, which are always the top young Rising Stars players. Rising Stars has a 3% shot at a Rookie Phenom; every other pack has a 0.01% shot. The Stars pack has a 4% shot at Gridiron Kings and a 4% shot at Defensive Walls. Green Player of the Week cards drop here at " + formatPct(packTenths(oddsFocus, "potw") / 10) + "."}</>}</div>
             </div>
           ) : null}
         </div>
