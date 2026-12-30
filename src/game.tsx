@@ -225,9 +225,6 @@ const packTenths = (id: PackId, r: RarityId): number => {
 };
 
 // Rebirth perks (permanent, derived from the current Rebirth level, so existing Rebirth players get them too).
-const REBIRTH_SELL_PCT = 0.05; // +5% sell value per Rebirth
-const REBIRTH_SELL_CAP = 0.5; // up to +50% (Rebirth 10)
-const rebirthSellBonus = (rebirth = liveRebirth): number => Math.min(REBIRTH_SELL_CAP, REBIRTH_SELL_PCT * Math.max(0, rebirth));
 const FREE_COOLDOWN = 5 * 60 * 1000;
 const FREE_COOLDOWN_FLOOR = 2 * 60 * 1000;
 const freeCooldownMs = (rebirth = liveRebirth): number => Math.max(FREE_COOLDOWN_FLOOR, FREE_COOLDOWN - 20 * 1000 * Math.max(0, rebirth));
@@ -614,6 +611,8 @@ const baseCardVal = (c: Card): number => {
 };
 // 2.64.00: lower values for newly pulled Dynasty cards, by the tier they were pulled at.
 // Cards already owned before 2.64.00 have no dyn field and keep their previous value.
+// Fixed tier divisors preserve the Dynasty card values tuned in 2.64.00.
+const DYN_ONE_OF_ONE_DIVISOR = [1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.45, 1.5];
 const DYN_VALUE_SCALE = [0.541, 0.484, 0.706, 0.631, 0.573, 0.311, 0.259, 0.246, 0.211, 0.181];
 const validDynTier = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 10;
 function cardValAt(c: Card, m: number): number {
@@ -621,26 +620,37 @@ function cardValAt(c: Card, m: number): number {
   if (!validDynTier(c.dyn) || !isRebirthPack(isChaseCard(c) && !(POTW_CHASE_IDS.has(c.playerId) && isRebirthPack(sourceOf(c))) ? originPack(c) : sourceOf(c))) return Math.max(1, Math.round(base * m));
   const t = c.dyn;
   if (c.rarity === "super") {
-    // Desired sale value, including the Rebirth perk at the tier pulled.
+    // Dynasty 1/1 target value for the tier pulled.
     const target = t <= 2 ? 600 : t <= 5 ? 900 : t >= 8 ? 1050 : 1150;
     const variation = 1 + 0.12 * Math.tanh(Math.log(Math.max(1, base) / 2000)) + (isChaseCard(c) ? 0.05 : 0);
     const market = 1 + 0.15 * Math.tanh(m - 1);
-    return Math.max(1, Math.round(target * variation * market / (1 + rebirthSellBonus(t))));
+    return Math.max(1, Math.round(target * variation * market / (DYN_ONE_OF_ONE_DIVISOR[t - 1] as number)));
   }
   // Keep every non-1/1 card below the value of a 1/1 from the same tier.
   const capSell = t <= 2 ? 450 : t <= 5 ? 700 : 850;
-  const cap = capSell / (1 + rebirthSellBonus(t));
+  const cap = capSell / (DYN_ONE_OF_ONE_DIVISOR[t - 1] as number);
   return Math.max(1, Math.round(Math.min(cap, base * m * (DYN_VALUE_SCALE[t - 1] as number))));
 }
 // Market price: the card's base value times its player's live market multiplier.
 const cardVal = (c: Card): number => cardValAt(c, marketMult(playerOf(c.playerId).name));
 function sellVal(c: Card, boosts: Boosts = liveBoosts): number {
-  const base = cardVal(c);
-  // 2.59.00: permanent Rebirth perk, +5% sell value per Rebirth (up to +50%), on top of market value and before Coin Boost.
-  const perk = rebirthSellBonus();
-  const withPerk = perk > 0 ? base + Math.round(base * perk) : base;
-  if (isChaseCard(c) || boosts.coinSells <= 0) return withPerk;
-  return withPerk + Math.min(COIN_BOOST_CAP, Math.round(withPerk * COIN_BOOST_PCT));
+  return sellAt(c, cardVal(c), boosts);
+}
+function sellAt(c: Card, base: number, boosts: Boosts = liveBoosts): number {
+  if (isChaseCard(c) || boosts.coinSells <= 0) return base;
+  return base + Math.min(COIN_BOOST_CAP, Math.round(base * COIN_BOOST_PCT));
+}
+// What selling a group of cards pays now: Coin Boost only covers its remaining uses.
+function sellTotal(cards: Card[]): number {
+  let left = liveBoosts.coinSells;
+  const plain: Boosts = { ...liveBoosts, coinSells: 0 };
+  let total = 0;
+  for (const c of cards) {
+    const use = left > 0 && !isChaseCard(c);
+    total += sellVal(c, use ? { ...liveBoosts, coinSells: left } : plain);
+    if (use) left -= 1;
+  }
+  return total;
 }
 const money = (n: number): string => "🪙 " + Math.round(n).toLocaleString("en-US");
 // ---- Live card market (2.50.00) ----
@@ -735,7 +745,7 @@ const dayLabel = (day: number): string => { const d = new Date(day * 86400000); 
 // Trend of this card's market value: recorded weekly multipliers for current players, the date-based walk for Legends.
 function trendOf(card: Card): { points: TrendPoint[]; legend: boolean } {
   const pl = playerOf(card.playerId);
-  const val = (m: number): number => cardValAt(card, m);
+  const val = (m: number): number => sellAt(card, cardValAt(card, m));
   if (LEGEND_NAMES.has(pl.name)) {
     const today = marketDay();
     const pts: TrendPoint[] = [];
@@ -766,7 +776,7 @@ function trendOf(card: Card): { points: TrendPoint[]; legend: boolean } {
 }
 function PriceTrend(p: { card: Card }): ReactNode {
   const { points, legend } = trendOf(p.card);
-  const cur = cardVal(p.card);
+  const cur = sellVal(p.card);
   const first = points[0], last = points[points.length - 1];
   const up = points.length >= 2 && last && first ? last.value >= first.value : marketChange(playerOf(p.card.playerId).name) >= 0;
   const color = up ? "#34d27b" : "#f05a5a";
@@ -1181,6 +1191,66 @@ function evOf(id: PackId): number {
       continue;
     }
     const a = r.id === "super" ? (ch.length > 0 ? CHASE_SHARE * (ch.reduce((n, p) => n + valueOf(p, r.id, id), 0) / ch.length) + (1 - CHASE_SHARE) * avg(reg, r.id) : avg(reg, r.id)) : avg(rpool(id, r.id), r.id);
+    ev += (chance / 1000) * a;
+  }
+  return ev;
+}
+
+function previewSell(p: Player, r: RarityId, packId: PackId): number {
+  const c: Card = { uid: "preview", playerId: p.id, rarity: r, packId, seq: 0 };
+  if (isRebirthPack(packId)) c.dyn = Math.min(10, dynastyTier());
+  return sellVal(c);
+}
+function previewFreeSell(p: Player, r: RarityId, via: PackId): number {
+  return sellVal({ uid: "preview", playerId: p.id, rarity: r, packId: "free", seq: 0, ...(via !== "free" ? { via } : {}) });
+}
+
+// Average selling value of a newly opened card, using current market prices and Coin Boost.
+const packSellCache = new Map<string, { key: unknown[]; value: number }>();
+function packSellAvg(id: PackId): number {
+  const key: unknown[] = [liveMarket, liveRebirth, liveBoosts.coinSells > 0, seasonOf(), marketDay()];
+  const hit = packSellCache.get(id);
+  if (hit && hit.key.every((v, i) => v === key[i])) return hit.value;
+  const value = computePackSellAvg(id);
+  packSellCache.set(id, { key, value });
+  return value;
+}
+function computePackSellAvg(id: PackId): number {
+  if (id === "free") {
+    let ev = 0;
+    for (const r of RARITIES) {
+      if (r.tenths.free === 0) continue;
+      if (r.id === "super") {
+        const { chase, reg } = freeSuperPools(new Set());
+        const avg = (a: FreePull[]): number => weightedAverage(a, (x) => potwWeight(x.player), (x) => previewFreeSell(x.player, "super", x.via));
+        const chaseAvg = chase.reduce((n, x) => n + previewFreeSell(x.player, "super", x.via), 0) / chase.length;
+        const a = chase.length && reg.length ? CHASE_SHARE * chaseAvg + (1 - CHASE_SHARE) * avg(reg) : chase.length ? chaseAvg : avg(reg);
+        ev += (packTenths("free", r.id) / 1000) * a;
+      } else {
+        const pulls = drawsForFree(r.id);
+        ev += (packTenths("free", r.id) / 1000) * weightedAverage(pulls, (x) => potwWeight(x.player), (x) => previewFreeSell(x.player, r.id, x.via));
+      }
+    }
+    return ev;
+  }
+  const pl = poolOf(id);
+  const ch = chaseDraw(id);
+  const reg = pl.filter((p) => !CHASE_IDS.has(p.id));
+  const avg = (a: Player[], r: RarityId): number => weightedAverage(a, (p) => potwWeight(p, id), (p) => previewSell(p, r, id));
+  let ev = 0;
+  for (const r of RARITIES) {
+    const chance = packTenths(id, r.id);
+    if (chance === 0) continue;
+    if (r.id === "potw" && id !== "potw") {
+      const original = originalPackTenths(id, "potw");
+      ev += (original / 1000) * POTW_PLAYERS.reduce((n, p) => n + previewSell(p, "potw", id), 0) / POTW_PLAYERS.length;
+      if (chance > original) {
+        const eligible = eligiblePotwPlayers(id);
+        ev += ((chance - original) / 1000) * eligible.reduce((n, p) => n + previewSell(p, "potw", id), 0) / eligible.length;
+      }
+      continue;
+    }
+    const a = r.id === "super" ? (ch.length > 0 ? CHASE_SHARE * (ch.reduce((n, p) => n + previewSell(p, r.id, id), 0) / ch.length) + (1 - CHASE_SHARE) * avg(reg, r.id) : avg(reg, r.id)) : avg(rpool(id, r.id), r.id);
     ev += (chance / 1000) * a;
   }
   return ev;
@@ -2531,7 +2601,7 @@ function CardStats(p: { card: Card; compact?: boolean }): ReactNode {
         <div style={{ fontSize: c ? 8 : 10, marginTop: c ? 4 : 6, opacity: 0.85, lineHeight: 1.35 }}>
           <div>{player.team.name}</div>
           <div><span style={badgeStyle(card.rarity, c)}>{RB[card.rarity].short}</span> {r.name} · {PB[originPack(card)].name} · {overallOf(player, card.rarity)} OVR</div>
-          <div>Value {money(cardVal(card))}<MarketTag name={player.name} /> · Pull chance {chanceText(card)}</div>
+          <div>Value {money(sellVal(card))}<MarketTag name={player.name} /> · Pull chance {chanceText(card)}</div>
         </div>
         <div style={{ marginTop: c ? 6 : 8, fontSize: c ? 8 : 9, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase" }}>Game ratings</div>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: c ? 3 : 5, marginTop: 4 }}>
@@ -2696,7 +2766,7 @@ function ChaseRow(p: { packId: PackId; supers: string[]; season?: SeasonId }): R
               <div style={{ height: 196, borderRadius: 12, boxShadow: gone || locked ? "none" : "0 0 0 2px #ffd76a, 0 0 22px rgba(255,80,200,0.7), 0 0 36px rgba(80,200,255,0.45)", animation: gone || locked ? undefined : "glChaseGlow " + sp("1.8s", "3.6s") + " ease-in-out infinite" }}><CardFace card={card} compact /></div>
               <div style={{ marginTop: 6, textAlign: "center", fontSize: 10, lineHeight: 1.35 }}>
                 <div style={{ fontWeight: 800 }}><span style={{ color: "#ffd76a" }}>★</span> 1 of 1 · {gone ? "Pulled" : locked ? "Rebirth " + rebirthChaseUnlockAt(pl.id) + " to unlock" : "Available"}</div>
-                <div style={{ opacity: 0.85 }}>{locked ? "Exclusive Rebirth chase" : money(cardVal(card)) + (marketTag(playerOf(card.playerId).name) ? " " + marketTag(playerOf(card.playerId).name) : "") + " · " + formatPct(pullChance(card))}</div>
+                <div style={{ opacity: 0.85 }}>{locked ? "Exclusive Rebirth chase" : money(sellVal(card)) + (marketTag(playerOf(card.playerId).name) ? " " + marketTag(playerOf(card.playerId).name) : "") + " · " + formatPct(pullChance(card))}</div>
               </div>
             </div>
           );
@@ -2714,7 +2784,7 @@ function MiniCard(p: { card: Card; count?: number; onRemove?: (c: Card) => void;
         <div style={{ height: 196, borderRadius: 12, animation: isChaseCard(p.card) ? "glChaseGlow " + sp("1.8s", "3.6s") + " ease-in-out infinite" : p.card.rarity === "phenom" ? "glPhenomGlow " + sp("1.6s", "3.2s") + " ease-in-out infinite" : undefined }}><CardFace card={p.card} compact /></div>
       </button>
       {p.count !== undefined && p.count > 1 ? <div style={{ position: "absolute", top: -6, right: -4, minWidth: 22, height: 22, padding: "0 5px", borderRadius: 11, background: "#041E42", color: "#fff", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.3)" }}>×{p.count}</div> : null}
-      <div style={{ fontSize: 10, textAlign: "center", marginTop: 4, lineHeight: 1.3, opacity: 0.85 }}>{name}<div style={{ fontSize: 9, marginTop: 2, opacity: 0.75 }}>Value {money(cardVal(p.card))}<MarketTag name={playerOf(p.card.playerId).name} /> · Tap to enlarge</div><div style={{ fontSize: 9, marginTop: 2, fontWeight: 700, opacity: 0.9 }}>{chanceText(p.card)}</div></div>
+      <div style={{ fontSize: 10, textAlign: "center", marginTop: 4, lineHeight: 1.3, opacity: 0.85 }}>{name}<div style={{ fontSize: 9, marginTop: 2, opacity: 0.75 }}>Value {money(sellVal(p.card))}<MarketTag name={playerOf(p.card.playerId).name} /> · Tap to enlarge</div><div style={{ fontSize: 9, marginTop: 2, fontWeight: 700, opacity: 0.9 }}>{chanceText(p.card)}</div></div>
       {p.onRemove ? <button type="button" className="gl-sell" onClick={() => p.onRemove?.(p.card)}>Remove</button> : null}
       {p.onQuickSell ? <button type="button" className="gl-sell" aria-label={(p.quickConfirm ? "Confirm sell " : "Sell ") + name + " for " + money(sellVal(p.card))} onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); p.onQuickSell?.(p.card); }}>{(p.quickConfirm ? "Confirm sell · " : "Sell ") + money(sellVal(p.card))}<MarketTag name={playerOf(p.card.playerId).name} /></button> : null}
       {p.onQuickSell && p.quickConfirm ? <button type="button" className="gl-sell" onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); p.onQuickCancel?.(); }}>Cancel</button> : null}
@@ -3973,7 +4043,15 @@ export default function GridironLegends() {
   const uniquePlayers = new Set(collection.map((c) => c.playerId)).size;
   const pulledOf = (r: RarityId): number => PIDS.reduce((n, id) => n + (packFilter === "ALL" || packFilter === id ? pulls[id + "|" + r] ?? 0 : 0), 0);
   const totalPulled = Object.keys(pulls).reduce((n, k) => n + (pulls[k] ?? 0), 0);
-  const binderValue = collection.reduce((s, c) => s + cardVal(c), 0);
+  const binderValue = sellTotal(collection);
+  const shownBestPull = (() => {
+    if (!bestPull) return 0;
+    const matches = collection.filter((c) => c.playerId === bestPull.playerId && c.rarity === bestPull.rarity && (c.packId === bestPull.packId || c.via === bestPull.packId));
+    if (matches.length > 0) return Math.max(...matches.map((c) => sellVal(c)));
+    // A card that has left the binder keeps its recorded market value.
+    return bestPull.value;
+  })();
+  const achievementBinderValue = collection.reduce((s, c) => s + cardVal(c), 0);
   // Average rating per pull: the card's overall (as shown on the card) over every card still in the binder, overall and by the pack it came from. Sold cards are not in the history, so they are not counted.
   const ovrBy: Record<string, [number, number]> = {};
   let ovrSum = 0;
@@ -3983,9 +4061,9 @@ export default function GridironLegends() {
   const dupList: Card[] = [];
   const seenKeys = new Set<string>();
   for (const c of collection.slice().sort((a, b) => a.seq - b.seq)) { if (isChaseCard(c)) continue; const k = c.playerId + "|" + c.rarity; if (seenKeys.has(k)) dupList.push(c); else seenKeys.add(k); }
-  const dupTotal = dupList.reduce((s, c) => s + sellVal(c), 0);
+  const dupTotal = sellTotal(dupList);
   const baseList = collection.filter((c) => c.rarity === "base");
-  const baseTotal = baseList.reduce((s, c) => s + sellVal(c), 0);
+  const baseTotal = sellTotal(baseList);
   const statsCards = RARITIES.reduce((n, r) => n + pulledOf(r.id), 0);
   const rateRows = RARITIES.map((r) => {
     let expected = 0;
@@ -4029,13 +4107,13 @@ export default function GridironLegends() {
     const bits: string[] = [];
     if (gained.length) bits.push(gained.map((id) => PB[id].name).join(", "));
     if (chaseNow.length) bits.push(chaseNow.length + " Rebirth chase 1/1s (" + chaseNow.map((p) => p.name).join(", ") + ")");
-    setNotice("🎉 Rebirth " + next + "! Paid " + money(rebirthCost) + ", cards kept. Bundle: " + bundleText(bundle) + ". Perks now: +" + Math.round(rebirthSellBonus(next) * 100) + "% sell value, Free Pack cooldown " + cooldownText(freeCooldownMs(next)) + ", " + (SEASON_DAILY_LIMIT + rebirthSeasonBonus(next)) + " Season Packs a day, Dynasty Pack Tier " + dynastyTier(next) + "." + (bits.length ? " Unlocked: " + bits.join(" · ") + "." : ""));
+    setNotice("🎉 Rebirth " + next + "! Paid " + money(rebirthCost) + ", cards kept. Bundle: " + bundleText(bundle) + ". Perks now: Free Pack cooldown " + cooldownText(freeCooldownMs(next)) + ", " + (SEASON_DAILY_LIMIT + rebirthSeasonBonus(next)) + " Season Packs a day, Dynasty Pack Tier " + dynastyTier(next) + "." + (bits.length ? " Unlocked: " + bits.join(" · ") + "." : ""));
     latestRef.current = { ...latestRef.current, rebirth: next, balance: nextBal, readyPack: null, boosts: nextBoosts };
     if (persistReadyRef.current) writeSave(latestRef.current);
   };
   const seasonLeft = seasonLeftToday(meta);
   const seasonLimit = seasonLimitToday(boosts);
-  const achCtx: AchCtx = { packs: totalPacks, opened: openedCounts, cards: collection, value: binderValue, unique: uniquePlayers, sets: meta.sets.length, daily: meta.dailyN, rebirth, stats };
+  const achCtx: AchCtx = { packs: totalPacks, opened: openedCounts, cards: collection, value: achievementBinderValue, unique: uniquePlayers, sets: meta.sets.length, daily: meta.dailyN, rebirth, stats };
   const revealPending = stage === "tearing" || (stage === "reveal" && reveal !== null && !reveal.flipped);
   useEffect(() => {
     if (revealPending) return;
@@ -4099,7 +4177,7 @@ export default function GridironLegends() {
       const ca = isChaseCard(a.card) ? 0 : 1, cb = isChaseCard(b.card) ? 0 : 1;
       if (ca !== cb) return ca - cb;
       if (sortKey === "valueHi" || sortKey === "valueLo") {
-        const d = cardVal(a.card) - cardVal(b.card);
+        const d = sellVal(a.card) - sellVal(b.card);
         if (d !== 0) return sortKey === "valueHi" ? -d : d;
         const rr = RB[b.card.rarity].rank - RB[a.card.rarity].rank;
         return rr !== 0 ? rr : pa.name.localeCompare(pb.name);
@@ -4115,10 +4193,10 @@ export default function GridironLegends() {
       return cmp !== 0 ? cmp * dir : pa.name.localeCompare(pb.name);
     });
     return list;
-  }, [collection, teamFilter, rarityFilter, packFilter, sortKey, sortAsc, query]);
+  }, [collection, teamFilter, rarityFilter, packFilter, sortKey, sortAsc, query, rebirth, boosts.coinSells, marketAsOf]);
   const shownKeys = new Set(binder.map((e) => e.card.playerId + "|" + e.card.rarity));
   const shownList = collection.filter((c) => !isChaseCard(c) && shownKeys.has(c.playerId + "|" + c.rarity));
-  const shownTotal = shownList.reduce((s, c) => s + sellVal(c), 0);
+  const shownTotal = sellTotal(shownList);
   const filtersOn = teamFilter !== "ALL" || rarityFilter !== "ALL" || packFilter !== "ALL" || query.trim() !== "";
 
   const packOptions = [{ value: "ALL", label: "All packs" }, ...PACKS.filter((p) => p.id !== "rb1" && p.id !== "rb3" && (p.id !== "potw" || packUsedIn(openedCounts, collection, null, "potw"))).concat([FREE_PACK]).map((p) => ({ value: p.id, label: p.id === "potw" ? "Earlier Player of the Week cards (retired pack)" : p.name }))];
@@ -4135,7 +4213,7 @@ export default function GridironLegends() {
   const maxOpenQty = curPack.id === "free" || packPrice(curPack.id) <= 0 ? 1 : Math.max(0, Math.min(MULTI_MAX, Math.floor(balance / packPrice(curPack.id)), curPack.id === "season" ? seasonLeft : MULTI_MAX));
   const qty = Math.max(1, Math.min(openQty, Math.max(1, maxOpenQty)));
   const canBuyN = packReady && qty >= 1 && qty <= MULTI_MAX && balance >= packPrice(curPack.id) * qty && (curPack.id !== "season" || seasonLeft >= qty);
-  const multiTotal = multi.reduce((s, c) => s + sellVal(c), 0);
+  const multiTotal = sellTotal(multi);
   const savedText = savedAt ? (savedAt.manual ? "Saved ✓ at " : "Last saved ") + timeStr(savedAt.t) + (savedAt.manual ? "" : " (autosave on)") : "";
   const shake = fx && (fx.rarity === "super" || fx.rarity === "auto" || fx.rarity === "potw") ? (fx.rarity === "super" && !rm() ? "glBigShake 0.75s ease" : "glScreenShake 0.45s ease") : undefined;
 
@@ -4159,6 +4237,7 @@ export default function GridironLegends() {
       <div ref={tabsRef} className="gl-tabs" role="tablist" aria-label="Sections">
         {TABS.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className="gl-tab" onClick={() => pickTab(id)}>{label}</button>)}
       </div>
+      {boosts.coinSells > 0 ? <div data-gl-coin-boost-note="1" style={{ marginTop: 10, fontSize: 12, opacity: 0.85 }}>Card values include your active Coin Boost for the next {boosts.coinSells} non-chase {boosts.coinSells === 1 ? "sale" : "sales"}.</div> : null}
       {(tab === "store") ? (
       <>
       <Section heading="Store">
@@ -4287,15 +4366,15 @@ export default function GridironLegends() {
                 <span style={{ fontWeight: 700 }}>{chaseSlotPct(oddsFocus) === 0 ? (isRebirthPack(oddsFocus) && currentRebirth() < 3 ? "Unlocks at Rebirth 3" : "None") : formatPct(chaseSlotPct(oddsFocus))}</span>
               </div>
               <div data-gl-potw-odds="1" style={{ marginTop: 8, fontSize: 12, lineHeight: 1.45 }}>{potwOddsText(oddsFocus)}</div>
-              <div style={{ marginTop: 8, fontSize: 13, fontWeight: 700 }}>{oddsFocus === "free" ? <>Free · average card value {money(evOf("free"))}</> : <>Price {money(packPrice(oddsFocus))} · average card value {money(evOf(oddsFocus))} ({Math.round((evOf(oddsFocus) / packPrice(oddsFocus)) * 100)}% of price)</>}</div>
+              <div style={{ marginTop: 8, fontSize: 13, fontWeight: 700 }}>{oddsFocus === "free" ? <>Free · average card value {money(packSellAvg("free"))}</> : <>Price {money(packPrice(oddsFocus))} · average card value {money(packSellAvg(oddsFocus))} ({Math.round((packSellAvg(oddsFocus) / packPrice(oddsFocus)) * 100)}% of price)</>}</div>
               <div style={{ fontSize: 12, marginTop: 8, opacity: 0.75 }}>{isRebirthPack(oddsFocus) ? (() => {
                 const dyn = Math.min(10, dynastyTier(rebirth));
                 const pool = poolOf(oddsFocus);
-                const values = pool.map((pl) => cardVal({ uid: "odds", playerId: pl.id, rarity: "base", packId: oddsFocus, seq: 0, dyn }));
+                const values = pool.map((pl) => sellVal({ uid: "odds", playerId: pl.id, rarity: "base", packId: oddsFocus, seq: 0, dyn }));
                 const ones = pool.map((pl) => { const c: Card = { uid: "odds", playerId: pl.id, rarity: "super", packId: oddsFocus, seq: 0, dyn }; return c; });
-                const oneVals = ones.map((c) => cardVal(c));
-                return "Chance per pack. Each pack draws from the Dynasty player pool. The cheapest Base card is worth " + money(Math.min(...values)) + ". 1/1s are worth " + money(Math.min(...oneVals)) + " to " + money(Math.max(...oneVals)) + ". Your Rebirth sell bonus and any Coin Boost are added when you sell. Cards pulled before version 2.64.00 keep their previous values.";
-              })() : oddsFocus === "free" ? "Chance per pack. The Free Pack can pull any card obtainable in Standard, Rising Stars, Stars, Legends, and the current Season pack, including inserts, green Player of the Week cards, the 3 ★ POTW chase 1/1s, and this season's 3 ★ chase 1/1s. It cannot pull Boom or Bust cards. Mostly Base and Silver. Rookie Phenoms are a 0.01% sliver here (they mainly drop in Rising Stars). Card values match the source pack. Owned chase 1/1s cannot be pulled again." : <>Chance per pack. The cheapest card in this pack is worth {money(Math.min(...poolOf(oddsFocus).map((p) => valueOf(p, oddsFocus === "potw" ? "silver" : "base", oddsFocus))))}{oddsFocus === "potw" ? "." : " and every 1/1 is worth at least " + money(oddsFocus === "boom" ? BOOM_FLOOR.super : 1000) + "."} Card values swing widely: most pulls are worth less than the pack, and a rare hit is worth far more. {oddsFocus === "standard" ? "The Standard pack draws from every player in the set. Green Player of the Week cards drop here at " + formatPct(packTenths("standard", "potw") / 10) + ". Rookie Phenoms can drop in any pack at 0.01%; they are mainly found in Rising Stars (3%)." : oddsFocus === "potw" ? "Silver cards come from every player in the set; Player of the Week cards come from this season's weekly award winners. A small share of pulls are 1/1s (taken from Silver; the 25% POTW chance is unchanged), and some of those 1/1s are one of this pack's 3 ★ chase 1/1s. Rookie Phenoms can drop at 0.01%." : oddsFocus === "boom" ? "Boom or Bust draws from every player in the set. Base is the Bust, worth only a few coins. An Autograph or 1/1 is the Boom: every Auto is worth at least " + money(BOOM_FLOOR.auto) + " and every 1/1 at least " + money(BOOM_FLOOR.super) + ". A 1/1 here can also be one of the " + CHASE_IDS.size + " chase 1/1s. Green Player of the Week cards drop here at " + formatPct(packTenths("boom", "potw") / 10) + ". Rookie Phenoms can drop at 0.01%." : oddsFocus === "season" ? "The Season pack draws from this season's themed player list. Base cards drop at 34%, with the other rarities rebalanced around that. Its three seasonal ★ chase 1/1s are unique to this season and cannot be pulled after the season changes (cards you already pulled stay in your binder). Green Player of the Week cards drop here at " + formatPct(packTenths("season", "potw") / 10) + ". Rookie Phenoms can drop at 0.01%." : "Each pack draws only from its own player pool, never shared with the other packs, except Rookie Phenoms, which are always the top young Rising Stars players. Rising Stars has a 3% shot at a Rookie Phenom; every other pack has a 0.01% shot. The Stars pack has a 4% shot at Gridiron Kings and a 4% shot at Defensive Walls. Green Player of the Week cards drop here at " + formatPct(packTenths(oddsFocus, "potw") / 10) + "."}</>}</div>
+                const oneVals = ones.map((c) => sellVal(c));
+                return "Chance per pack. Each pack draws from the Dynasty player pool. The cheapest Base card is worth " + money(Math.min(...values)) + ". 1/1s are worth " + money(Math.min(...oneVals)) + " to " + money(Math.max(...oneVals)) + ". Values are what the cards sell for now, including any active Coin Boost. Cards pulled before version 2.64.00 keep their previous pricing.";
+              })() : oddsFocus === "free" ? "Chance per pack. The Free Pack can pull any card obtainable in Standard, Rising Stars, Stars, Legends, and the current Season pack, including inserts, green Player of the Week cards, the 3 ★ POTW chase 1/1s, and this season's 3 ★ chase 1/1s. It cannot pull Boom or Bust cards. Mostly Base and Silver. Rookie Phenoms are a 0.01% sliver here (they mainly drop in Rising Stars). Card values match the source pack. Owned chase 1/1s cannot be pulled again." : <>Chance per pack. The cheapest card in this pack is worth {money(Math.min(...poolOf(oddsFocus).map((p) => previewSell(p, oddsFocus === "potw" ? "silver" : "base", oddsFocus))))}{oddsFocus === "potw" ? "." : " and every 1/1 is worth at least " + money(Math.min(...poolOf(oddsFocus).concat(chaseDraw(oddsFocus)).map((p) => previewSell(p, "super", oddsFocus)))) + "."} Card values swing widely: most pulls are worth less than the pack, and a rare hit is worth far more. {oddsFocus === "standard" ? "The Standard pack draws from every player in the set. Green Player of the Week cards drop here at " + formatPct(packTenths("standard", "potw") / 10) + ". Rookie Phenoms can drop in any pack at 0.01%; they are mainly found in Rising Stars (3%)." : oddsFocus === "potw" ? "Silver cards come from every player in the set; Player of the Week cards come from this season's weekly award winners. A small share of pulls are 1/1s (taken from Silver; the 25% POTW chance is unchanged), and some of those 1/1s are one of this pack's 3 ★ chase 1/1s. Rookie Phenoms can drop at 0.01%." : oddsFocus === "boom" ? "Boom or Bust draws from every player in the set. Base is the Bust, worth only a few coins. An Autograph or 1/1 is the Boom: every Auto is worth at least " + money(Math.min(...poolOf("boom").map((p) => previewSell(p, "auto", "boom")))) + " and every 1/1 at least " + money(Math.min(...poolOf("boom").concat(chaseDraw("boom")).map((p) => previewSell(p, "super", "boom")))) + ". A 1/1 here can also be one of the " + CHASE_IDS.size + " chase 1/1s. Green Player of the Week cards drop here at " + formatPct(packTenths("boom", "potw") / 10) + ". Rookie Phenoms can drop at 0.01%." : oddsFocus === "season" ? "The Season pack draws from this season's themed player list. Base cards drop at 34%, with the other rarities rebalanced around that. Its three seasonal ★ chase 1/1s are unique to this season and cannot be pulled after the season changes (cards you already pulled stay in your binder). Green Player of the Week cards drop here at " + formatPct(packTenths("season", "potw") / 10) + ". Rookie Phenoms can drop at 0.01%." : "Each pack draws only from its own player pool, never shared with the other packs, except Rookie Phenoms, which are always the top young Rising Stars players. Rising Stars has a 3% shot at a Rookie Phenom; every other pack has a 0.01% shot. The Stars pack has a 4% shot at Gridiron Kings and a 4% shot at Defensive Walls. Green Player of the Week cards drop here at " + formatPct(packTenths(oddsFocus, "potw") / 10) + "."}</>}</div>
             </div>
           ) : null}
         </div>
@@ -4332,7 +4411,7 @@ export default function GridironLegends() {
                 </div>
               ) : null}
               {reveal.flipped && isBust(reveal) ? <div style={{ position: "relative", zIndex: 2, textAlign: "center", marginTop: 6, fontSize: 11, fontWeight: 700, letterSpacing: 3, textTransform: "uppercase", opacity: 0.5 }}>Bust</div> : null}
-              {reveal.flipped ? <div style={{ position: "relative", zIndex: 2, textAlign: "center", marginTop: 8, fontSize: 12, fontWeight: 600, color: theme.text.secondary }}>Value {money(cardVal(reveal))}<MarketTag name={playerOf(reveal.playerId).name} /> · {chanceText(reveal)}</div> : null}
+              {reveal.flipped ? <div style={{ position: "relative", zIndex: 2, textAlign: "center", marginTop: 8, fontSize: 12, fontWeight: 600, color: theme.text.secondary }}>Value {money(sellVal(reveal))}<MarketTag name={playerOf(reveal.playerId).name} /> · {chanceText(reveal)}</div> : null}
               <div style={{ position: "relative", zIndex: 2, display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12, justifyContent: "center" }}>
                 {reveal.flipped ? <div style={{ display: "flex", gap: 8, justifyContent: "center", width: "100%", flexWrap: "wrap" }}><Button label="✓ Keep" variant="primary" onClick={keepRevealed} /><Button label={(confirmSell === "rev" ? "Confirm sell · " : "Sell · ") + money(sellVal(reveal)) + (marketTag(playerOf(reveal.playerId).name) ? " " + marketTag(playerOf(reveal.playerId).name) : "")} onClick={() => { if (confirmSell !== "rev") { setConfirmSell("rev"); return; } sellRevealed(); }} /></div> : null}
                 {packId !== "free" ? <Button label="Open another" onClick={() => backToStore(true)} disabled={opening} /> : null}
@@ -4414,10 +4493,8 @@ export default function GridironLegends() {
             <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}><Button label={confirmRebirth ? "Confirm Rebirth · pay " + money(rebirthCost) + ", keep leftover (min " + money(START_BAL) + "), cards kept" : "Rebirth · " + money(rebirthCost)} variant="primary" onClick={doRebirth} disabled={opening || !canRebirth} />{confirmRebirth ? <Button label="Cancel" onClick={() => setConfirmRebirth(false)} /> : null}{!canRebirth ? <span style={{ fontSize: 12, opacity: 0.75 }}>Need {money(rebirthShort)} coins</span> : null}</div>
             {(() => {
               const nx = rebirth + 1;
-              const pct = (n: number): string => "+" + Math.round(rebirthSellBonus(n) * 100) + "%";
               const dyn = (n: number): string => n < 1 ? "Locked (unlocks at Rebirth 1)" : "Tier " + dynastyTier(n) + " · " + dynastyMinOvr(n) + "+ overall " + dynastyPoolName(n) + " · 1/1 odds " + formatPct(dynastyTenths(n).super / 10);
               const rows: [string, string, string][] = [
-                ["Sell value bonus", pct(rebirth), pct(nx)],
                 ["Free Pack cooldown", cooldownText(freeCooldownMs(rebirth)), cooldownText(freeCooldownMs(nx))],
                 ["Season Packs per day", String(SEASON_DAILY_LIMIT + rebirthSeasonBonus(rebirth)), String(SEASON_DAILY_LIMIT + rebirthSeasonBonus(nx))],
                 ["Dynasty Pack", dyn(rebirth), dyn(nx)],
@@ -4437,7 +4514,7 @@ export default function GridironLegends() {
                     ])}
                   </div>
                   <div style={{ marginTop: 8, fontSize: 12 }}><b style={{ color: "#ffe27a" }}>🎁 Rebirth {nx} bundle:</b> {bundleText(rebirthBundle(nx))}. Boosts stack on top of any you already have.</div>
-                  <div style={{ marginTop: 4, fontSize: 11, opacity: 0.75 }}>Perks are permanent and grow with every Rebirth. Sell bonus caps at +50%, the Free Pack cooldown stops at 2:00, and the Dynasty Pack reaches its best odds at Rebirth 10.</div>
+                  <div style={{ marginTop: 4, fontSize: 11, opacity: 0.75 }}>Perks are permanent and grow with every Rebirth. The Free Pack cooldown stops at 2:00, and the Dynasty Pack reaches its best odds at Rebirth 10.</div>
                 </div>
               );
             })()}
@@ -4513,8 +4590,8 @@ export default function GridironLegends() {
         <div style={{ margin: "8px 0 14px", padding: "12px 14px", borderRadius: 12, background: "rgba(40,16,70,0.35)", border: "1px solid rgba(226,200,255,0.35)" }}>
           <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 8 }}>Records & Rebirth</div>
           <Metrics metrics={[
-            { value: bestPull ? money(bestPull.value) : "—", label: "Best Pull", detail: bestPull ? bestPull.name + " · " + RB[bestPull.rarity].name + " · " + packOf(bestPull.packId).name.replace(" Pack", "") + (bestPull.date ? " · " + bestPull.date : "") : "Open a pack to set your first best pull" },
-            { value: money(bestCollection), label: "Best Collection", detail: "Peak binder value · now " + money(binderValue) },
+            { value: bestPull ? money(shownBestPull) : "—", label: "Best Pull", detail: bestPull ? bestPull.name + " · " + RB[bestPull.rarity].name + " · " + packOf(bestPull.packId).name.replace(" Pack", "") + (bestPull.date ? " · " + bestPull.date : "") : "Open a pack to set your first best pull" },
+            { value: money(Math.max(bestCollection, binderValue)), label: "Best Collection", detail: "Peak binder value · now " + money(binderValue) },
             { value: String(rebirth), label: "Rebirths", detail: "Next costs " + money(rebirthCost) + (canRebirth ? " · ready" : "") },
           ]} />
         </div>
@@ -4579,7 +4656,17 @@ export default function GridironLegends() {
                           <div key={u.card.playerId + "|" + u.card.rarity + "|" + sourceOf(u.card)} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", padding: "7px 9px", borderRadius: 9, background: "rgba(0,0,0,0.38)", border: "1px solid rgba(255,255,255,0.12)", fontSize: 12 }}>
                             <div>
                               <div style={{ fontWeight: 800 }}>{pl.name} <span style={{ opacity: 0.75, fontWeight: 600 }}>({PB[sourceOf(u.card)].name.replace(" Pack", "")})</span></div>
-                              <div style={{ fontSize: 11, opacity: 0.85 }}>{u.info.need}× {RB[u.card.rarity].short} (have {u.count}) → 1× {RB[u.info.to].name} · worth {money(u.info.nextVal)}{u.info.fee > 0 ? " · fee " + money(u.info.fee) : " · Free"}</div>
+                              <div style={{ fontSize: 11, opacity: 0.85 }}>{u.info.need}× {RB[u.card.rarity].short} (have {u.count}) → 1× {RB[u.info.to].name} · worth {money((() => {
+                                const copies = collection.filter((c) => c.playerId === u.card.playerId && c.rarity === u.card.rarity && sourceOf(c) === sourceOf(u.card) && !isChaseCard(c));
+                                const used = copies.slice(0, u.info.need);
+                                const upgraded: Card = { ...u.card, rarity: u.info.to };
+                                if (isRebirthPack(sourceOf(u.card))) {
+                                  const marked = u.card.dyn ?? used.find((c) => c.dyn !== undefined)?.dyn;
+                                  if (used.every((c) => c.dyn === undefined)) delete upgraded.dyn;
+                                  else if (marked !== undefined) upgraded.dyn = marked;
+                                }
+                                return sellVal(upgraded);
+                              })())}{u.info.fee > 0 ? " · fee " + money(u.info.fee) : " · Free"}</div>
                             </div>
                             <Button label={u.info.fee > 0 ? "Upgrade · " + money(u.info.fee) : "Upgrade"} variant="primary" disabled={!afford} onClick={() => upgradeCard(u.card)} />
                           </div>
@@ -4690,7 +4777,7 @@ export default function GridironLegends() {
                         <div style={{ fontSize: 12, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.name}</div>
                         <div style={{ fontSize: 11, opacity: 0.8 }}>{RB[it.card.rarity].short} · {new Set(it.copies.map((c) => sourceOf(c))).size > 1 ? "Mixed packs" : PB[sourceOf(it.card)].name.replace(" Pack", "")}</div>
                         <div style={{ fontSize: 11, fontWeight: 700, marginTop: 3, display: "flex", justifyContent: "space-between", gap: 4 }}>
-                          <span>{money(cardVal(it.card))}<MarketTag name={pl.name} /></span>
+                          <span>{money(sellVal(it.card))}<MarketTag name={pl.name} /></span>
                           <span style={{ color: it.count <= 1 ? "#fca5a5" : "#ffe27a" }}>{it.count <= 1 ? "Last copy" : "×" + it.count}</span>
                         </div>
                         {dailyKeys.has(it.key) && betterIds.has(it.card.playerId) ? <div data-gl-better="1" style={{ display: "inline-block", marginTop: 4, fontSize: 10, fontWeight: 900, padding: "2px 7px", borderRadius: 999, background: "linear-gradient(180deg, #ffe27a, #d4a72c)", color: "#1a1200" }}>★ Better deals{projectedPct(playerOf(it.card.playerId).name) > 0 ? " · ▲" + Math.round(projectedPct(playerOf(it.card.playerId).name)) + "%" : ""}</div> : null}
@@ -4703,7 +4790,7 @@ export default function GridironLegends() {
                 <div style={{ padding: "12px 14px", borderRadius: 14, background: "rgba(246,209,96,0.07)", border: "1px solid rgba(246,209,96,0.45)" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
                     <div>
-                      <div style={{ fontSize: 13, fontWeight: 800, color: "#ffe27a" }}>2. Collector's offers for {playerOf(active.card.playerId).name} ({RB[active.card.rarity].short} · {money(cardVal(active.card))})</div>
+                      <div style={{ fontSize: 13, fontWeight: 800, color: "#ffe27a" }}>2. Collector's offers for {playerOf(active.card.playerId).name} ({RB[active.card.rarity].short} · {money(sellVal(active.card))})</div>
                       {active.count <= 1 ? <div style={{ fontSize: 11, color: "#fca5a5", marginTop: 2 }}>⚠️ This is your last copy — trading it requires confirmation.</div> : null}
                       {activeBetter ? <div data-gl-better-note="1" style={{ fontSize: 11, color: "#ffe27a", marginTop: 3 }}>{dealsLeft > 0 ? "★ Projected to rise ▲" + Math.round(activeProj) + "% · the Collector pays more for this player. Good deal offers are worth more than your card." : "★ Projected to rise, but you already made today's Good deal trade. Better deals return tomorrow."}</div> : null}
                     </div>
@@ -4716,7 +4803,7 @@ export default function GridironLegends() {
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
                         {Array.from(copyOptions.values()).map((o) => {
                           const chosen = sourceOf(o.card) === sourceOf(active.card);
-                          return <button key={o.key} data-gl-copy-choice={sourceOf(o.card)} type="button" aria-pressed={chosen} onClick={() => { setTradeCopy(o.key); setConfirmLastTrade(""); }} style={{ padding: "5px 8px", borderRadius: 8, border: chosen ? "1px solid #ffe27a" : "1px solid rgba(255,255,255,0.2)", background: chosen ? "rgba(246,209,96,0.16)" : "rgba(0,0,0,0.4)", color: "#eef7fb", cursor: "pointer", fontSize: 11 }}>{PB[sourceOf(o.card)].name.replace(" Pack", "")} · {money(cardVal(o.card))} · ×{o.count}</button>;
+                          return <button key={o.key} data-gl-copy-choice={sourceOf(o.card)} type="button" aria-pressed={chosen} onClick={() => { setTradeCopy(o.key); setConfirmLastTrade(""); }} style={{ padding: "5px 8px", borderRadius: 8, border: chosen ? "1px solid #ffe27a" : "1px solid rgba(255,255,255,0.2)", background: chosen ? "rgba(246,209,96,0.16)" : "rgba(0,0,0,0.4)", color: "#eef7fb", cursor: "pointer", fontSize: 11 }}>{PB[sourceOf(o.card)].name.replace(" Pack", "")} · {money(sellVal(o.card))} · ×{o.count}</button>;
                         })}
                       </div>
                     </> : null}
@@ -4733,8 +4820,8 @@ export default function GridironLegends() {
                             <div>
                               <div style={{ fontSize: 13, fontWeight: 800 }}>{pl.name} {isNew ? <span style={{ fontSize: 10, padding: "2px 6px", borderRadius: 999, background: "rgba(31,157,85,0.28)", color: "#86efac", marginLeft: 4 }}>New player</span> : null}</div>
                               <div style={{ fontSize: 11, opacity: 0.8 }}>{pl.team.name} · {pl.pos} · {RB[of.rarity].name} · {PB[of.packId].name}</div>
-                              <div style={{ fontSize: 12, fontWeight: 700, marginTop: 2 }}>Market value {money(cardVal(of))}<MarketTag name={pl.name} /></div>
-                              {cardVal(of) > cardVal(active.card) ? <div data-gl-good-deal="1" style={{ display: "inline-block", marginTop: 4, fontSize: 11, fontWeight: 900, padding: "2px 8px", borderRadius: 999, background: "linear-gradient(180deg, #ffe27a, #d4a72c)", color: "#1a1200" }}>★ Good deal · +{money(cardVal(of) - cardVal(active.card))} (+{Math.round((cardVal(of) / cardVal(active.card) - 1) * 100)}%)</div> : null}
+                              <div style={{ fontSize: 12, fontWeight: 700, marginTop: 2 }}>Sell value {money(sellVal(of))}<MarketTag name={pl.name} /></div>
+                              {cardVal(of) > cardVal(active.card) ? <div data-gl-good-deal="1" style={{ display: "inline-block", marginTop: 4, fontSize: 11, fontWeight: 900, padding: "2px 8px", borderRadius: 999, background: "linear-gradient(180deg, #ffe27a, #d4a72c)", color: "#1a1200" }}>★ Good deal · +{money(Math.max(0, sellVal(of) - sellVal(active.card)))} (+{Math.round((sellVal(of) / sellVal(active.card) - 1) * 100)}%)</div> : null}
                             </div>
                             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                               <Button label={asking ? "Confirm last-copy trade" : "Trade"} variant="primary" onClick={() => executeTrade(active.card, of)} />
@@ -4787,6 +4874,10 @@ export default function GridironLegends() {
                           <div style={{ fontSize: 12, marginTop: 3, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
                             <span style={{ color: isUp ? "#4ade80" : "#f87171", fontWeight: 900, fontSize: 15 }}>{isUp ? "▲" + mv.pct + "%" : "▼" + Math.abs(mv.pct) + "%"}</span>
                             <span style={{ opacity: owned ? 0.95 : 0.65, fontWeight: 700 }}>{owned ? "✓ You own " + owned : "Not owned"}</span>
+                          </div>
+                          <div data-gl-mover-value="1" style={{ fontSize: 12, marginTop: 3 }}>
+                            Base card value {money(previewSell(mv.player, "base", mv.player.packId))}
+                            {owned > 0 ? " · Your cards " + money(sellTotal(collection.filter((c) => playerOf(c.playerId).name === mv.player.name))) : ""}
                           </div>
                         </div>
                       </div>
