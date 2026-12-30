@@ -47,7 +47,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.62.00"; // visible version label
+const VERSION = "2.63.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -871,15 +871,22 @@ function projectedPct(name: string): number {
 function dealCapMult(proj: number): number {
   return Math.min(DEAL_MAX_MULT, 1.1 + Math.max(0, proj) / 25);
 }
-interface TradeStack { key: string; card: Card; count: number }
-function tradeStacks(collection: Card[], mode: "dup" | "all"): TradeStack[] {
+interface TradeStack { key: string; card: Card; count: number; copies: Card[] }
+// 2.63.00: a duplicate is the same card as in Collection: same player card and same rarity, whichever pack each copy came from.
+const tradeCardKey = (c: Card): string => c.playerId + "|" + c.rarity;
+const isTradeable = (c: Card): boolean => c.rarity !== "super" && !isChaseCard(c);
+function tradeDailyPicks(collection: Card[], mode: "dup" | "all"): { daily: TradeStack[]; rest: TradeStack[] } {
   const map = new Map<string, TradeStack>();
   for (const c of collection) {
-    if (c.rarity === "super" || isChaseCard(c)) continue;
-    const key = c.playerId + "|" + c.rarity + "|" + sourceOf(c);
+    if (!isTradeable(c)) continue;
+    const key = tradeCardKey(c);
     const prev = map.get(key);
-    if (prev) prev.count += 1;
-    else map.set(key, { key, card: c, count: 1 });
+    if (prev) {
+      prev.count += 1;
+      prev.copies.push(c);
+      // Offer the lowest-valued copy by default so more valuable copies stay in the Collection.
+      if (cardVal(c) < cardVal(prev.card)) prev.card = c;
+    } else map.set(key, { key, card: c, count: 1, copies: [c] });
   }
   const allStacks = Array.from(map.values()).sort((a, b) => b.count - a.count || cardVal(b.card) - cardVal(a.card));
   const modeList = mode === "dup" ? allStacks.filter((x) => x.count >= 2) : allStacks;
@@ -888,13 +895,28 @@ function tradeStacks(collection: Card[], mode: "dup" | "all"): TradeStack[] {
   const playerStacks = Array.from(byPlayer.values());
   const daySeed = localDay() + "|" + mode;
   const want = 2 + (hashStr("trade-count|" + daySeed) % 3);
-  return playerStacks.length <= 2 ? playerStacks : playerStacks
+  const daily = playerStacks.length <= 2 ? playerStacks : playerStacks
     .slice()
     .sort((a, b) => hashStr(daySeed + "|" + a.card.playerId) - hashStr(daySeed + "|" + b.card.playerId) || (a.key < b.key ? -1 : 1))
     .slice(0, Math.min(4, want, playerStacks.length))
     .sort((a, b) => b.count - a.count || cardVal(b.card) - cardVal(a.card));
+  const picked = new Set(daily.map((x) => x.key));
+  return { daily, rest: mode === "dup" ? modeList.filter((x) => !picked.has(x.key)) : [] };
 }
-const tradeListedCards = (collection: Card[], mode: "dup" | "all"): Card[] => tradeStacks(collection, mode).map((x) => x.card);
+function tradeStacks(collection: Card[], mode: "dup" | "all"): TradeStack[] {
+  const { daily, rest } = tradeDailyPicks(collection, mode);
+  return daily.concat(rest);
+}
+const tradeListedCards = (collection: Card[], mode: "dup" | "all"): Card[] => tradeDailyPicks(collection, mode).daily.map((x) => x.card);
+function excludedDuplicateNames(collection: Card[]): string[] {
+  const map = new Map<string, Card[]>();
+  for (const c of collection) {
+    if (isTradeable(c)) continue;
+    const key = (isChaseCard(c) ? "chase|" : "one|") + tradeCardKey(c);
+    map.set(key, (map.get(key) ?? []).concat([c]));
+  }
+  return Array.from(map.values()).filter((cs) => cs.length >= 2).map((cs) => playerOf((cs[0] as Card).playerId).name);
+}
 
 function betterDealIds(listed: Card[], day: string, mode: string): Set<string> {
   const up = listed.map((c) => ({ id: c.playerId, proj: projectedPct(playerOf(c.playerId).name) })).filter((x) => x.proj > 0.5);
@@ -2923,6 +2945,7 @@ export default function GridironLegends() {
   const [moversTab, setMoversTab] = useState<"up" | "down">("up");
   const [tradeMode, setTradeMode] = useState<"dup" | "all">("dup");
   const [tradeKey, setTradeKey] = useState("");
+  const [tradeCopy, setTradeCopy] = useState("");
   const [tradeSeed, setTradeSeed] = useState(0);
   const [confirmLastTrade, setConfirmLastTrade] = useState("");
   const [confirmRebirth, setConfirmRebirth] = useState(false);
@@ -3611,18 +3634,18 @@ export default function GridironLegends() {
   const executeTrade = (offered: Card, receive: Card): void => {
     if (offered.rarity === "super" || isChaseCard(offered) || receive.rarity === "super" || isChaseCard(receive)) return;
     const srcPk = sourceOf(offered);
-    const copies = latestRef.current.collection.filter((c) => c.playerId === offered.playerId && c.rarity === offered.rarity && sourceOf(c) === srcPk && !isChaseCard(c));
-    if (copies.length === 0) { setConfirmLastTrade(""); return; }
-    const key = offered.playerId + "|" + offered.rarity + "|" + srcPk + "->" + receive.playerId + "|" + receive.rarity + "|" + receive.packId;
+    const copies = latestRef.current.collection.filter((c) => tradeCardKey(c) === tradeCardKey(offered) && isTradeable(c));
+    const give = copies.find((c) => c.uid === offered.uid);
+    if (!give) { setConfirmLastTrade(""); return; }
+    const key = tradeCardKey(offered) + "|" + srcPk + "->" + receive.playerId + "|" + receive.rarity + "|" + receive.packId;
     if (copies.length <= 1 && confirmLastTrade !== key) { setConfirmLastTrade(key); return; }
-    const give = copies[0] as Card;
     // 2.58.00: only accept a card the Collector is actually offering for this card right now.
     const day = localDay();
     const offerSeed = hashStr(day) + tradeSeed;
     const ownedNow = new Set(latestRef.current.collection.map((c) => c.playerId));
     const listed = tradeListedCards(latestRef.current.collection, tradeMode);
     const betterIds = betterDealIds(listed, day, tradeMode);
-    const isBetterPlayer = betterIds.has(give.playerId) && listed.some((c) => c.playerId === give.playerId && c.rarity === give.rarity && sourceOf(c) === srcPk);
+    const isBetterPlayer = betterIds.has(give.playerId) && listed.some((c) => tradeCardKey(c) === tradeCardKey(give));
     const betterOpen = isBetterPlayer && betterDealsUsedToday(latestRef.current.meta, day) < BETTER_DEALS_PER_DAY;
     const shown = betterOpen ? betterOffers(give, ownedNow, latestRef.current.rebirth, offerSeed, dealCapMult(projectedPct(playerOf(give.playerId).name))) : collectorOffers(give, ownedNow, latestRef.current.rebirth, offerSeed);
     if (!shown.some((o) => o.playerId === receive.playerId && o.rarity === receive.rarity && o.packId === receive.packId)) return;
@@ -4463,43 +4486,74 @@ export default function GridironLegends() {
       {(tab === "trade") ? (
       <Section heading="Trade with the Collector">
         <Text>Swap duplicate cards for players you need. Most offers are matched to current market prices. 1/1s and chase cards can't be traded.</Text>
-        <Text>The Collector looks at 2 to 4 of your players at a time and picks different players each day.</Text>
+        <Text>Duplicates lists every tradeable card you own more than once in Collection: the same card and rarity, from any pack. The Collector picks 2 to 4 players each day for possible Good deals. Your other duplicates can still be traded for regular offers.</Text>
         <Text>Based on recent price trends, the Collector pays more for players projected to go up: some of today's players get <b>Good deal</b> offers worth more than the card you trade, from a little more to as much as double. You can make one Good deal trade per day.</Text>
         <div className="gl-ach-slide" role="tablist" aria-label="Trade card filter">
           <button type="button" role="tab" aria-selected={tradeMode === "dup"} className="gl-ach-btn" onClick={() => { setTradeMode("dup"); setConfirmLastTrade(""); }}>Duplicates (2+)</button>
           <button type="button" role="tab" aria-selected={tradeMode === "all"} className="gl-ach-btn" onClick={() => { setTradeMode("all"); setConfirmLastTrade(""); }}>All tradeable</button>
         </div>
         {(() => {
-          const list = tradeStacks(collection, tradeMode);
-const active = list.find((x) => x.key === tradeKey) ?? list[0] ?? null;
+          const { daily, rest } = tradeDailyPicks(collection, tradeMode);
+          const list = daily.concat(rest);
+          const selected = list.find((x) => x.key === tradeKey) ?? list[0] ?? null;
+          const copyOptions = new Map<string, { key: string; card: Card; count: number }>();
+          if (selected) {
+            const sorted = selected.copies.slice().sort((a, b) => cardVal(a) - cardVal(b));
+            for (const c of sorted) {
+              const k = tradeCardKey(c) + "|" + sourceOf(c);
+              const prev = copyOptions.get(k);
+              if (prev) prev.count += 1;
+              else copyOptions.set(k, { key: k, card: c, count: 1 });
+            }
+          }
+          const active = selected ? { ...selected, card: copyOptions.get(tradeCopy)?.card ?? selected.card } : null;
           const ownedIds = new Set(collection.map((c) => c.playerId));
+          const excluded = tradeMode === "dup" ? excludedDuplicateNames(collection) : [];
+          const excludedNote = excluded.length > 0 ? <div data-gl-trade-excluded="1" style={{ padding: "12px 14px", borderRadius: 12, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.12)", fontSize: 13, marginTop: list.length === 0 ? 8 : 0 }}>You also own duplicate 1/1s or chase cards ({excluded.join(", ")}). These can't be traded and stay in your Collection.</div> : null;
           if (list.length === 0) {
-            return <div style={{ padding: "12px 14px", borderRadius: 12, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.12)", fontSize: 13 }}>{tradeMode === "dup" ? "No duplicate cards right now. Open packs to collect duplicates, or switch to All tradeable (last-copy trades ask to confirm)." : "No tradeable cards in your binder yet. Open a pack in the Store first."}</div>;
+            const names = new Set<string>();
+            let mixedVersions = false;
+            for (const c of collection) {
+              if (!isTradeable(c)) continue;
+              const n = playerOf(c.playerId).name;
+              if (names.has(n)) mixedVersions = true;
+              names.add(n);
+            }
+            const empty = tradeMode !== "dup" ? "No tradeable cards in your binder yet. Open a pack in the Store first."
+              : excluded.length > 0 ? "No tradeable duplicate cards right now."
+              : "No duplicate cards right now. Open packs to collect duplicates, or switch to All tradeable (last-copy trades ask to confirm).";
+            return <>
+              <div data-gl-trade-empty="1" style={{ padding: "12px 14px", borderRadius: 12, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.12)", fontSize: 13 }}>{empty}{tradeMode === "dup" && mixedVersions ? " You own some players in different rarities or versions. As in Collection, these are separate cards, so they only count as duplicates when you own that same card more than once." : ""}</div>
+              {excludedNote}
+            </>;
           }
           const dealDay = localDay();
-          const betterIds = betterDealIds(list.map((x) => x.card), dealDay, tradeMode);
+          const betterIds = betterDealIds(daily.map((x) => x.card), dealDay, tradeMode);
+          const dailyKeys = new Set(daily.map((x) => x.key));
           const dealsLeft = Math.max(0, BETTER_DEALS_PER_DAY - betterDealsUsedToday(meta, dealDay));
-          const activeBetter = !!active && betterIds.has(active.card.playerId);
+          const activeBetter = !!active && dailyKeys.has(active.key) && betterIds.has(active.card.playerId);
           const offerSeed = hashStr(dealDay) + tradeSeed;
           const activeProj = active ? projectedPct(playerOf(active.card.playerId).name) : 0;
           const offers = active ? (activeBetter && dealsLeft > 0 ? betterOffers(active.card, ownedIds, rebirth, offerSeed, dealCapMult(activeProj)) : collectorOffers(active.card, ownedIds, rebirth, offerSeed)) : [];
           return (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <div>
-                <div style={{ fontSize: 12, fontWeight: 800, opacity: 0.85, marginBottom: 6 }}>1. Pick a card to offer (the Collector wants {list.length} of your {tradeMode === "dup" ? "duplicate " : ""}players today)</div>
+                <div data-gl-trade-summary="1" style={{ fontSize: 12, fontWeight: 800, opacity: 0.85, marginBottom: 6 }}>{tradeMode === "dup"
+                  ? "1. Pick a card to offer — all " + list.length + " of your duplicate " + (list.length === 1 ? "card is" : "cards are") + " shown and can be traded" + (rest.length > 0 ? ". The first " + daily.length + (daily.length === 1 ? " is" : " are") + " today's picks for possible Good deals." : ".")
+                  : "1. Pick a card to offer (the Collector shows " + list.length + " of your players today; All tradeable changes each day. Duplicates lists all of your duplicate cards.)"}</div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 8, maxHeight: 240, overflowY: "auto", padding: 2 }}>
                   {list.map((it) => {
                     const pl = playerOf(it.card.playerId);
                     const sel = active?.key === it.key;
                     return (
-                      <button key={it.key} type="button" onClick={() => { setTradeKey(it.key); setConfirmLastTrade(""); }} style={{ textAlign: "left", appearance: "none", padding: "8px 10px", borderRadius: 10, border: sel ? "2px solid #ffe27a" : "1px solid rgba(255,255,255,0.16)", background: sel ? "rgba(246,209,96,0.16)" : "rgba(0,0,0,0.4)", color: "#eef7fb", cursor: "pointer", font: "inherit" }}>
+                      <button key={it.key} data-gl-trade-card={it.key} type="button" onClick={() => { setTradeKey(it.key); setTradeCopy(""); setConfirmLastTrade(""); }} style={{ textAlign: "left", appearance: "none", padding: "8px 10px", borderRadius: 10, border: sel ? "2px solid #ffe27a" : "1px solid rgba(255,255,255,0.16)", background: sel ? "rgba(246,209,96,0.16)" : "rgba(0,0,0,0.4)", color: "#eef7fb", cursor: "pointer", font: "inherit" }}>
                         <div style={{ fontSize: 12, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.name}</div>
-                        <div style={{ fontSize: 11, opacity: 0.8 }}>{RB[it.card.rarity].short} · {PB[sourceOf(it.card)].name.replace(" Pack", "")}</div>
+                        <div style={{ fontSize: 11, opacity: 0.8 }}>{RB[it.card.rarity].short} · {new Set(it.copies.map((c) => sourceOf(c))).size > 1 ? "Mixed packs" : PB[sourceOf(it.card)].name.replace(" Pack", "")}</div>
                         <div style={{ fontSize: 11, fontWeight: 700, marginTop: 3, display: "flex", justifyContent: "space-between", gap: 4 }}>
                           <span>{money(cardVal(it.card))}<MarketTag name={pl.name} /></span>
                           <span style={{ color: it.count <= 1 ? "#fca5a5" : "#ffe27a" }}>{it.count <= 1 ? "Last copy" : "×" + it.count}</span>
                         </div>
-                        {betterIds.has(it.card.playerId) ? <div data-gl-better="1" style={{ display: "inline-block", marginTop: 4, fontSize: 10, fontWeight: 900, padding: "2px 7px", borderRadius: 999, background: "linear-gradient(180deg, #ffe27a, #d4a72c)", color: "#1a1200" }}>★ Better deals{projectedPct(playerOf(it.card.playerId).name) > 0 ? " · ▲" + Math.round(projectedPct(playerOf(it.card.playerId).name)) + "%" : ""}</div> : null}
+                        {dailyKeys.has(it.key) && betterIds.has(it.card.playerId) ? <div data-gl-better="1" style={{ display: "inline-block", marginTop: 4, fontSize: 10, fontWeight: 900, padding: "2px 7px", borderRadius: 999, background: "linear-gradient(180deg, #ffe27a, #d4a72c)", color: "#1a1200" }}>★ Better deals{projectedPct(playerOf(it.card.playerId).name) > 0 ? " · ▲" + Math.round(projectedPct(playerOf(it.card.playerId).name)) + "%" : ""}</div> : null}
                       </button>
                     );
                   })}
@@ -4515,12 +4569,24 @@ const active = list.find((x) => x.key === tradeKey) ?? list[0] ?? null;
                     </div>
                     <Button label="New offers" onClick={() => { setTradeSeed((n) => n + 1); setConfirmLastTrade(""); }} />
                   </div>
+                  <div data-gl-trade-copy="1" style={{ fontSize: 11, marginBottom: 8 }}>
+                    You are offering the copy from {PB[sourceOf(active.card)].name}.
+                    {copyOptions.size > 1 ? <>
+                      {" "}Your copies came from different packs and can have different values. Choose which copy to trade:
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
+                        {Array.from(copyOptions.values()).map((o) => {
+                          const chosen = sourceOf(o.card) === sourceOf(active.card);
+                          return <button key={o.key} data-gl-copy-choice={sourceOf(o.card)} type="button" aria-pressed={chosen} onClick={() => { setTradeCopy(o.key); setConfirmLastTrade(""); }} style={{ padding: "5px 8px", borderRadius: 8, border: chosen ? "1px solid #ffe27a" : "1px solid rgba(255,255,255,0.2)", background: chosen ? "rgba(246,209,96,0.16)" : "rgba(0,0,0,0.4)", color: "#eef7fb", cursor: "pointer", fontSize: 11 }}>{PB[sourceOf(o.card)].name.replace(" Pack", "")} · {money(cardVal(o.card))} · ×{o.count}</button>;
+                        })}
+                      </div>
+                    </> : null}
+                  </div>
                   {offers.length === 0 ? <div style={{ fontSize: 12, opacity: 0.8 }}>No fair offers available for this card right now.</div> : (
                     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                       {offers.map((of) => {
                         const pl = playerOf(of.playerId);
                         const isNew = !ownedIds.has(of.playerId);
-                        const cKey = active.key + "->" + of.playerId + "|" + of.rarity + "|" + of.packId;
+                        const cKey = active.key + "|" + sourceOf(active.card) + "->" + of.playerId + "|" + of.rarity + "|" + of.packId;
                         const asking = confirmLastTrade === cKey;
                         return (
                           <div key={of.uid} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", padding: "9px 11px", borderRadius: 10, background: "rgba(0,0,0,0.45)", border: "1px solid rgba(255,255,255,0.14)" }}>
@@ -4541,6 +4607,7 @@ const active = list.find((x) => x.key === tradeKey) ?? list[0] ?? null;
                   )}
                 </div>
               ) : null}
+              {excludedNote}
             </div>
           );
         })()}
