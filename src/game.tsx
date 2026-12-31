@@ -938,9 +938,9 @@ function PlayerPhoto(p: { player: Player; size?: number }): ReactNode {
 
 // ---- Card upgrades (2.54.00): combine duplicates into the next rarity, never into 1/1s or chases ----
 const UPGRADE_STEP: Partial<Record<RarityId, { to: RarityId; need: number }>> = {
-  base: { to: "silver", need: 3 },
-  silver: { to: "gold", need: 4 },
-  gold: { to: "auto", need: 5 },
+  base: { to: "silver", need: 2 },
+  silver: { to: "gold", need: 2 },
+  gold: { to: "auto", need: 2 },
 };
 function upgradeInfoOf(c: Card): { to: RarityId; need: number; fee: number; curVal: number; nextVal: number } | null {
   if (isChaseCard(c) || c.rarity === "super") return null;
@@ -4873,7 +4873,7 @@ export default function GridironLegends() {
               return (
                 <div id="gl-card-upgrades" data-gl-ascension-highlight={ascensionHi ? "1" : undefined} style={{ margin: "10px 0 14px", padding: "10px 12px", borderRadius: 12, background: "rgba(246,209,96,0.07)", border: "1px solid rgba(246,209,96,0.38)", scrollMarginTop: 12 }}>
                   <div style={{ fontSize: 13, fontWeight: 800, color: "#ffe27a" }}>⬆️ Ascension ({ready.length} ready)</div>
-                  <div style={{ fontSize: 11, opacity: 0.85, marginTop: 2 }}>Combine copies of the same player and rarity from the same pack: 3× Base → 1× Silver, 4× Silver → 1× Gold, 5× Gold → 1× Autograph. Use the Ascend button under a card with duplicates or in the list below. Autograph is the highest Ascension rarity. Chase cards, 1/1s and special inserts can't ascend, and Ascension never creates 1/1s. If the ascended card would be worth more than the copies used, you pay a fee.</div>
+                  <div style={{ fontSize: 11, opacity: 0.85, marginTop: 2 }}>Combine copies of the same player and rarity from the same pack: 2× Base → 1× Silver, 2× Silver → 1× Gold, 2× Gold → 1× Autograph. Use the Ascend button under a card with duplicates or in the list below. Autograph is the highest Ascension rarity. Chase cards, 1/1s and special inserts can't ascend, and Ascension never creates 1/1s. If the ascended card would be worth more than the copies used, you pay a fee.</div>
                   {ready.length > 0 ? (
                     <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
                       {ready.slice(0, 8).map((u) => {
@@ -4940,7 +4940,7 @@ export default function GridironLegends() {
           <button type="button" role="tab" aria-selected={tradeMode === "all"} className="gl-ach-btn" onClick={() => { setTradeMode("all"); setConfirmLastTrade(""); }}>All tradeable</button>
         </div>
         {tradeMode === "dup" ? <div data-gl-trade-upgrade="1" style={{ margin: "10px 0", padding: "10px 12px", borderRadius: 12, background: "rgba(246,209,96,0.07)", border: "1px solid rgba(246,209,96,0.38)", fontSize: 12, lineHeight: 1.5 }}>
-          <div>You can also use Ascension to combine duplicates: 3× Base → Silver, 4× Silver → Gold, 5× Gold → Autograph, using the same player from the same pack.</div>
+          <div>You can also use Ascension to combine duplicates: 2× Base → Silver, 2× Silver → Gold, 2× Gold → Autograph, using the same player from the same pack.</div>
           <div style={{ marginTop: 6 }}><Button label="Go to Ascension" onClick={goToAscension} /></div>
         </div> : null}
         {(() => {
