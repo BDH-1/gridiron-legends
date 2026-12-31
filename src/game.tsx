@@ -936,11 +936,12 @@ function PlayerPhoto(p: { player: Player; size?: number }): ReactNode {
   return <div style={frame} aria-label={p.player.name}><span style={{ color: "#ffffff", fontWeight: 900, fontSize: Math.round(sz * 0.34), letterSpacing: 1, textShadow: "0 1px 4px rgba(0,0,0,0.65)" }}>{playerInitials(p.player.name)}</span></div>;
 }
 
-// ---- Card upgrades (2.54.00): combine duplicates into the next rarity, never into 1/1s or chases ----
+// ---- Card upgrades (2.54.00): combine duplicates into the next rarity, up to 1/1 Superfractal ----
 const UPGRADE_STEP: Partial<Record<RarityId, { to: RarityId; need: number }>> = {
   base: { to: "silver", need: 2 },
   silver: { to: "gold", need: 2 },
   gold: { to: "auto", need: 2 },
+  auto: { to: "super", need: 2 },
 };
 function upgradeInfoOf(c: Card): { to: RarityId; need: number; fee: number; curVal: number; nextVal: number } | null {
   if (isChaseCard(c) || c.rarity === "super") return null;
@@ -953,11 +954,11 @@ function upgradeInfoOf(c: Card): { to: RarityId; need: number; fee: number; curV
   return { to: step.to, need: step.need, fee, curVal, nextVal };
 }
 
-interface UpgradePlan { sample: Card; used: Card[]; count: number; need: number; to: RarityId; fee: number; result: Card; }
+interface UpgradePlan { sample: Card; used: Card[]; count: number; need: number; to: RarityId; fee: number; result: Card; blocked?: string; }
 // One plan is used for every upgrade preview and for the upgrade itself.
-function upgradePlan(c: Card, cards: Card[]): UpgradePlan | null {
+function upgradePlan(c: Card, cards: Card[], supers: readonly string[] = []): UpgradePlan | null {
   const info = upgradeInfoOf(c);
-  if (!info || info.to === "super") return null;
+  if (!info) return null;
   const copies = cards.filter((x) => x.playerId === c.playerId && x.rarity === c.rarity && sourceOf(x) === sourceOf(c) && x.rarity !== "super" && !isChaseCard(x));
   // Use the lowest-value copies first; equal values keep their original order.
   const used = copies.slice().sort((a, b) => cardVal(a) - cardVal(b)).slice(0, info.need);
@@ -971,25 +972,35 @@ function upgradePlan(c: Card, cards: Card[]): UpgradePlan | null {
   const spent = copies.length >= info.need ? used.reduce((n, x) => n + cardVal(x), 0) : cardVal(c) * info.need;
   const target = cardVal(result);
   // Keep the existing fee: copies used plus the fee are worth at least 110% of the upgraded card.
-  const fee = Math.max(0, Math.ceil(target * 1.1 - spent));
-  return { sample, used, count: copies.length, need: info.need, to: info.to, fee, result };
+  const fee = Math.max(0, Math.ceil(target * 1.1 - spent), sellVal(result) - spent);
+  let blocked = "";
+  if (info.to === "super") {
+    const name = playerOf(c.playerId).name;
+    // Same uniqueness rules as pack pulls: a held 1/1 blocks another, and regular 1/1s stay unique after being sold.
+    if (cards.some((x) => x.playerId === c.playerId && x.rarity === "super")) {
+      blocked = "You already have " + name + "'s 1/1. You can't ascend another one. Your Autographs will stay in your binder.";
+    } else if (!CHASE_IDS.has(c.playerId) && supers.includes(c.playerId) && !isRebirthChaseCard(result)) {
+      blocked = "You already obtained " + name + "'s 1/1 in this save. You can't create another one, even after selling the first. Your Autographs will stay in your binder.";
+    }
+  }
+  return { sample, used, count: copies.length, need: info.need, to: info.to, fee, result, ...(blocked ? { blocked } : {}) };
 }
-function upgradeGroups(c: Card, cards: Card[]): UpgradePlan[] {
+function upgradeGroups(c: Card, cards: Card[], supers: readonly string[] = []): UpgradePlan[] {
   if (!upgradeInfoOf(c)) return [];
   const seen = new Set<PackId>();
   const out: UpgradePlan[] = [];
   for (const x of cards) {
     if (x.playerId !== c.playerId || x.rarity !== c.rarity || isChaseCard(x) || seen.has(sourceOf(x))) continue;
     seen.add(sourceOf(x));
-    const plan = upgradePlan(x, cards);
+    const plan = upgradePlan(x, cards, supers);
     if (plan) out.push(plan);
   }
   return out.sort((a, b) => b.count - a.count);
 }
 function upgradeBlockedText(c: Card): string {
-  if (isChaseCard(c) || c.rarity === "super") return "Chase cards and 1/1s can't ascend.";
-  if (c.rarity === "auto") return "Autograph is the highest Ascension rarity. Ascension never creates 1/1s.";
-  return "Special insert cards can't ascend. The Ascension path is Base → Silver → Gold → Autograph.";
+  if (isChaseCard(c)) return "Chase cards can't ascend.";
+  if (c.rarity === "super") return "1/1 Superfractal is the highest Ascension rarity.";
+  return "Special insert cards can't ascend. The Ascension path is Base → Silver → Gold → Autograph → 1/1 Superfractal.";
 }
 
 // ---- Trading with the Collector (2.54.00): fair market-value swaps, strictly value-capped to prevent exploits ----
@@ -3900,9 +3911,9 @@ export default function GridironLegends() {
     setUpgradeAsk({ card: sample, choosePack });
   };
   const upgradeCard = (sample: Card, expected?: string): void => {
-    const plan = upgradePlan(sample, latestRef.current.collection);
+    const plan = upgradePlan(sample, latestRef.current.collection, latestRef.current.supers);
     if (!plan) return;
-    if (plan.to === "super" || isChaseCard(plan.result)) return;
+    if (plan.blocked) { setNotice(plan.blocked); return; }
     if (plan.count < plan.need) { setNotice("Need " + plan.need + " copies to ascend."); return; }
     const signature = plan.used.map((c) => c.uid).join(",") + "|" + plan.fee;
     if (expected !== signature) {
@@ -3929,20 +3940,26 @@ export default function GridironLegends() {
     setBestCollection(rec.bestCollection);
     setInspectCard(null);
     setUpgradeAsk(null);
-    latestRef.current = { ...latestRef.current, collection: nextCol, balance: nextBal, stats: nextStats, bestPull: rec.bestPull, bestCollection: rec.bestCollection };
-    playSound(plan.to, soundRef.current, true);
+    const nextSupers = made.rarity === "super" ? Array.from(new Set(latestRef.current.supers.concat([made.playerId]))) : latestRef.current.supers;
+    if (made.rarity === "super") {
+      setSupers((prev) => Array.from(new Set(prev.concat([made.playerId]))));
+      setLiveHeldRebirthChase(nextCol.filter(isRebirthChaseCard).map((c) => c.playerId));
+    }
+    latestRef.current = { ...latestRef.current, collection: nextCol, balance: nextBal, stats: nextStats, bestPull: rec.bestPull, bestCollection: rec.bestCollection, supers: nextSupers };
+    playSound(isChaseCard(made) && made.rarity === "super" ? "chase" : plan.to, soundRef.current, true);
     setNotice("Ascended ✓ " + pl.name + " → " + RB[plan.to].name + (plan.fee > 0 ? " (-" + money(plan.fee) + ")" : "") + ".");
-    flushSave({ collection: nextCol, balance: nextBal, stats: nextStats, bestPull: rec.bestPull, bestCollection: rec.bestCollection }, true);
+    flushSave({ collection: nextCol, balance: nextBal, stats: nextStats, bestPull: rec.bestPull, bestCollection: rec.bestCollection, supers: nextSupers }, true);
   };
 
   function collectionUpgradeButton(c: Card, count: number): ReactNode {
     if (count < 2) return null;
     const info = upgradeInfoOf(c);
-    if (!info) return c.rarity === "auto" && !isChaseCard(c) ? <div data-gl-upgrade-max="1" style={{ marginTop: 5, fontSize: 10, textAlign: "center", opacity: 0.75 }}>Max Ascension rarity</div> : null;
-    const groups = upgradeGroups(c, collection);
-    const ready = groups.find((g) => g.count >= g.need);
+    if (!info) return c.rarity === "super" && !isChaseCard(c) ? <div data-gl-upgrade-max="1" style={{ marginTop: 5, fontSize: 10, textAlign: "center", opacity: 0.75 }}>Max Ascension rarity</div> : null;
+    const groups = upgradeGroups(c, collection, supers);
+    const ready = groups.find((g) => g.count >= g.need && !g.blocked);
+    const blocked = groups.some((g) => g.blocked);
     const have = Math.max(0, ...groups.map((g) => g.count));
-    return <button type="button" className="gl-sell" data-gl-card-upgrade={c.playerId + "|" + c.rarity} aria-label={"Ascend " + playerOf(c.playerId).name + " " + RB[c.rarity].short} onClick={() => requestUpgrade(c, true)} style={{ marginTop: 5, width: "100%", fontWeight: 800, background: ready ? "#f6d160" : undefined, color: ready ? "#1a1200" : undefined, borderColor: ready ? "#f6d160" : undefined }}>⬆️ Ascend → {RB[info.to].short}{ready ? "" : " (" + have + "/" + info.need + ")"}</button>;
+    return <button type="button" className="gl-sell" data-gl-card-upgrade={c.playerId + "|" + c.rarity} aria-label={"Ascend " + playerOf(c.playerId).name + " " + RB[c.rarity].short} onClick={() => requestUpgrade(c, true)} style={{ marginTop: 5, width: "100%", fontWeight: 800, background: ready ? "#f6d160" : undefined, color: ready ? "#1a1200" : undefined, borderColor: ready ? "#f6d160" : undefined }}>⬆️ Ascend → {RB[info.to].short}{blocked ? " (1/1 already obtained)" : ready ? "" : " (" + have + "/" + info.need + ")"}</button>;
   }
 
   const executeTrade = (offered: Card, receive: Card): void => {
@@ -4424,16 +4441,16 @@ export default function GridironLegends() {
       </div>
       {inspectCard ? (() => {
         const ui = upgradeInfoOf(inspectCard);
-        const groups = ui ? upgradeGroups(inspectCard, collection) : [];
-        const ready = groups.some((g) => g.count >= g.need);
+        const groups = ui ? upgradeGroups(inspectCard, collection, supers) : [];
+        const ready = groups.some((g) => g.count >= g.need && !g.blocked);
         const count = collection.filter((c) => c.playerId === inspectCard.playerId && c.rarity === inspectCard.rarity).length;
-        const uLabel = ui && count > 1 ? (ready ? "Ascend → " + RB[ui.to].short : "Ascend (" + Math.max(0, ...groups.map((g) => g.count)) + "/" + ui.need + ")") : undefined;
+        const uLabel = ui && count > 1 ? (groups.some((g) => g.blocked) ? "Ascend (1/1 already obtained)" : ready ? "Ascend → " + RB[ui.to].short : "Ascend (" + Math.max(0, ...groups.map((g) => g.count)) + "/" + ui.need + ")") : undefined;
         return <InspectModal card={inspectCard} upgradeNote={ui ? undefined : upgradeBlockedText(inspectCard)} onClose={() => setInspectCard(null)} onSell={(c: Card) => { sellCards([c]); setInspectCard(null); }} upgradeLabel={uLabel} canUpgrade={true} onUpgrade={(c: Card) => requestUpgrade(c, true)} />;
       })() : null}
       {upgradeAsk && upgradeInfoOf(upgradeAsk.card) ? (() => {
         const c = upgradeAsk.card;
-        const single = upgradeAsk.choosePack ? null : upgradePlan(c, collection);
-        const plans = single ? [single] : upgradeGroups(c, collection);
+        const single = upgradeAsk.choosePack ? null : upgradePlan(c, collection, supers);
+        const plans = single ? [single] : upgradeGroups(c, collection, supers);
         return (
           <div role="dialog" aria-modal="true" aria-label={"Ascend " + playerOf(c.playerId).name} data-gl-upgrade-dialog="1" onClick={() => setUpgradeAsk(null)} onKeyDown={(e: { key: string }) => { if (e.key === "Escape") setUpgradeAsk(null); }} style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(4,14,24,0.82)", display: "flex", alignItems: "center", justifyContent: "center", padding: 12, overflowY: "auto" }}>
             <div onClick={(e: { stopPropagation: () => void }) => e.stopPropagation()} style={{ width: "min(400px, 100%)", maxHeight: "90vh", overflowY: "auto", boxSizing: "border-box", background: "#101f2e", color: "#eef7fb", border: "1px solid rgba(246,209,96,0.5)", borderRadius: 14, padding: 16, fontSize: 13, lineHeight: 1.45 }}>
@@ -4442,13 +4459,14 @@ export default function GridironLegends() {
               {locked ? <div style={{ marginBottom: 10, color: "#ffe27a" }}>Your collection lock is on. Confirm only if you want to use these cards for Ascension.</div> : null}
               {plans.length === 0 ? <div>You no longer have this card.</div> : null}
               {plans.map((plan) => {
-                const ready = plan.count >= plan.need;
+                const ready = plan.count >= plan.need && !plan.blocked;
                 const signature = plan.used.map((x) => x.uid).join(",") + "|" + plan.fee;
                 const remaining = Math.max(0, plan.count - plan.need);
                 return (
                   <div key={sourceOf(plan.sample)} data-gl-upgrade-group={sourceOf(plan.sample)} style={{ padding: "10px 0", borderTop: "1px solid rgba(255,255,255,0.16)" }}>
                     <div style={{ fontWeight: 800 }}>{PB[sourceOf(plan.sample)].name}: {plan.need}× {RB[c.rarity].name} → 1× {RB[plan.to].name}</div>
-                    {ready ? <>
+                    {ready && isChaseCard(plan.result) ? <div style={{ marginTop: 4, color: "#ffe27a" }}>This player's 1/1 is a ★ Chase card and will go into your Chase Binder.</div> : null}
+                    {plan.blocked ? <div data-gl-upgrade-blocked="1" style={{ marginTop: 6, color: "#ffe27a" }}>{plan.blocked}</div> : ready ? <>
                       <div>Copies used: {money(sellTotal(plan.used))}</div>
                       <div>Ascended card value: {money(sellVal(plan.result))}</div>
                       <div>Ascension fee: {plan.fee > 0 ? money(plan.fee) : "Free"}</div>
@@ -4459,7 +4477,7 @@ export default function GridironLegends() {
                   </div>
                 );
               })}
-              <div style={{ marginTop: 6, marginBottom: 12, fontSize: 11, opacity: 0.75 }}>Autograph is the highest Ascension rarity. Ascension never creates 1/1s.</div>
+              <div style={{ marginTop: 6, marginBottom: 12, fontSize: 11, opacity: 0.75 }}>1/1 Superfractal is the highest Ascension rarity.</div>
               <Button label="Cancel Ascension" onClick={() => setUpgradeAsk(null)} />
             </div>
           </div>
@@ -4866,14 +4884,15 @@ export default function GridironLegends() {
               for (const c of collection) {
                 const k = c.playerId + "|" + c.rarity + "|" + sourceOf(c);
                 if (stacks.has(k) || !upgradeInfoOf(c)) continue;
-                const plan = upgradePlan(c, collection);
+                const plan = upgradePlan(c, collection, supers);
                 if (plan) stacks.set(k, plan);
               }
-              const ready = Array.from(stacks.values()).filter((u) => u.count >= u.need).sort((a, b) => cardVal(b.result) - cardVal(a.result));
+              const blockedOnes = Array.from(stacks.values()).filter((u) => u.count >= u.need && u.blocked);
+              const ready = Array.from(stacks.values()).filter((u) => u.count >= u.need && !u.blocked).sort((a, b) => cardVal(b.result) - cardVal(a.result));
               return (
                 <div id="gl-card-upgrades" data-gl-ascension-highlight={ascensionHi ? "1" : undefined} style={{ margin: "10px 0 14px", padding: "10px 12px", borderRadius: 12, background: "rgba(246,209,96,0.07)", border: "1px solid rgba(246,209,96,0.38)", scrollMarginTop: 12 }}>
                   <div style={{ fontSize: 13, fontWeight: 800, color: "#ffe27a" }}>⬆️ Ascension ({ready.length} ready)</div>
-                  <div style={{ fontSize: 11, opacity: 0.85, marginTop: 2 }}>Combine copies of the same player and rarity from the same pack: 2× Base → 1× Silver, 2× Silver → 1× Gold, 2× Gold → 1× Autograph. Use the Ascend button under a card with duplicates or in the list below. Autograph is the highest Ascension rarity. Chase cards, 1/1s and special inserts can't ascend, and Ascension never creates 1/1s. If the ascended card would be worth more than the copies used, you pay a fee.</div>
+                  <div style={{ fontSize: 11, opacity: 0.85, marginTop: 2 }}>Combine copies of the same player and rarity from the same pack: 2× Base → 1× Silver, 2× Silver → 1× Gold, 2× Gold → 1× Autograph, 2× Autograph → 1× 1/1 Superfractal. Use the Ascend button under a card with duplicates or in the list below. 1/1 Superfractal is the highest Ascension rarity, and you can only have one per player. Chase cards, 1/1s and special inserts can't ascend. If the ascended card would be worth more than the copies used, you pay a fee.</div>
                   {ready.length > 0 ? (
                     <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
                       {ready.slice(0, 8).map((u) => {
@@ -4889,6 +4908,11 @@ export default function GridironLegends() {
                         );
                       })}
                       {ready.length > 8 ? <div style={{ fontSize: 11, opacity: 0.7 }}>Showing top 8 ready ascensions. Every other eligible card with duplicates has an Ascend button under it.</div> : null}
+                    </div>
+                  ) : null}
+                  {blockedOnes.length > 0 ? (
+                    <div data-gl-ascension-blocked="1" style={{ marginTop: 8, fontSize: 11, lineHeight: 1.4, color: "#ffe27a" }}>
+                      {Array.from(new Set(blockedOnes.map((u) => u.blocked as string))).slice(0, 8).map((msg) => <div key={msg}>{msg}</div>)}
                     </div>
                   ) : null}
                   {ready.length === 0 ? <div data-gl-ascension-empty="1" style={{ marginTop: 8, fontSize: 12, opacity: 0.85 }}>No Ascensions ready yet. Collect more copies of the same player and rarity from the same pack to ascend a card.</div> : null}
@@ -4940,7 +4964,7 @@ export default function GridironLegends() {
           <button type="button" role="tab" aria-selected={tradeMode === "all"} className="gl-ach-btn" onClick={() => { setTradeMode("all"); setConfirmLastTrade(""); }}>All tradeable</button>
         </div>
         {tradeMode === "dup" ? <div data-gl-trade-upgrade="1" style={{ margin: "10px 0", padding: "10px 12px", borderRadius: 12, background: "rgba(246,209,96,0.07)", border: "1px solid rgba(246,209,96,0.38)", fontSize: 12, lineHeight: 1.5 }}>
-          <div>You can also use Ascension to combine duplicates: 2× Base → Silver, 2× Silver → Gold, 2× Gold → Autograph, using the same player from the same pack.</div>
+          <div>You can also use Ascension to combine duplicates: 2× Base → Silver, 2× Silver → Gold, 2× Gold → Autograph, 2× Autograph → 1/1 Superfractal, using the same player from the same pack.</div>
           <div style={{ marginTop: 6 }}><Button label="Go to Ascension" onClick={goToAscension} /></div>
         </div> : null}
         {(() => {
