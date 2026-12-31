@@ -19,7 +19,7 @@ Each current (non-Legend) player gets a sell-price multiplier:
   Status after the walk: practice squad x0.75, IR x0.85, Out x0.92, Doubtful x0.95.
   Players not on any NFL roster (unsigned or retired) are set to 0.70.
   Offensive linemen (and K/P) use real ESPN team box scores per game: 0.5*points + 0.04*rush yds + 0.015*total yds - 0.75*sacks allowed.
-  previous = the same model through the previous week, so the weekly % reflects the latest week.
+  previous = the price actually published in the previous week's update (model fallback for new players).
 Legends are not priced here; the app moves them with a seeded random walk.
 
 Outputs:
@@ -400,6 +400,20 @@ def main():
     med = {g: (round(v, 2) if v else None) for g, v in medians_through(latest).items()}
     print("group medians (season PPG through week", latest, "):", med)
 
+    # Preserve the prices players actually saw in earlier weekly updates.
+    last_market = {}
+    if OUT.exists():
+        last_market = json.loads(OUT.read_text())
+    last_week = int(last_market.get("week") or 0)
+    last_players = last_market.get("players") or {}
+    if last_week > latest:
+        raise RuntimeError(f"Latest completed week {latest} is older than saved market week {last_week}")
+    recorded = {}
+    if HISTORY.exists():
+        for snap in json.loads(HISTORY.read_text()).get("snapshots", []):
+            if isinstance(snap, dict) and snap.get("week") is not None and isinstance(snap.get("players"), dict):
+                recorded[int(snap["week"])] = snap
+
     market, details = {}, {}
     weekly = {}  # week -> {name: multiplier}
     for p in players:
@@ -413,8 +427,26 @@ def main():
         f, snote = status_factor(p)
         mult = round(max(LO, min(HI, cur_raw * f)), 2)
         before = round(max(LO, min(HI, prev_raw * f)), 2)
+        saved = last_players.get(p["name"])
+        if isinstance(saved, list) and len(saved) == 2:
+            if last_week == latest - 1:
+                before = saved[0]
+            elif last_week == latest:
+                before = saved[1]
+        else:
+            prior = recorded.get(latest - 1, {}).get("players", {})
+            if p["name"] in prior:
+                before = prior[p["name"]]
         for w in range(max(1, latest - 7), latest + 1):
-            weekly.setdefault(w, {})[p["name"]] = round(max(LO, min(HI, price_through(p, w) * f)), 2)
+            historical = recorded.get(w, {}).get("players", {}) if w < latest else {}
+            if w < latest and w == last_week and isinstance(saved, list) and len(saved) == 2:
+                weekly.setdefault(w, {})[p["name"]] = saved[0]
+            elif p["name"] in historical:
+                weekly.setdefault(w, {})[p["name"]] = historical[p["name"]]
+            elif w == latest:
+                weekly.setdefault(w, {})[p["name"]] = mult
+            else:
+                weekly.setdefault(w, {})[p["name"]] = round(max(LO, min(HI, price_through(p, w) * f)), 2)
         note = ("unsigned or retired: set to 0.70" if not e else "") + snote
         market[p["name"]] = [mult, before]
         st = stats_through(p, latest) if e else None
@@ -465,8 +497,7 @@ def main():
     OUT.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n")
 
     # Price history for the card trend chart and the Market tab.
-    # 2.60.00: weekly snapshots computed from real ESPN game logs up to each week with the same model, for the last
-    # 8 completed weeks. Earlier recorded snapshots from before 2.60.00 are kept only if older than that window.
+    # Keep previously recorded prices for the last 8 completed weeks; backfill only missing player/week values.
     def week_end_date(w):
         ds = [g["date"] for tg in team_games.values() for ww, g in tg.items() if ww == w and g.get("date")]
         return max(ds) if ds else as_of
@@ -478,10 +509,21 @@ def main():
             snaps = []
     weekly_snaps = []
     for w in sorted(weekly):
-        d = as_of if w == latest else week_end_date(w)
-        weekly_snaps.append({"asOf": d, "week": w, "model": "2.60.00", "players": weekly[w]})
+        old_snap = recorded.get(w) if w < latest else None
+        if old_snap and old_snap.get("model") == "2.60.00":
+            d = old_snap["asOf"]
+            if w == last_week:
+                d = last_market.get("asOf") or d
+            players_snapshot = dict(old_snap["players"])
+            players_snapshot.update(weekly[w])
+        else:
+            d = as_of if w == latest else week_end_date(w)
+            if old_snap is None and w == last_week and w < latest:
+                d = last_market.get("asOf") or d
+            players_snapshot = weekly[w]
+        weekly_snaps.append({"asOf": d, "week": w, "model": "2.60.00", "players": players_snapshot})
     first_weekly = weekly_snaps[0]["asOf"] if weekly_snaps else as_of
-    kept = [s for s in snaps if s.get("model") != "2.60.00" and s["asOf"] < first_weekly and s.get("week") != weekly_snaps[0]["week"]]
+    kept = [s for s in snaps if s.get("model") != "2.60.00" and s["asOf"] < first_weekly and s.get("week") not in weekly]
     snaps = sorted(kept + weekly_snaps, key=lambda s: (s["asOf"], s.get("week") or 0))
     HISTORY.write_text(json.dumps({"snapshots": snaps}, separators=(",", ":"), ensure_ascii=False) + "\n")
     print(f"market history: {len(snaps)} snapshots ({snaps[0]['asOf']} to {snaps[-1]['asOf']}); weekly model weeks {sorted(weekly)}")
