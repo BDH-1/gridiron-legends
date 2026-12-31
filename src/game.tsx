@@ -774,7 +774,14 @@ function trendOf(card: Card): { points: TrendPoint[]; legend: boolean } {
   }
   return { points: pts, legend: false };
 }
+type TrendPointer = {
+  pointerId: number; pointerType: string; button: number; clientX: number;
+  currentTarget: HTMLDivElement;
+  preventDefault: () => void; stopPropagation: () => void;
+};
 function PriceTrend(p: { card: Card }): ReactNode {
+  const [scrub, setScrub] = useState<number | null>(null);
+  const activePointer = useRef<number | null>(null);
   const { points, legend } = trendOf(p.card);
   const cur = sellVal(p.card);
   const first = points[0], last = points[points.length - 1];
@@ -791,23 +798,66 @@ function PriceTrend(p: { card: Card }): ReactNode {
   const path = points.map((pt, i) => (i === 0 ? "M" : "L") + x(i).toFixed(1) + " " + y(pt.value).toFixed(1)).join(" ");
   const area = points.length >= 2 ? path + " L" + x(points.length - 1).toFixed(1) + " " + (H - padB) + " L" + x(0).toFixed(1) + " " + (H - padB) + " Z" : "";
   const few = !legend && points.length < 3;
+  const selected = scrub !== null && scrub < points.length ? points[scrub] : undefined;
+  const previous = scrub !== null && scrub > 0 ? points[scrub - 1] : undefined;
+  const selectedChg = selected && previous && previous.value > 0 ? Math.round((selected.value / previous.value - 1) * 100) : null;
+  const shownValue = selected ? selected.value : cur;
+  const shownChg = selected ? selectedChg : chg;
+  const shownColor = selected && selectedChg !== null ? (selectedChg >= 0 ? "#34d27b" : "#f05a5a") : color;
+  const scrubTo = (e: TrendPointer): void => {
+    const svg = e.currentTarget.querySelector("svg");
+    if (!svg || points.length === 0) return;
+    const r = svg.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return;
+    const scale = Math.min(r.width / W, r.height / H);
+    const px = (e.clientX - (r.left + (r.width - W * scale) / 2)) / scale;
+    const index = points.length <= 1 ? 0 : Math.max(0, Math.min(points.length - 1, Math.round((px - padL) / ((W - padL - padR) / (points.length - 1)))));
+    setScrub(index);
+  };
+  const endScrub = (e: TrendPointer): void => {
+    if (activePointer.current !== null && activePointer.current !== e.pointerId) return;
+    activePointer.current = null;
+    setScrub(null);
+  };
   return (
     <div data-gl-trend="1" style={{ marginTop: 12, padding: "10px 10px 8px", borderRadius: 12, background: "rgba(10,8,4,0.92)", border: "1px solid rgba(246,209,96,0.4)", color: "#eef7fb", fontSize: 12 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
         <div style={{ fontWeight: 800, color: "#ffe27a", letterSpacing: 0.4, textTransform: "uppercase", fontSize: 11 }}>📈 Price trend</div>
-        <div style={{ fontWeight: 800 }}>{money(cur)}{points.length >= 2 ? <span style={{ color, marginLeft: 6 }}>{chg > 0 ? "▲" + chg + "%" : chg < 0 ? "▼" + Math.abs(chg) + "%" : "▬ 0%"}</span> : null}</div>
+        <div data-gl-trend-readout="1" style={{ fontWeight: 800 }}>{money(shownValue)}{selected && shownChg === null ? <span style={{ marginLeft: 6 }}>First price</span> : points.length >= 2 || selected ? <span style={{ color: shownColor, marginLeft: 6 }}>{(shownChg ?? 0) > 0 ? "▲" + shownChg + "%" : (shownChg ?? 0) < 0 ? "▼" + Math.abs(shownChg ?? 0) + "%" : "▬ 0%"}</span> : null}</div>
       </div>
+      <div data-gl-trend-scrub="1"
+        style={{ touchAction: "none", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none", cursor: "crosshair" }}
+        onPointerDown={(e: TrendPointer) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          if (activePointer.current !== null) return;
+          e.preventDefault(); e.stopPropagation();
+          activePointer.current = e.pointerId;
+          try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* pointer already released */ }
+          scrubTo(e);
+        }}
+        onPointerMove={(e: TrendPointer) => {
+          if (activePointer.current === e.pointerId) { e.preventDefault(); e.stopPropagation(); scrubTo(e); }
+          else if (activePointer.current === null && e.pointerType === "mouse") scrubTo(e);
+        }}
+        onPointerUp={endScrub}
+        onPointerCancel={endScrub}
+        onLostPointerCapture={(e: TrendPointer) => { if (activePointer.current === e.pointerId) endScrub(e); }}
+        onPointerLeave={() => { if (activePointer.current === null) setScrub(null); }}
+        onTouchMove={(e: { stopPropagation: () => void }) => e.stopPropagation()}
+        onClick={(e: { stopPropagation: () => void }) => e.stopPropagation()}>
       <svg viewBox={"0 0 " + W + " " + H} width="100%" height={H} role="img" aria-label={"Price trend for " + playerOf(p.card.playerId).name} style={{ display: "block", marginTop: 6 }}>
         <line x1={padL} x2={W - padR} y1={H - padB} y2={H - padB} stroke="rgba(246,209,96,0.25)" strokeWidth={1} />
         {area ? <path d={area} fill={color} opacity={0.14} /> : null}
         {points.length >= 2 ? <path d={path} fill="none" stroke={color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" /> : null}
-        {points.map((pt, i) => <circle key={i} cx={x(i)} cy={y(pt.value)} r={i === points.length - 1 ? 4.5 : 3} fill={i === points.length - 1 ? color : "#0a0804"} stroke={color} strokeWidth={2} />)}
+        {selected && scrub !== null ? <line data-gl-trend-crosshair="1" x1={x(scrub)} x2={x(scrub)} y1={padT} y2={H - padB} stroke="rgba(247,243,232,0.72)" strokeWidth={1} pointerEvents="none" /> : null}
+        {points.map((pt, i) => <circle key={i} cx={x(i)} cy={y(pt.value)} r={scrub === i ? 5.2 : i === points.length - 1 ? 4.5 : 3} fill={scrub === i ? shownColor : i === points.length - 1 ? color : "#0a0804"} stroke={scrub === i ? "#f7f3e8" : color} strokeWidth={2} data-active={scrub === i ? "true" : undefined} />)}
         {points.length > 0 && first ? <text x={padL} y={H - 6} fill="rgba(238,247,251,0.7)" fontSize={10}>{first.label}</text> : null}
         {points.length > 1 && last ? <text x={W - padR} y={H - 6} fill="rgba(238,247,251,0.7)" fontSize={10} textAnchor="end">{last.label}</text> : null}
       </svg>
-      <div style={{ fontSize: 10, opacity: 0.75, lineHeight: 1.35, marginTop: 2 }}>
-        {legend ? "Legends move every few days. Points mark each change." : points.length + (points.length === 1 ? " recorded weekly update" : " recorded weekly updates") + (points.length >= 2 ? " · change since " + (first ? first.label : "") : "")}
-        {few ? " · The chart fills in as weekly updates happen." : ""}
+      </div>
+      <div data-gl-trend-detail="1" style={{ fontSize: 10, opacity: selected ? 1 : 0.75, lineHeight: 1.35, marginTop: 2 }}>
+        {selected ? <span>{selected.label} · {money(selected.value)} · {selectedChg === null ? "First price" : (selectedChg > 0 ? "+" : "") + selectedChg + "% vs previous point"}</span> : <>
+          {legend ? "Legends move every few days. Points mark each change." : points.length + (points.length === 1 ? " recorded weekly update" : " recorded weekly updates") + (points.length >= 2 && first ? " · change since " + first.label : "")} {few ? " · The chart fills in as weekly updates happen." : ""} </>}
       </div>
     </div>
   );
@@ -2379,6 +2429,10 @@ function ScreenFx(p: { r: RarityId; token: number; dal: boolean; boom?: boolean;
 }
 
 const CSS = `
+#gl-card-upgrades[data-gl-ascension-highlight="1"]{outline:3px solid #ffe27a;outline-offset:3px;background:rgba(246,209,96,0.20)!important;box-shadow:0 0 18px rgba(246,209,96,0.45);animation:glAscensionPulse 1.8s ease-out}
+@keyframes glAscensionPulse{0%,35%{box-shadow:0 0 22px rgba(246,209,96,0.75)}100%{box-shadow:0 0 8px rgba(246,209,96,0.2)}}
+@media (prefers-reduced-motion:reduce){#gl-card-upgrades[data-gl-ascension-highlight="1"]{animation:none}}
+
 @keyframes glIdleWobble{0%,100%{transform:rotate(-1.1deg) translateY(0)}50%{transform:rotate(1.3deg) translateY(-3px)}}
 @keyframes glTearL{to{transform:translate(-18%,-8%) rotate(-18deg);opacity:0}}
 @keyframes glTearR{to{transform:translate(18%,8%) rotate(16deg);opacity:0}}
@@ -3229,6 +3283,8 @@ export default function GridironLegends() {
   const [chargeUid, setChargeUid] = useState<string | null>(null);
   const [burstUid, setBurstUid] = useState<string | null>(null);
   const [tearHot, setTearHot] = useState(false);
+  const [ascensionNav, setAscensionNav] = useState(0);
+  const [ascensionHi, setAscensionHi] = useState(false);
   const [inspectCard, setInspectCard] = useState<Card | null>(null);
   const [upgradeAsk, setUpgradeAsk] = useState<{ card: Card; choosePack: boolean } | null>(null);
   const soundRef = useRef(soundOn);
@@ -4189,6 +4245,87 @@ export default function GridironLegends() {
     const t = window.setTimeout(() => setToastQ((q) => q.slice(1)), toastQ.length > 1 ? 2800 : 4200);
     return () => window.clearTimeout(t);
   }, [toast?.token, toastQ.length > 1]);
+  const goToAscension = (): void => {
+    setBinderView("mine");
+    setTeamFilter("ALL");
+    setRarityFilter("ALL");
+    setPackFilter("ALL");
+    setQuery("");
+    setInspectCard(null);
+    pickTab("collection", false);
+    setAscensionNav((n) => n + 1);
+  };
+  useEffect(() => {
+    if (!ascensionNav || tab !== "collection" || binderView !== "mine") return;
+    let frame = 0, highlightTimer = 0, landed = false, stable = 0;
+    let lastTop = -1;
+    const started = Date.now();
+    const scroll = (): boolean => {
+      const el = document.getElementById("gl-card-upgrades");
+      if (!el || el.getClientRects().length === 0) return false;
+      const r = el.getBoundingClientRect();
+      let top = 0;
+      let container: HTMLElement | null = null;
+      for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+        const cs = window.getComputedStyle(parent);
+        if ((cs.overflowY === "auto" || cs.overflowY === "scroll") && parent.scrollHeight > parent.clientHeight + 1 && parent !== document.body && parent !== document.documentElement) {
+          container = parent;
+          break;
+        }
+      }
+      for (const node of Array.from(document.querySelectorAll("body *")) as HTMLElement[]) {
+        if (node.contains(el) || el.contains(node)) continue;
+        const cs = window.getComputedStyle(node);
+        if (cs.position !== "fixed" && cs.position !== "sticky") continue;
+        if (cs.display === "none" || cs.visibility === "hidden") continue;
+        const nr = node.getBoundingClientRect();
+        if (nr.width > 0 && nr.height > 0 && nr.top < 100 && nr.bottom > 0 && nr.left < r.right && nr.right > r.left) top = Math.max(top, nr.bottom);
+      }
+      const save = document.querySelector(".gl-top-save");
+      if (save) top = Math.max(top, save.getBoundingClientRect().bottom);
+      const spacer = document.getElementById("gl-ascension-space");
+      if (spacer) {
+        const sc = container || document.scrollingElement || document.documentElement;
+        const desired = sc.scrollTop + r.top - Math.max(top, container ? container.getBoundingClientRect().top : 0) - 10;
+        const missing = desired - (sc.scrollHeight - sc.clientHeight);
+        if (missing > 1) {
+          spacer.style.display = "block";
+          spacer.style.height = (spacer.getBoundingClientRect().height + Math.ceil(missing)) + "px";
+        }
+      }
+      if (container) {
+        const cr = container.getBoundingClientRect();
+        container.scrollTop += r.top - Math.max(top, cr.top) - 10;
+      } else {
+        window.scrollTo({ top: Math.max(0, window.scrollY + r.top - top - 10), behavior: "auto" });
+      }
+      return true;
+    };
+    const tick = (): void => {
+      const el = document.getElementById("gl-card-upgrades");
+      if (el && el.getClientRects().length > 0) {
+        if (!landed) {
+          landed = scroll();
+          setAscensionHi(true);
+          highlightTimer = window.setTimeout(() => setAscensionHi(false), 1800);
+        } else {
+          const absolute = el.getBoundingClientRect().top + window.scrollY;
+          if (lastTop < 0 || Math.abs(absolute - lastTop) > 1) scroll();
+          lastTop = absolute;
+          stable += 1;
+        }
+      }
+      // Keep the panel aligned while Collection finishes laying out.
+      if (stable < 12 && Date.now() - started < 2000) frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(highlightTimer);
+      setAscensionHi(false);
+    };
+  }, [ascensionNav, tab, binderView]);
+
   // Tapping a toast dismisses it, switches to its tab, smooth-scrolls to the item and pulses it for about 1.5s.
   const openToast = (t: AppToast): void => {
     setToastQ((q) => q.filter((x) => x.token !== t.token));
@@ -4331,7 +4468,6 @@ export default function GridironLegends() {
       <div ref={tabsRef} className="gl-tabs" role="tablist" aria-label="Sections">
         {TABS.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className="gl-tab" onClick={() => pickTab(id)}>{label}</button>)}
       </div>
-      {boosts.coinSells > 0 ? <div data-gl-coin-boost-note="1" style={{ marginTop: 10, fontSize: 12, opacity: 0.85 }}>Card values include your active Coin Boost for the next {boosts.coinSells} non-chase {boosts.coinSells === 1 ? "sale" : "sales"}.</div> : null}
       {(tab === "store") ? (
       <>
       <Section heading="Store">
@@ -4725,8 +4861,6 @@ export default function GridironLegends() {
         ) : null}
         {tab === "collection" ? (
         <>
-        {totalPulled > 0 || collection.length > 0 ? (
-          <>
             {(() => {
               const stacks = new Map<string, UpgradePlan>();
               for (const c of collection) {
@@ -4737,7 +4871,7 @@ export default function GridironLegends() {
               }
               const ready = Array.from(stacks.values()).filter((u) => u.count >= u.need).sort((a, b) => cardVal(b.result) - cardVal(a.result));
               return (
-                <div id="gl-card-upgrades" style={{ margin: "10px 0 14px", padding: "10px 12px", borderRadius: 12, background: "rgba(246,209,96,0.07)", border: "1px solid rgba(246,209,96,0.38)", scrollMarginTop: 12 }}>
+                <div id="gl-card-upgrades" data-gl-ascension-highlight={ascensionHi ? "1" : undefined} style={{ margin: "10px 0 14px", padding: "10px 12px", borderRadius: 12, background: "rgba(246,209,96,0.07)", border: "1px solid rgba(246,209,96,0.38)", scrollMarginTop: 12 }}>
                   <div style={{ fontSize: 13, fontWeight: 800, color: "#ffe27a" }}>⬆️ Ascension ({ready.length} ready)</div>
                   <div style={{ fontSize: 11, opacity: 0.85, marginTop: 2 }}>Combine copies of the same player and rarity from the same pack: 3× Base → 1× Silver, 4× Silver → 1× Gold, 5× Gold → 1× Autograph. Use the Ascend button under a card with duplicates or in the list below. Autograph is the highest Ascension rarity. Chase cards, 1/1s and special inserts can't ascend, and Ascension never creates 1/1s. If the ascended card would be worth more than the copies used, you pay a fee.</div>
                   {ready.length > 0 ? (
@@ -4757,9 +4891,12 @@ export default function GridironLegends() {
                       {ready.length > 8 ? <div style={{ fontSize: 11, opacity: 0.7 }}>Showing top 8 ready ascensions. Every other eligible card with duplicates has an Ascend button under it.</div> : null}
                     </div>
                   ) : null}
+                  {ready.length === 0 ? <div data-gl-ascension-empty="1" style={{ marginTop: 8, fontSize: 12, opacity: 0.85 }}>No Ascensions ready yet. Collect more copies of the same player and rarity from the same pack to ascend a card.</div> : null}
                 </div>
               );
             })()}
+        {totalPulled > 0 || collection.length > 0 ? (
+          <>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 12, alignItems: "flex-end" }}>
               <Input label="Search" value={query} onChange={setQuery} placeholder="Player name" />
               <Select label="Team" options={[{ value: "ALL", label: "All teams" }, ...TEAMS.map((t) => ({ value: t.abbr, label: t.name }))]} value={TEAMS.some((t) => t.abbr === teamFilter) || teamFilter === "ALL" ? teamFilter : "ALL"} onChange={(v: string) => setTeamFilter(parseTeamFilter(v))} />
@@ -4786,6 +4923,7 @@ export default function GridironLegends() {
             ) : null}
           </>
         ) : <Text>Open a pack in the Store to start your binder. The Rising Stars, Stars, and Legends packs never share a player.</Text>}
+        <div id="gl-ascension-space" aria-hidden="true" style={{ display: "none" }} />
         </>
         ) : null}
         </>
@@ -4803,7 +4941,7 @@ export default function GridironLegends() {
         </div>
         {tradeMode === "dup" ? <div data-gl-trade-upgrade="1" style={{ margin: "10px 0", padding: "10px 12px", borderRadius: 12, background: "rgba(246,209,96,0.07)", border: "1px solid rgba(246,209,96,0.38)", fontSize: 12, lineHeight: 1.5 }}>
           <div>You can also use Ascension to combine duplicates: 3× Base → Silver, 4× Silver → Gold, 5× Gold → Autograph, using the same player from the same pack.</div>
-          <div style={{ marginTop: 6 }}><Button label="Go to Ascension" onClick={() => { setBinderView("mine"); pickTab("collection", false); window.setTimeout(() => document.getElementById("gl-card-upgrades")?.scrollIntoView({ block: "start" }), 80); }} /></div>
+          <div style={{ marginTop: 6 }}><Button label="Go to Ascension" onClick={goToAscension} /></div>
         </div> : null}
         {(() => {
           const { daily, rest } = tradeDailyPicks(collection, tradeMode);
