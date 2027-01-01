@@ -47,7 +47,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.73.00"; // visible version label
+const VERSION = "2.74.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -659,20 +659,51 @@ function downtownSvg(team: Team, uid: string): string {
     .replace(/stroke="#ffcc79"/g, 'stroke="' + light + '"')
     .replace(/stroke="#ffd480"/g, 'stroke="' + lighter + '"');
 }
-// 2.73.00: Patch Auto — Collector's Booklet.
-let bookletInstance = 0;
-function PatchBookletArt(p: { card: Card; compact: boolean }): ReactNode {
+// 2.74.00: Patch Auto — Game-Worn Jersey.
+let jerseyInstance = 0;
+function jerseyColors(team: Team) {
+  if (team.abbr === "DAL") return {
+    primary: team.primary, secondary: team.secondary, dark: "#00152d", ink: "#041e42",
+    light: "#087fc6", mid: "#07518e", deep: "#032d5b", collar: "#032b54", collarStitch: "#116688",
+    collarMid: "#aebbc3", stripe: "#a9bac3", accent: "#1260b5",
+    frame1: "#075da5", frame2: "#0a4e91", frame3: "#0964ad", band: "#063c70", plate: "#07396f",
+    stitch: "#8cacc8",
+  };
+  const primary = team.primary, secondary = team.secondary;
+  const dark = mixHex(primary, "#000000", 0.65);
+  const ink = lum(primary) > 0.32 ? mixHex(primary, "#000000", Math.min(0.75, (lum(primary) - 0.18) / lum(primary))) : primary;
+  const base = lum(primary) > 0.48 ? mixHex(primary, "#000000", 0.28) : primary;
+  const accent = lum(secondary) > 0.7 ? mixHex(secondary, primary, 0.45) : lum(secondary) < 0.16 ? mixHex(primary, "#ffffff", 0.25) : secondary;
+  return {
+    primary, secondary, dark, ink,
+    light: mixHex(base, "#ffffff", 0.22), mid: base, deep: mixHex(primary, "#000000", 0.45),
+    collar: mixHex(primary, "#000000", 0.5), collarStitch: ink,
+    collarMid: mixHex(secondary, "#ffffff", 0.35), stripe: mixHex(secondary, "#ffffff", 0.2), accent,
+    frame1: mixHex(ink, primary, 0.5), frame2: mixHex(ink, "#ffffff", 0.15), frame3: mixHex(ink, "#ffffff", 0.25),
+    band: mixHex(ink, "#ffffff", 0.12), plate: mixHex(ink, primary, 0.45),
+    stitch: mixHex(secondary, "#ffffff", 0.45),
+  };
+}
+const JERSEY_BACK = "<svg viewBox=\"0 0 268 112\" preserveAspectRatio=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <defs><radialGradient id=\"__ID__-b1\" cx=\".36\" cy=\".45\" r=\".75\"><stop stop-color=\"__LIGHT__\" /><stop offset=\".55\" stop-color=\"__MID__\" /><stop offset=\"1\" stop-color=\"__DEEP__\" /></radialGradient> <linearGradient id=\"__ID__-b1s\" x2=\"1\" y2=\"1\"><stop stop-color=\"#fff\" stop-opacity=\".18\" /><stop offset=\".4\" stop-color=\"__DARK__\" stop-opacity=\".18\" /><stop offset=\".65\" stop-color=\"#fff\" stop-opacity=\".15\" /><stop offset=\"1\" stop-color=\"__DARK__\" stop-opacity=\".3\" /></linearGradient></defs> <rect width=\"268\" height=\"112\" fill=\"url(#__ID__-b1)\" /> <g opacity=\".13\" stroke=\"#fff\" fill=\"none\"><path d=\"M-10 0V112\" /><path d=\"M14 0V112\" /><path d=\"M38 0V112\" /><path d=\"M62 0V112\" /><path d=\"M86 0V112\" /><path d=\"M110 0V112\" /><path d=\"M134 0V112\" /><path d=\"M158 0V112\" /><path d=\"M182 0V112\" /><path d=\"M206 0V112\" /><path d=\"M230 0V112\" /><path d=\"M254 0V112\" /><path d=\"M278 0V112\" /><path d=\"M0 28H268M0 56H268M0 84H268\" /></g> <path d=\"M0 0H268V112H0Z\" fill=\"url(#__ID__-b1s)\" /> <path d=\"M43 0H159C146 36 56 36 43 0Z\" fill=\"#f5f5ed\" /> <path d=\"M53 0H149C136 28 66 28 53 0Z\" fill=\"__COLLARMID__\" /> <path d=\"M61 0H141C130 21 72 21 61 0Z\" fill=\"#f5f5ed\" /> <path d=\"M69 0C75 18 127 18 133 0Z\" fill=\"__COLLAR__\" /> <path d=\"M47 2C53 30 148 30 155 2\" fill=\"none\" stroke=\"__COLLARSTITCH__\" stroke-width=\".8\" stroke-dasharray=\"2 2\" /> <path d=\"M0 91L268 77V85L0 100Z\" fill=\"#f4f5ef\" opacity=\".9\" /> <path d=\"M0 102L268 88V94L0 108Z\" fill=\"__STRIPE__\" opacity=\".75\" /> </svg>";
+const JERSEY_PATCH = "<svg viewBox=\"0 0 100 110\" xmlns=\"http://www.w3.org/2000/svg\"><defs> <pattern id=\"__ID__-p1-weave\" width=\"4\" height=\"4\" patternUnits=\"userSpaceOnUse\"> <path d=\"M0 .5H4M0 2.5H4\" stroke=\"#fff\" stroke-opacity=\".2\" stroke-width=\".7\" /> <path d=\"M.5 0V4M2.5 0V4\" stroke=\"#001020\" stroke-opacity=\".25\" stroke-width=\".8\" /> <path d=\"M1 1l1 1m1 0 1 1\" stroke=\"#fff\" stroke-opacity=\".12\" stroke-width=\".5\" /> </pattern> <linearGradient id=\"__ID__-p1-fold\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"> <stop stop-color=\"#000\" stop-opacity=\".32\" /><stop offset=\".16\" stop-color=\"#fff\" stop-opacity=\".08\" /> <stop offset=\".35\" stop-color=\"#fff\" stop-opacity=\".22\" /><stop offset=\".52\" stop-color=\"#000\" stop-opacity=\".12\" /> <stop offset=\".72\" stop-color=\"#fff\" stop-opacity=\".12\" /><stop offset=\"1\" stop-color=\"#000\" stop-opacity=\".4\" /> </linearGradient> <clipPath id=\"__ID__-p1-clip\"><path d=\"M14 5H86Q95 5 95 14V96Q95 105 86 105H14Q5 105 5 96V14Q5 5 14 5Z\" /></clipPath></defs> <path d=\"M14 5H86Q95 5 95 14V96Q95 105 86 105H14Q5 105 5 96V14Q5 5 14 5Z\" fill=\"__DARK__\" stroke=\"__DARK__\" stroke-width=\"9\" /> <path d=\"M14 5H86Q95 5 95 14V96Q95 105 86 105H14Q5 105 5 96V14Q5 5 14 5Z\" fill=\"#f4f1e6\" stroke=\"#eeeade\" stroke-width=\"7\" /> <g clip-path=\"url(#__ID__-p1-clip)\"> <rect width=\"100\" height=\"110\" fill=\"__PRIMARY__\" /> <path d=\"M0 0H30L19 110H0Z\" fill=\"#dce2e5\" /> <path d=\"M30 0L19 110\" stroke=\"#08182d\" stroke-width=\"3\" /> <path d=\"M72 0H100V110H62Z\" fill=\"__ACCENT__\" /> <path d=\"M0 77L100 65V80L0 92Z\" fill=\"#f8f5e9\" /> <path d=\"M0 92L100 80V98L0 110Z\" fill=\"#8e9ca3\" /> <path d=\"M0 74L100 62\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\" opacity=\".9\" /> <path d=\"M29 0L18 110M72 0L62 110\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1\" stroke-dasharray=\"3 2\" opacity=\".8\" /> <rect width=\"100\" height=\"110\" fill=\"url(#__ID__-p1-weave)\" /> <text x=\"51\" y=\"62\" text-anchor=\"middle\" font-size=\"__SIZE__\" fill=\"#fff\" stroke=\"__PRIMARY__\" stroke-width=\"5\" paint-order=\"stroke\" font-family=\"Impact, Arial Black, sans-serif\" font-weight=\"900\">__NUM__</text> <text x=\"51\" y=\"62\" text-anchor=\"middle\" font-size=\"__SIZE__\" fill=\"url(#__ID__-p1-weave)\" opacity=\".65\" font-family=\"Impact, Arial Black, sans-serif\" font-weight=\"900\">__NUM__</text> <rect width=\"100\" height=\"110\" fill=\"url(#__ID__-p1-fold)\" /> <rect x=\"8\" y=\"8\" width=\"84\" height=\"94\" rx=\"7\" fill=\"none\" stroke=\"#000\" stroke-opacity=\".22\" stroke-width=\"5\" /> </g> <path d=\"M14 3.5l2 6 M16 100.5l-2 6 M17 3.5l2 6 M19 100.5l-2 6 M20 3.5l2 6 M22 100.5l-2 6 M23 3.5l2 6 M25 100.5l-2 6 M26 3.5l2 6 M28 100.5l-2 6 M29 3.5l2 6 M31 100.5l-2 6 M32 3.5l2 6 M34 100.5l-2 6 M35 3.5l2 6 M37 100.5l-2 6 M38 3.5l2 6 M40 100.5l-2 6 M41 3.5l2 6 M43 100.5l-2 6 M44 3.5l2 6 M46 100.5l-2 6 M47 3.5l2 6 M49 100.5l-2 6 M50 3.5l2 6 M52 100.5l-2 6 M53 3.5l2 6 M55 100.5l-2 6 M56 3.5l2 6 M58 100.5l-2 6 M59 3.5l2 6 M61 100.5l-2 6 M62 3.5l2 6 M64 100.5l-2 6 M65 3.5l2 6 M67 100.5l-2 6 M68 3.5l2 6 M70 100.5l-2 6 M71 3.5l2 6 M73 100.5l-2 6 M74 3.5l2 6 M76 100.5l-2 6 M77 3.5l2 6 M79 100.5l-2 6 M80 3.5l2 6 M82 100.5l-2 6 M83 3.5l2 6 M85 100.5l-2 6 M3.5 16l6-2 M90.5 14l6 2 M3.5 19l6-2 M90.5 17l6 2 M3.5 22l6-2 M90.5 20l6 2 M3.5 25l6-2 M90.5 23l6 2 M3.5 28l6-2 M90.5 26l6 2 M3.5 31l6-2 M90.5 29l6 2 M3.5 34l6-2 M90.5 32l6 2 M3.5 37l6-2 M90.5 35l6 2 M3.5 40l6-2 M90.5 38l6 2 M3.5 43l6-2 M90.5 41l6 2 M3.5 46l6-2 M90.5 44l6 2 M3.5 49l6-2 M90.5 47l6 2 M3.5 52l6-2 M90.5 50l6 2 M3.5 55l6-2 M90.5 53l6 2 M3.5 58l6-2 M90.5 56l6 2 M3.5 61l6-2 M90.5 59l6 2 M3.5 64l6-2 M90.5 62l6 2 M3.5 67l6-2 M90.5 65l6 2 M3.5 70l6-2 M90.5 68l6 2 M3.5 73l6-2 M90.5 71l6 2 M3.5 76l6-2 M90.5 74l6 2 M3.5 79l6-2 M90.5 77l6 2 M3.5 82l6-2 M90.5 80l6 2 M3.5 85l6-2 M90.5 83l6 2 M3.5 88l6-2 M90.5 86l6 2 M3.5 91l6-2 M90.5 89l6 2 M3.5 94l6-2 M90.5 92l6 2 M3.5 97l6-2 M90.5 95l6 2\" stroke=\"#b9b8ad\" stroke-width=\"1.1\" /> <path d=\"M14 3.5l2 6 M16 100.5l-2 6 M17 3.5l2 6 M19 100.5l-2 6 M20 3.5l2 6 M22 100.5l-2 6 M23 3.5l2 6 M25 100.5l-2 6 M26 3.5l2 6 M28 100.5l-2 6 M29 3.5l2 6 M31 100.5l-2 6 M32 3.5l2 6 M34 100.5l-2 6 M35 3.5l2 6 M37 100.5l-2 6 M38 3.5l2 6 M40 100.5l-2 6 M41 3.5l2 6 M43 100.5l-2 6 M44 3.5l2 6 M46 100.5l-2 6 M47 3.5l2 6 M49 100.5l-2 6 M50 3.5l2 6 M52 100.5l-2 6 M53 3.5l2 6 M55 100.5l-2 6 M56 3.5l2 6 M58 100.5l-2 6 M59 3.5l2 6 M61 100.5l-2 6 M62 3.5l2 6 M64 100.5l-2 6 M65 3.5l2 6 M67 100.5l-2 6 M68 3.5l2 6 M70 100.5l-2 6 M71 3.5l2 6 M73 100.5l-2 6 M74 3.5l2 6 M76 100.5l-2 6 M77 3.5l2 6 M79 100.5l-2 6 M80 3.5l2 6 M82 100.5l-2 6 M83 3.5l2 6 M85 100.5l-2 6 M3.5 16l6-2 M90.5 14l6 2 M3.5 19l6-2 M90.5 17l6 2 M3.5 22l6-2 M90.5 20l6 2 M3.5 25l6-2 M90.5 23l6 2 M3.5 28l6-2 M90.5 26l6 2 M3.5 31l6-2 M90.5 29l6 2 M3.5 34l6-2 M90.5 32l6 2 M3.5 37l6-2 M90.5 35l6 2 M3.5 40l6-2 M90.5 38l6 2 M3.5 43l6-2 M90.5 41l6 2 M3.5 46l6-2 M90.5 44l6 2 M3.5 49l6-2 M90.5 47l6 2 M3.5 52l6-2 M90.5 50l6 2 M3.5 55l6-2 M90.5 53l6 2 M3.5 58l6-2 M90.5 56l6 2 M3.5 61l6-2 M90.5 59l6 2 M3.5 64l6-2 M90.5 62l6 2 M3.5 67l6-2 M90.5 65l6 2 M3.5 70l6-2 M90.5 68l6 2 M3.5 73l6-2 M90.5 71l6 2 M3.5 76l6-2 M90.5 74l6 2 M3.5 79l6-2 M90.5 77l6 2 M3.5 82l6-2 M90.5 80l6 2 M3.5 85l6-2 M90.5 83l6 2 M3.5 88l6-2 M90.5 86l6 2 M3.5 91l6-2 M90.5 89l6 2 M3.5 94l6-2 M90.5 92l6 2 M3.5 97l6-2 M90.5 95l6 2\" stroke=\"#fffef5\" stroke-width=\".65\" transform=\"translate(.3 -.3)\" /> <rect x=\"11\" y=\"11\" width=\"78\" height=\"88\" rx=\"5\" fill=\"none\" stroke=\"#fff9dc\" stroke-width=\"1.3\" stroke-dasharray=\"3.5 2.5\" /> </svg>";
+function PatchJerseyArt(p: { card: Card; compact: boolean }): ReactNode {
   const player = playerOf(p.card.playerId), team = player.team;
-  const [instance] = useState(() => ++bookletInstance);
-  const prefix = "glp-" + p.card.uid.replace(/[^a-zA-Z0-9_-]/g, "_") + "-" + instance;
-  const id = (name: string): string => prefix + "-" + name;
-  const url = (name: string): string => "url(#" + id(name) + ")";
-  return <div className="glp-artwork"><svg viewBox="0 0 268 112" preserveAspectRatio="none" className="glp-back"><defs><radialGradient id={id("b2")} cx=".38" cy=".45" r=".7"><stop stopColor="#a65332"></stop><stop offset=".55" stopColor="#74351f"></stop><stop offset="1" stopColor="#3d1e13"></stop></radialGradient></defs><rect width="268" height="112" fill={url("b2")}></rect><g stroke="#ffdaa2" strokeWidth="3" opacity=".07"><path d="M100 57L340.0 57.0"></path><path d="M100 57L336.4 98.7"></path><path d="M100 57L325.5 139.1"></path><path d="M100 57L307.8 177.0"></path><path d="M100 57L283.9 211.3"></path><path d="M100 57L254.3 240.9"></path><path d="M100 57L220.0 264.8"></path><path d="M100 57L182.1 282.5"></path><path d="M100 57L141.7 293.4"></path><path d="M100 57L100.0 297.0"></path><path d="M100 57L58.3 293.4"></path><path d="M100 57L17.9 282.5"></path><path d="M100 57L-20.0 264.8"></path><path d="M100 57L-54.3 240.9"></path><path d="M100 57L-83.9 211.3"></path><path d="M100 57L-107.8 177.0"></path><path d="M100 57L-125.5 139.1"></path><path d="M100 57L-136.4 98.7"></path><path d="M100 57L-140.0 57.0"></path><path d="M100 57L-136.4 15.3"></path><path d="M100 57L-125.5 -25.1"></path><path d="M100 57L-107.8 -63.0"></path><path d="M100 57L-83.9 -97.3"></path><path d="M100 57L-54.3 -126.9"></path><path d="M100 57L-20.0 -150.8"></path><path d="M100 57L17.9 -168.5"></path><path d="M100 57L58.3 -179.4"></path><path d="M100 57L100.0 -183.0"></path><path d="M100 57L141.7 -179.4"></path><path d="M100 57L182.1 -168.5"></path><path d="M100 57L220.0 -150.8"></path><path d="M100 57L254.3 -126.9"></path><path d="M100 57L283.9 -97.3"></path><path d="M100 57L307.8 -63.0"></path><path d="M100 57L325.5 -25.1"></path><path d="M100 57L336.4 15.3"></path></g><g fill="none" stroke="#efc887" opacity=".4"><circle cx="101" cy="57" r="46"></circle><circle cx="101" cy="57" r="42" strokeDasharray="1.5 2.5"></circle><rect x="3" y="3" width="262" height="106" rx="3"></rect></g><g fill="none" stroke="#f3d49e" opacity=".65" strokeWidth="1.2"><path d="M48 91C37 75 39 48 53 32M154 91C165 75 163 48 149 32"></path></g><ellipse cx="53.0" cy="88.0" rx="3.2" ry="7" transform="rotate(-25.0 53.0 88.0)" fill="#e8c387" opacity=".65"></ellipse><ellipse cx="48.0" cy="79.0" rx="3.2" ry="7" transform="rotate(-14.2 48.0 79.0)" fill="#e8c387" opacity=".65"></ellipse><ellipse cx="44.3" cy="70.0" rx="3.2" ry="7" transform="rotate(-3.3 44.3 70.0)" fill="#e8c387" opacity=".65"></ellipse><ellipse cx="43.0" cy="61.0" rx="3.2" ry="7" transform="rotate(7.5 43.0 61.0)" fill="#e8c387" opacity=".65"></ellipse><ellipse cx="44.3" cy="52.0" rx="3.2" ry="7" transform="rotate(18.3 44.3 52.0)" fill="#e8c387" opacity=".65"></ellipse><ellipse cx="48.0" cy="43.0" rx="3.2" ry="7" transform="rotate(29.2 48.0 43.0)" fill="#e8c387" opacity=".65"></ellipse><ellipse cx="53.0" cy="34.0" rx="3.2" ry="7" transform="rotate(40.0 53.0 34.0)" fill="#e8c387" opacity=".65"></ellipse><ellipse cx="149.0" cy="88.0" rx="3.2" ry="7" transform="rotate(25.0 149.0 88.0)" fill="#e8c387" opacity=".65"></ellipse><ellipse cx="154.0" cy="79.0" rx="3.2" ry="7" transform="rotate(14.2 154.0 79.0)" fill="#e8c387" opacity=".65"></ellipse><ellipse cx="157.7" cy="70.0" rx="3.2" ry="7" transform="rotate(3.3 157.7 70.0)" fill="#e8c387" opacity=".65"></ellipse><ellipse cx="159.0" cy="61.0" rx="3.2" ry="7" transform="rotate(-7.5 159.0 61.0)" fill="#e8c387" opacity=".65"></ellipse><ellipse cx="157.7" cy="52.0" rx="3.2" ry="7" transform="rotate(-18.3 157.7 52.0)" fill="#e8c387" opacity=".65"></ellipse><ellipse cx="154.0" cy="43.0" rx="3.2" ry="7" transform="rotate(-29.2 154.0 43.0)" fill="#e8c387" opacity=".65"></ellipse><ellipse cx="149.0" cy="34.0" rx="3.2" ry="7" transform="rotate(-40.0 149.0 34.0)" fill="#e8c387" opacity=".65"></ellipse></svg><svg className="glp-patch" viewBox="0 0 100 110" aria-label={"Jersey patch "+player.num}><defs><pattern id={id("p2-weave")} width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 .5H4M0 2.5H4" stroke="#fff" strokeOpacity=".2" strokeWidth=".7"></path><path d="M.5 0V4M2.5 0V4" stroke="#001020" strokeOpacity=".25" strokeWidth=".8"></path><path d="M1 1l1 1m1 0 1 1" stroke="#fff" strokeOpacity=".12" strokeWidth=".5"></path></pattern><linearGradient id={id("p2-fold")} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#000" stopOpacity=".32"></stop><stop offset=".16" stopColor="#fff" stopOpacity=".08"></stop><stop offset=".35" stopColor="#fff" stopOpacity=".22"></stop><stop offset=".52" stopColor="#000" stopOpacity=".12"></stop><stop offset=".72" stopColor="#fff" stopOpacity=".12"></stop><stop offset="1" stopColor="#000" stopOpacity=".4"></stop></linearGradient><linearGradient id={id("p2-gold")} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff4be"></stop><stop offset=".2" stopColor="#b88732"></stop><stop offset=".42" stopColor="#ffe9a1"></stop><stop offset=".58" stopColor="#9d6822"></stop><stop offset=".78" stopColor="#f8dc8d"></stop><stop offset="1" stopColor="#8c5b1e"></stop></linearGradient><linearGradient id={id("p2-chrome")} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ffffff"></stop><stop offset=".18" stopColor="#7d8999"></stop><stop offset=".32" stopColor="#f5fbff"></stop><stop offset=".48" stopColor="#aeb9c7"></stop><stop offset=".51" stopColor="#34465c"></stop><stop offset=".68" stopColor="#e8f3ff"></stop><stop offset=".82" stopColor="#718298"></stop><stop offset="1" stopColor="#ffffff"></stop></linearGradient><clipPath id={id("p2-clip")}><path d="M50 12C72 12 86 19 86 34V76C86 90 71 98 50 98C29 98 14 90 14 76V34C14 19 28 12 50 12Z"></path></clipPath></defs><path d="M50 4C77 4 94 13 94 32V77C94 97 75 106 50 106C25 106 6 97 6 77V32C6 13 23 4 50 4Z" fill="#3b2113" stroke="#2e180d" strokeWidth="5" transform="translate(1 2)"></path><path d="M50 4C77 4 94 13 94 32V77C94 97 75 106 50 106C25 106 6 97 6 77V32C6 13 23 4 50 4Z" fill={url("p2-gold")} stroke="#ffe6a3" strokeWidth="1.5"></path><path d="M50 12C72 12 86 19 86 34V76C86 90 71 98 50 98C29 98 14 90 14 76V34C14 19 28 12 50 12Z" fill={team.primary} stroke="#68421b" strokeWidth="4"></path><g clipPath={url("p2-clip")}><rect width="100" height="110" fill={team.primary}></rect><path d="M0 0H100V24L0 39Z" fill="#e9e1cc"></path><path d="M0 39L100 24V34L0 49Z" fill={team.secondary}></path><path d="M0 82L100 70V88L0 100Z" fill={team.secondary}></path><path d="M0 100L100 88V110H0Z" fill="#eee5cf"></path><path d="M0 35L100 20M0 84L100 72" stroke="#fff" strokeWidth="1" strokeDasharray="2.5 2" opacity=".8"></path><polygon points="50.00,10.00 51.65,14.73 56.66,14.84 52.66,17.87 54.11,22.66 50.00,19.80 45.89,22.66 47.34,17.87 43.34,14.84 48.35,14.73" fill={team.primary}></polygon><rect width="100" height="110" fill={url("p2-weave")}></rect><text x="51" y="68" textAnchor="middle" className="glp-patchnum" fontSize={String(player.num).length>2?32:44} fill="#fff5d8" stroke={mixHex(team.primary, "#000000", 0.3)} strokeWidth="3.5" paintOrder="stroke">{String(player.num)}</text><rect width="100" height="110" fill={url("p2-fold")}></rect></g><path d="M50 12C72 12 86 19 86 34V76C86 90 71 98 50 98C29 98 14 90 14 76V34C14 19 28 12 50 12Z" fill="none" stroke="#f5dda0" strokeWidth="1.2"></path><path d="M50 8C75 8 90 16 90 33V77C90 94 73 102 50 102C27 102 10 94 10 77V33C10 16 25 8 50 8Z" fill="none" stroke="#704919" strokeWidth=".7" strokeDasharray="1 2.2"></path><polygon points="50.00,2.50 51.06,5.54 54.28,5.61 51.71,7.56 52.65,10.64 50.00,8.80 47.35,10.64 48.29,7.56 45.72,5.61 48.94,5.54" fill="#fff3bf" stroke="#855a20" strokeWidth=".7"></polygon><polygon points="50.00,97.50 51.06,100.54 54.28,100.61 51.71,102.56 52.65,105.64 50.00,103.80 47.35,105.64 48.29,102.56 45.72,100.61 48.94,100.54" fill="#fff3bf" stroke="#855a20" strokeWidth=".7"></polygon></svg></div>;
+  const [instance] = useState(() => ++jerseyInstance);
+  const prefix = "glj-" + p.card.uid.replace(/[^a-zA-Z0-9_-]/g, "_") + "-" + instance;
+  const colors: Record<string, string> = jerseyColors(team);
+  const num = String(player.num);
+  const bg = (template: string): CSSProperties => {
+    const svg = template.replace(/__([A-Z]+)__/g, (_: string, key: string): string => {
+      if (key === "ID") return prefix;
+      if (key === "NUM") return num;
+      if (key === "SIZE") return num.length > 2 ? "32" : "46";
+      const color = Object.keys(colors).find((k) => k.toUpperCase() === key);
+      return color ? colors[color] as string : "";
+    });
+    return { backgroundImage: 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")', backgroundSize: "100% 100%", backgroundRepeat: "no-repeat" };
+  };
+  return <div className="glj-artwork"><div className="glj-back" style={bg(JERSEY_BACK)} /><div className="glj-patch" role="img" aria-label={"Jersey patch " + num} style={bg(JERSEY_PATCH)} /></div>;
 }
-function bookletInk(team: Team): string {
-  return lum(team.primary) <= 0.38 ? team.primary : mixHex(team.primary, "#000000", 0.55);
-}
-const BOOKLET_LEATHER = 'url("data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(#n)' opacity='.5'/></svg>") + '"), radial-gradient(ellipse at 20% 10%,#8b4b2c,#572d19 45%,#30190f 100%)';
 
 function VariantArt(p: { card: Card; compact: boolean }): ReactNode {
   const k = p.card.rarity, c = p.compact, player = playerOf(p.card.playerId), team = player.team;
@@ -681,7 +712,7 @@ function VariantArt(p: { card: Card; compact: boolean }): ReactNode {
   if (k === "holo") return <div className="glv-art glv-art-holo" dangerouslySetInnerHTML={{ __html: HOLO_SVG }} />;
   if (k === "downtown") return <div className="glv-art glv-art-downtown" dangerouslySetInnerHTML={{ __html: downtownSvg(team, p.card.uid) }} />;
   if (k === "black") return <div className="glv-art glv-art-black"><svg viewBox="0 0 300 120" preserveAspectRatio="none" style={svgStyle}><g fill="none" stroke="#d9af54"><path d="M0 0L100 120M30 0L130 120M300 0L200 120M270 0L170 120M0 120L150 0L300 120M0 80L150-20L300 80" opacity=".24" /><path d="M45 5H255L270 20V100L255 115H45L30 100V20Z" opacity=".7" /><path d="M48 10H252L265 23V97L252 110H48L35 97V23Z" opacity=".35" /></g><g fill="#ffe49b"><path d="M22 53l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" /><path d="M278 53l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" /></g></svg></div>;
-  if (k === "patch") return <PatchBookletArt card={p.card} compact={c} />;
+  if (k === "patch") return <PatchJerseyArt card={p.card} compact={c} />;
   if (k === "rauto") return <div className="glv-art glv-art-rookie"><div className={"glv-rc" + (c ? " glv-rc-c" : "")}><b>RC</b><span>2026</span></div></div>;
   return null;
 }
@@ -2663,118 +2694,103 @@ h1[data-gl-title]::after{content:"LEGENDS 26";display:block;margin-top:6px;font-
 @keyframes glvFrame{0%{background-position:0% 50%}50%{background-position:200% 50%}100%{background-position:0% 50%}}
 @keyframes glvBlackGlow{0%,100%{box-shadow:0 0 10px rgba(255,193,65,.45),0 0 0 1px rgba(255,225,145,.5)}50%{box-shadow:0 0 24px rgba(255,193,65,.9),0 0 0 1px rgba(255,225,145,.8)}}
 
-/* 2.73.00 Patch Auto: Collector's Booklet */
-.glp-card{width:100%;height:100%;padding:7px;border-radius:11px;display:flex;flex-direction:column;position:relative;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:normal}
-.glp-card .glp-inner{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;border-radius:7px;overflow:hidden;border:2px solid transparent}
-.glp-card:after{content:"";position:absolute;inset:2px;border:1px dashed #fff;opacity:.7;border-radius:9px;pointer-events:none;z-index:5}
-.glp-card .glp-head,.glp-card .glp-foot{display:flex;justify-content:space-between;align-items:center;text-transform:uppercase;letter-spacing:.6px;flex-shrink:0;position:relative;z-index:2}
-.glp-card .glp-head{height:23px;padding:0 8px;font-size:9px;font-weight:800}
-.glp-card .glp-foot{height:22px;padding:0 8px;font-size:8.5px;font-weight:800}
-.glp-card .glp-art{height:112px;margin:0 7px;border-radius:5px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;isolation:isolate}
-.glp-card .glp-patch{position:absolute;right:40px;top:25px;width:76px;height:84px;z-index:2;overflow:visible}
-.glp-card .glp-patchnum{font-family:Impact,"Arial Black",sans-serif;font-weight:900}
-.glp-card .glp-ovr{position:absolute;left:5px;top:5px;z-index:3;min-width:26px;height:26px;padding:0 4px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
-.glp-card .glp-pos{position:absolute;left:6px;bottom:5px;z-index:3}
-.glp-card .glp-team{position:absolute;right:5px;bottom:4px;z-index:3}
-.glp-card .glp-rarity{position:absolute;right:5px;top:5px;z-index:3;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.8px;padding:3px 7px;line-height:12px}
-.glp-card .glp-nameplate{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;margin:6px 7px 5px;z-index:1}
-.glp-card .glp-name-row{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
-.glp-card .glp-name-row strong{font-size:22px;line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:.1px}
-.glp-card .glp-teamline{font-size:9px;line-height:1.1;margin-top:4px;text-transform:uppercase;letter-spacing:1.3px;font-weight:700}
-.glp-card .glp-odds{font-size:8px;line-height:1;margin-top:4px;font-weight:600;opacity:.85}
-.glp-card .glp-sign{height:48px;flex-shrink:0;margin:0 7px 4px;position:relative;display:flex;align-items:center;z-index:2}
-.glp-card .glp-sig{flex:1;display:flex;align-items:center;justify-content:center;min-width:0;height:100%}
-.glp-card .glp-sig svg{width:100%;height:42px}
-.glp-card .glp-artshine{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
-.glp-card .glp-artshine:after{content:"";position:absolute;top:-40%;bottom:-40%;left:0;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.20),transparent);transform:translateX(-180%) skewX(-20deg);animation:glpShine 5s ease-in-out infinite}
-.glp-card .glp-frame-shine{display:none}
-.glp-card{color:#402919;background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"), radial-gradient(ellipse at 20% 10%,#8b4b2c,#572d19 45%,#30190f 100%); box-shadow:0 0 0 1px #a87545,0 0 24px rgba(180,105,50,.35),0 12px 25px #0009}
-.glp-card:after{border:1.5px dashed #edc77e;inset:2px;opacity:.95}
-.glp-card .glp-inner{border-color:#c99e53;background:radial-gradient(ellipse at 50% 45%,#fff8e5 0%,#f5e8c9 62%,#dfc79c 100%); box-shadow:inset 0 0 0 2px #f1ddb0,inset 0 0 18px rgba(105,65,26,.35)}
-.glp-card .glp-inner:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(90deg,#4b2b18,#8d5b32 35%,#5c371e 65%,#d7bc8b);z-index:6;pointer-events:none}
-.glp-card .glp-head{color:#55351e;font-family:Georgia,serif;text-transform:uppercase;letter-spacing:1.2px;font-size:9px}
-.glp-card .glp-head:after{content:"";position:absolute;bottom:2px;left:9px;right:9px;border-bottom:1px solid #b99255;opacity:.8}
-.glp-card .glp-art{border-radius:3px;box-shadow:0 0 0 1.5px #a87935,0 0 0 3px #f3dfb0,0 0 0 4px #8d6330}
-.glp-card .glp-patch{filter:drop-shadow(0 3px 2px rgba(35,15,5,.75))}
-.glp-card .glp-ovr{border-radius:50%;background:linear-gradient(135deg,#fff0bd,#d6ac5c 45%,#f7e3a6 65%,#b8893e);color:#422712;border:1px solid #6b4521;box-shadow:0 0 0 1px #f5dfad,0 2px 4px #0008;font-family:Georgia,serif}
-.glp-card .glp-rarity{background:linear-gradient(120deg,#f4dda5,#c79b4d 50%,#f7e5b5);color:#452b15;border:1px solid #f6e5b8;border-radius:2px;font-family:Georgia,serif;font-size:8.5px;letter-spacing:.6px}
-.glp-card .glp-nameplate{background:linear-gradient(90deg,transparent,#fff9e9 15%,#fff9e9 85%,transparent)}
-.glp-card .glp-name-row{width:100%}
-.glp-card .glp-name-row strong{font-family:Georgia,serif;font-size:23px;text-transform:none;font-weight:700;letter-spacing:-.3px;color:#4b2d19;text-shadow:0 1px 0 #fff9e8,0 -1px 0 #d5b985}
-.glp-card .glp-name-row i{flex:1;height:3px;border-top:1px solid #b18a4c;border-bottom:1px solid #d8bd8d;max-width:27px}
-.glp-card .glp-teamline{color:#75502c}
-.glp-card .glp-odds{color:#705237}
-.glp-card .glp-sign{background:linear-gradient(110deg,#56301d,#79472b 45%,#4c2918);border-radius:3px;padding:4px 10px;box-shadow:inset 0 0 0 1px #c49a53,inset 0 0 12px #28140980}
-.glp-card .glp-sticker{position:relative;width:100%;height:40px;display:flex;align-items:center;background:linear-gradient(125deg,rgba(255,255,255,.86) 0%,rgba(255,255,255,.48) 30%,rgba(220,244,255,.30) 48%,rgba(255,255,255,.75) 62%,rgba(255,244,220,.48) 100%);border:1px solid rgba(255,255,255,.8);border-radius:2px;transform:rotate(-1deg);box-shadow:0 2px 4px rgba(20,10,4,.45),inset 1px 1px 0 #fff9;clip-path:polygon(0 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%)}
-.glp-card .glp-sticker-label{font-size:6px;line-height:1.35;letter-spacing:.7px;font-weight:900;color:#321d10;padding:0 7px;border-right:1px solid rgba(255,255,255,.7);height:23px;display:flex;align-items:center;text-align:center}
-.glp-card .glp-sticker .glp-sig svg{height:39px}
-.glp-card .glp-peel{position:absolute;right:0;bottom:0;background:linear-gradient(135deg,#fff 0%,#e6dcc8 100%);width:12px;height:12px;clip-path:polygon(0 0,100% 0,100% 0,0 100%);box-shadow:-1px 1px 2px #000}
-.glp-card .glp-patch{right:45px}
-.glp-card .glp-sign{background: repeating-linear-gradient(120deg,rgba(255,255,255,.035) 0 2px,transparent 2px 5px), linear-gradient(110deg,#3e2113,#63371f 45%,#351c10); padding:3px 12px;}
-.glp-card .glp-sign:before,.glp-card .glp-sign:after{content:"";position:absolute;top:17px;width:5px;height:14px;border:2px solid #e5c580;border-radius:4px;background:linear-gradient(90deg,#8a602b,#ffe8ac,#9a6c30);z-index:4}
-.glp-card .glp-sign:before{left:-3px}
-.glp-card .glp-sign:after{right:-3px}
-.glp-card .glp-sticker{background:linear-gradient(125deg,rgba(255,255,255,.80) 0%,rgba(255,255,255,.68) 28%,rgba(235,248,255,.58) 46%,rgba(255,255,255,.86) 57%,rgba(255,255,255,.66) 70%,rgba(255,244,220,.68) 100%);}
-.glp-card .glp-sticker:before{content:"";position:absolute;inset:3px;border:1px dashed rgba(255,255,255,.65);pointer-events:none;border-radius:1px}
-.glp-card .glp-sticker-label{color:#241207;background:rgba(255,255,255,.2)}
-.glp-card .glp-nameplate:before,.glp-card .glp-nameplate:after{content:"✦";position:absolute;top:50%;transform:translateY(-50%);color:#aa7e3b;font-size:12px}
-.glp-card .glp-nameplate:before{left:8px}
-.glp-card .glp-nameplate:after{right:8px}
-.glp-card .glp-inner{border-width:2px}
-.glp-card .glp-artshine:after{opacity:.8}
-@keyframes glpShine{0%,15%{transform:translateX(-180%) skewX(-20deg)}65%,100%{transform:translateX(420%) skewX(-20deg)}}
-
-.glp-card,.glp-card *{box-sizing:border-box}
-.glp-card{text-align:initial;line-height:normal;font-style:normal}
-.glp-artwork{position:absolute;inset:0;pointer-events:none}
-.glp-back{position:absolute;inset:0;width:100%;height:100%}
-.glp-card .glp-name-row{min-width:0;padding:0 15px}
-.glp-card .glp-name-row strong{min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center}
-.glp-card .glp-name-row i{min-width:5px;flex:1 1 0}
-.glp-card .glp-teamline{max-width:calc(100% - 36px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.glp-card .glp-sticker-label{flex:none}
-.glp-card .glp-sig svg{margin:0 auto}
-.glp-c.glp-card{padding:5px;border-radius:9px}
-.glp-c.glp-card:after{inset:1.5px;border-width:1px;border-radius:7px}
-.glp-c .glp-inner{border-radius:5px}
-.glp-c .glp-inner:before{width:3px}
-.glp-c .glp-head{height:15px;padding:0 5px;font-size:6px;letter-spacing:.2px}
-.glp-c .glp-head:after{left:5px;right:5px;bottom:1px}
-.glp-c .glp-art{height:76px;margin:0 5px;box-shadow:0 0 0 1px #a87935,0 0 0 2px #f3dfb0}
-.glp-c .glp-patch{right:3px;top:13px;width:38px;height:44px}
-.glp-c .glp-ovr{left:3px;top:3px;min-width:17px;height:17px;padding:0 2px;font-size:9px}
-.glp-c .glp-rarity{right:3px;top:3px;font-size:5.5px;letter-spacing:.1px;padding:1px 2px;line-height:8px}
-.glp-c .glp-pos{left:3px;bottom:3px}
-.glp-c .glp-team{right:3px;bottom:2px;transform:scale(.75);transform-origin:right bottom}
-.glp-c .glp-pos>span{min-width:22px!important;padding:1px 3px!important;font-size:8px!important}
-.glp-c .glp-nameplate{margin:3px 5px 2px}
-.glp-c .glp-nameplate:before,.glp-c .glp-nameplate:after{display:none}
-.glp-c .glp-name-row{padding:0;gap:2px}
-.glp-c .glp-name-row i{max-width:5px;min-width:2px;height:2px}
-.glp-c .glp-name-row strong{letter-spacing:0;line-height:1.1}
-.glp-c .glp-teamline{font-size:5.5px;letter-spacing:0;margin-top:3px;max-width:100%;white-space:normal;line-height:1.15}
-.glp-c .glp-odds{font-size:5.5px;margin-top:2px;line-height:1.15}
-.glp-c .glp-sign{height:30px;margin:0 5px 2px;padding:3px 4px}
-.glp-c .glp-sign:before,.glp-c .glp-sign:after{top:9px;width:3px;height:9px;border-width:1px}
-.glp-c .glp-sticker{height:24px;clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%)}
-.glp-c .glp-sticker:before{inset:2px}
-.glp-c .glp-sticker-label{font-size:3.8px;letter-spacing:0;padding:0 2px;height:15px;line-height:1.25}
-.glp-c .glp-sticker .glp-sig svg{height:22px}
-.glp-c .glp-peel{width:6px;height:6px}
-.glp-c .glp-foot{height:14px;padding:0 5px;font-size:6px;letter-spacing:.1px}
-.glp-stats{position:relative}
-.glp-stats:after{content:"";position:absolute;inset:2px;border:1px dashed #edc77e;border-radius:9px;pointer-events:none;z-index:5}
-.glp-card:not(.glp-c){container-type:inline-size;container-name:glp}
-@container glp (max-width:260px){
-.glp-card:not(.glp-c) .glp-patch{right:29px;top:27px;width:58px;height:70px}
-.glp-card:not(.glp-c) .glp-team{transform:scale(.78);transform-origin:right bottom}
-.glp-card:not(.glp-c) .glp-name-row{padding:0 10px;gap:4px}
-.glp-card:not(.glp-c) .glp-name-row strong{font-size:min(var(--glp-name),var(--glp-fit))!important;white-space:nowrap}
-.glp-card:not(.glp-c) .glp-nameplate:before{left:3px;font-size:8px}
-.glp-card:not(.glp-c) .glp-nameplate:after{right:3px;font-size:8px}
-.glp-card:not(.glp-c) .glp-teamline{font-size:8px;letter-spacing:.4px}
+/* 2.74.00 Patch Auto: Game-Worn Jersey */
+.glj-card{width:100%;height:100%;padding:7px;border-radius:11px;display:flex;flex-direction:column;position:relative;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:normal}
+.glj-card .glj-inner{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;border-radius:7px;overflow:hidden;border:2px solid transparent}
+.glj-card:after{content:"";position:absolute;inset:2px;border:1px dashed #fff;opacity:.7;border-radius:9px;pointer-events:none;z-index:5}
+.glj-card .glj-head,.glj-card .glj-foot{display:flex;justify-content:space-between;align-items:center;text-transform:uppercase;letter-spacing:.6px;flex-shrink:0;position:relative;z-index:2}
+.glj-card .glj-head{height:23px;padding:0 8px;font-size:9px;font-weight:800}
+.glj-card .glj-foot{height:22px;padding:0 8px;font-size:8.5px;font-weight:800}
+.glj-card .glj-art{height:112px;margin:0 7px;border-radius:5px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;isolation:isolate}
+.glj-card .glj-patch{position:absolute;right:40px;top:25px;width:76px;height:84px;z-index:2;overflow:visible}
+.glj-card .glj-ovr{position:absolute;left:5px;top:5px;z-index:3;min-width:26px;height:26px;padding:0 4px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
+.glj-card .glj-pos{position:absolute;left:6px;bottom:5px;z-index:3}
+.glj-card .glj-team{position:absolute;right:5px;bottom:4px;z-index:3}
+.glj-card .glj-rarity{position:absolute;right:5px;top:5px;z-index:3;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.8px;padding:3px 7px;line-height:12px}
+.glj-card .glj-nameplate{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;margin:6px 7px 5px;z-index:1}
+.glj-card .glj-name-row{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.glj-card .glj-name-row strong{font-size:22px;line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:.1px}
+.glj-card .glj-smallpos{font-size:9px;font-weight:900;padding:2px 5px;border-radius:2px;letter-spacing:.5px}
+.glj-card .glj-teamline{font-size:9px;line-height:1.1;margin-top:4px;text-transform:uppercase;letter-spacing:1.3px;font-weight:700}
+.glj-card .glj-odds{font-size:8px;line-height:1;margin-top:4px;font-weight:600;opacity:.85}
+.glj-card .glj-sign{height:48px;flex-shrink:0;margin:0 7px 4px;position:relative;display:flex;align-items:center;z-index:2}
+.glj-card .glj-sig{flex:1;display:flex;align-items:center;justify-content:center;min-width:0;height:100%}
+.glj-card .glj-sig svg{width:100%;height:42px}
+.glj-card .glj-artshine{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.glj-card .glj-artshine:after{content:"";position:absolute;top:-40%;bottom:-40%;left:0;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.20),transparent);transform:translateX(-180%) skewX(-20deg);animation:pmShine 5s ease-in-out infinite}
+.glj-card:after{border:2px dashed #f5f3e8;opacity:.95;inset:2px}
+.glj-card .glj-head{color:#fff;background:linear-gradient(90deg,var(--jink),var(--jband) 50%,var(--jink));box-shadow:inset 0 -3px 0 #fff,inset 0 -5px 0 var(--jsecondary)}
+.glj-card .glj-art{border:0;box-shadow:0 0 0 2px var(--jink),0 0 0 3px #a5b1b8}
+.glj-card .glj-patch{transform:rotate(-3deg);filter:drop-shadow(0 3px 3px rgba(0,10,30,.65))}
+.glj-card .glj-ovr{background:#fff;color:var(--jink);border:2px solid var(--jink);border-radius:4px;box-shadow:0 2px 3px #0005;font-style:italic}
+.glj-card .glj-rarity{background:#fff;color:var(--jink);border-bottom:3px solid var(--jink);transform:skewX(-8deg);box-shadow:0 2px 4px #0005}
+.glj-card .glj-nameplate{background: repeating-linear-gradient(90deg,rgba(255,255,255,.055) 0 1px,transparent 1px 3px), linear-gradient(180deg,var(--jplate),var(--jink)); color:#fff;outline:1px dashed var(--jstitch);outline-offset:-4px;border:2px solid var(--jink);border-radius:3px;box-shadow:0 2px 0 var(--jsecondary),0 4px 7px var(--jshadow)}
+.glj-card .glj-name-row strong{font-style:italic;color:#fff;text-shadow:0 1px 0 var(--jsecondary),0 2px 0 var(--jsecondary),0 3px 2px #0008}
+.glj-card .glj-smallpos{background:#e9eef0;color:var(--jink)}
+.glj-card .glj-teamline{color:#dce5eb}
+.glj-card .glj-teamline span{font-size:8px;color:#fff;margin:0 5px}
+.glj-card .glj-odds{color:#d5e4ef}
+.glj-card .glj-sign{border:1.5px dashed #8194a2;border-radius:4px;background:linear-gradient(100deg,#fff,#f7f6ee 70%,#e6e8e5);box-shadow:inset 0 1px 3px #0002}
+.glj-card .glj-stamp{width:91px;height:39px;flex:none;margin-right:5px;transform:rotate(-6deg);border:2px solid #b52d32;outline:1px solid #b52d3290;outline-offset:-4px;border-radius:4px;color:#b52d32;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:repeating-linear-gradient(120deg,transparent 0 8px,rgba(255,255,255,.3) 8px 9px);opacity:.95}
+.glj-card .glj-stamp b{font-size:10px;line-height:.95;font-weight:1000;letter-spacing:.4px}
+.glj-card .glj-stamp-top{font-size:6px;line-height:1;font-weight:900;letter-spacing:.7px;margin-bottom:2px}
+.glj-card .glj-foot{background:var(--jink);color:#fff;box-shadow:inset 0 3px 0 var(--jsecondary)}
+.glj-card .glj-patch{right:45px}
+.glj-card .glj-head{background:linear-gradient(180deg,var(--jink) 0 17px,var(--jsecondary) 17px 19px,#fff 19px 20px,transparent 20px);padding-bottom:3px}
+.glj-card .glj-inner:after{right:3px}
+.glj-card .glj-stamp{width:94px}
+.glj-card .glj-sign{height:45px;margin-bottom:7px}
+.glj-card .glj-stamp{height:37px}
+.glj-card .glj-artshine:after{opacity:.8}
+.glj-card,.glj-card *{box-sizing:border-box}
+.glj-card{text-align:initial;line-height:normal;font-style:normal}
+.glj-artwork{position:absolute;inset:0;pointer-events:none}
+.glj-back{position:absolute;inset:0;width:100%;height:100%}
+.glj-card .glj-name-row{width:100%;min-width:0;padding:0 5px}
+.glj-card .glj-name-row strong{min-width:0;white-space:nowrap;text-align:center;padding:0 2px}
+.glj-card .glj-smallpos{flex:none}
+.glj-card .glj-teamline{max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glj-card .glj-teamline span{font-size:8px;color:#fff;margin:0 5px}
+.glj-card .glj-sig svg{height:38px;margin:0 auto}
+.glj-card .glj-stamp b{white-space:nowrap}
+.glj-card .glj-artshine:after{animation:gljShine 5s ease-in-out infinite}
+@keyframes gljShine{0%,15%{transform:translateX(-180%) skewX(-20deg)}65%,100%{transform:translateX(420%) skewX(-20deg)}}
+.glj-c.glj-card{padding:5px;border-radius:9px}
+.glj-c.glj-card:after{inset:1.5px;border-width:1.5px;border-radius:7px}
+.glj-c .glj-inner{border-radius:5px}
+.glj-c .glj-head{height:15px;padding:0 4px 2px;font-size:5.7px;letter-spacing:.1px;background:linear-gradient(180deg,var(--jink) 0 11px,var(--jsecondary) 11px 12px,#fff 12px 13px,transparent 13px);box-shadow:none}
+.glj-c .glj-art{height:76px;margin:0 6px;box-shadow:0 0 0 1px var(--jink),0 0 0 2px #a5b1b8}
+.glj-c .glj-patch{right:4px;top:14px;width:37px;height:43px}
+.glj-c .glj-ovr{left:3px;top:3px;min-width:17px;height:17px;padding:0 2px;font-size:9px;border-width:1px}
+.glj-c .glj-rarity{right:3px;top:3px;font-size:5.5px;letter-spacing:.1px;padding:1px 3px;line-height:8px;border-bottom-width:2px}
+.glj-c .glj-pos{left:3px;bottom:3px}
+.glj-c .glj-pos>span{min-width:22px!important;padding:1px 3px!important;font-size:8px!important}
+.glj-c .glj-team{right:2px;bottom:2px;transform:scale(.7);transform-origin:right bottom}
+.glj-c .glj-nameplate{margin:3px 5px;outline-offset:-2px;border-width:1px}
+.glj-c .glj-name-row{padding:0 2px;gap:2px}
+.glj-c .glj-name-row strong{line-height:1.15;letter-spacing:0;text-shadow:0 1px 0 var(--jsecondary),0 1px 2px #0008}
+.glj-c .glj-smallpos{font-size:5.5px;padding:1px 2px;letter-spacing:0}
+.glj-c .glj-teamline{font-size:4.9px;letter-spacing:0;margin-top:3px;max-width:100%;white-space:normal;line-height:1.15}
+.glj-c .glj-teamline span{font-size:5px;margin:0 1px}
+.glj-c .glj-odds{font-size:5.5px;margin-top:2px;line-height:1.15}
+.glj-c .glj-sign{height:29px;margin:0 5px 4px;border-width:1px}
+.glj-c .glj-sig svg{height:24px}
+.glj-c .glj-stamp{width:39px;height:24px;margin-right:3px;border-width:1px;outline-offset:-2px;outline-width:.5px;border-radius:2px}
+.glj-c .glj-stamp b{font-size:4.8px;letter-spacing:0;line-height:1}
+.glj-c .glj-stamp-top{font-size:3.8px;letter-spacing:0;margin-bottom:1px}
+.glj-c .glj-foot{height:14px;padding:0 4px;font-size:6px;letter-spacing:.1px;box-shadow:inset 0 2px 0 var(--jsecondary)}
+.glj-stats{position:relative}
+.glj-stats:after{content:"";position:absolute;inset:2px;border:2px dashed #f5f3e8;border-radius:9px;pointer-events:none;z-index:5}
+.glj-card:not(.glj-c){container-type:inline-size;container-name:glj}
+@container glj (max-width:260px){
+.glj-card:not(.glj-c) .glj-patch{right:29px;top:27px;width:56px;height:68px}
+.glj-card:not(.glj-c) .glj-team{transform:scale(.78);transform-origin:right bottom}
+.glj-card:not(.glj-c) .glj-name-row{padding:0 3px;gap:4px}
+.glj-card:not(.glj-c) .glj-teamline{font-size:8px;letter-spacing:.4px}
+.glj-card:not(.glj-c) .glj-stamp{width:76px}
+.glj-card:not(.glj-c) .glj-stamp b{font-size:8.5px;letter-spacing:0}
 }
-@media(prefers-reduced-motion:reduce){.glp-card .glp-artshine:after{animation:none}}
+@media(prefers-reduced-motion:reduce){.glj-card .glj-artshine:after{animation:none}}
 
 `;
 
@@ -2856,9 +2872,22 @@ function PosBadge(p: { pos: string; compact?: boolean }): ReactNode {
 
 function chrome(card: Card, compact: boolean, font: string): { wrap: CSSProperties; inner: CSSProperties } {
   if (card.rarity === "patch") {
+    const col = jerseyColors(playerOf(card.playerId).team);
+    const rgb = hexRgb(col.ink).join(",");
     return {
-      wrap: { width: "100%", height: "100%", boxSizing: "border-box", borderRadius: compact ? 9 : 11, padding: compact ? 5 : 7, background: BOOKLET_LEATHER, boxShadow: "0 0 0 1px #a87545,0 0 24px rgba(180,105,50,.35),0 12px 25px #0009", color: "#402919", fontFamily: font, display: "flex", flexDirection: "column", position: "relative" },
-      inner: { flex: 1, minHeight: 0, background: "radial-gradient(ellipse at 50% 45%,#fff8e5 0%,#f5e8c9 62%,#dfc79c 100%)", borderRadius: compact ? 5 : 7, border: "2px solid #c99e53", boxShadow: "inset 0 0 0 2px #f1ddb0,inset 0 0 18px rgba(105,65,26,.35)", display: "flex", flexDirection: "column", overflow: "hidden", position: "relative" },
+      wrap: {
+        width: "100%", height: "100%", boxSizing: "border-box", borderRadius: compact ? 9 : 11, padding: compact ? 5 : 7,
+        background: `repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 1px,rgba(0,0,0,.13) 1px 2px), linear-gradient(135deg,${col.frame1},${col.ink} 25%,${col.frame2} 50%,${col.ink} 75%,${col.frame3})`,
+        boxShadow: `0 0 0 1px #b8c5ce,0 0 25px ${col.frame2}66,0 12px 25px #0008`,
+        color: col.ink, fontFamily: font, display: "flex", flexDirection: "column", position: "relative",
+        "--jink": col.ink, "--jsecondary": col.secondary, "--jband": col.band, "--jplate": col.plate, "--jstitch": col.stitch,
+        "--jshadow": "rgba(" + rgb + ",.19)",
+      } as CSSProperties,
+      inner: {
+        flex: 1, minHeight: 0,
+        background: `repeating-linear-gradient(0deg,rgba(${rgb},.045) 0 1px,transparent 1px 3px), repeating-linear-gradient(90deg,rgba(${rgb},.055) 0 1px,transparent 1px 3px), radial-gradient(ellipse at 30% 20%,#ffffff,#f0f1eb 65%,#d8dee0)`,
+        borderRadius: compact ? 5 : 7, border: "2px solid #e8edf0", display: "flex", flexDirection: "column", overflow: "hidden", position: "relative",
+      },
     };
   }
   const vv = VARIANT[card.rarity];
@@ -2899,38 +2928,64 @@ const FOIL_ANIM: Record<RarityId, [string, string, string]> = {
   holo: ["", "", ""], mosaic: ["", "", ""], patch: ["", "", ""], black: ["", "", ""], downtown: ["", "", ""], rauto: ["", "", ""],
 };
 
-function PatchBookletFace(p: { card: Card; compact: boolean }): ReactNode {
+function PatchJerseyFace(p: { card: Card; compact: boolean }): ReactNode {
   const theme = useGrokTheme();
   const c = p.compact, card = p.card, player = playerOf(card.playerId), team = player.team;
   const { wrap, inner } = chrome(card, c, theme.font.family);
-  const ink = bookletInk(team);
-  const nameSize = c ? Math.max(6.5, Math.min(11, 170 / Math.max(1, player.name.length))) : Math.max(11, Math.min(23, 370 / Math.max(1, player.name.length)));
+  const col = jerseyColors(team);
+  const ink = team.abbr === "DAL" ? "#0b1f4a" : col.ink;
+  const len = Math.max(1, player.name.length);
+  const nameSize = c ? Math.max(6, Math.min(9.5, 128 / len)) : Math.max(10, Math.min(22, 292 / len));
+  const nameRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const el = nameRef.current, row = el?.parentElement;
+    if (!el || !row) return;
+    const fit = (): void => {
+      el.style.fontSize = nameSize + "px";
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      el.style.fontSize = size + "px";
+      const badge = row.querySelector(".glj-smallpos") as HTMLElement | null;
+      const rs = getComputedStyle(row);
+      const available = row.clientWidth - parseFloat(rs.paddingLeft) - parseFloat(rs.paddingRight) - (badge ? badge.offsetWidth : 0) - (parseFloat(rs.columnGap) || 0) - 4;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const width = range.getBoundingClientRect().width;
+      const scale = row.offsetWidth ? row.getBoundingClientRect().width / row.offsetWidth : 1;
+      const actual = width / (scale || 1);
+      if (actual > available && available > 0) {
+        size = size * available / actual;
+        el.style.fontSize = size + "px";
+      }
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(fit);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [c, player.name, nameSize]);
   return (
-    <div className={"glv-card glv-patch glp-card" + (c ? " glp-c" : "")} style={wrap}>
-      <div className="glp-inner" style={inner}>
-        <div className="glp-head"><span>{SET}</span><span>{YEAR}</span></div>
-        <div className="glv-artpanel glp-art">
+    <div className={"glv-card glv-patch glj-card" + (c ? " glj-c" : "")} style={wrap}>
+      <div className="glj-inner" style={inner}>
+        <div className="glj-head"><span>{SET}</span><span>{YEAR}</span></div>
+        <div className="glv-artpanel glj-art">
           <VariantArt card={card} compact={c} />
-          <div className="glp-ovr">{overallOf(player, card.rarity)}</div>
+          <div className="glj-ovr">{overallOf(player, card.rarity)}</div>
           <div style={{ position: "relative", zIndex: 1, color: "#fff", fontSize: c ? 32 : 62, marginTop: c ? 4 : 0, fontWeight: 900, fontStyle: "italic", letterSpacing: c ? -1 : -2, lineHeight: 0.85, textShadow: "0 2px 0 rgba(0,0,0,0.35), 0 6px 14px rgba(0,0,0,0.4)", marginRight: c ? 44 : 65 }}>{player.num}</div>
-          <div className="glp-pos"><PosBadge pos={player.pos} compact={c} /></div>
-          <div className="glp-team"><TeamBadge team={team} size={c ? 24 : 32} /></div>
-          <div className="glp-rarity">{RB[card.rarity].name}</div>
-          <div className="glp-artshine" />
+          <div className="glj-pos"><PosBadge pos={player.pos} compact={c} /></div>
+          <div className="glj-team"><TeamBadge team={team} size={c ? 24 : 32} /></div>
+          <div className="glj-rarity">{RB[card.rarity].name}</div>
+          <div className="glj-artshine" />
         </div>
-        <div className="glp-nameplate">
-          <div className="glp-name-row" title={player.name}><i /><strong style={c ? { fontSize: nameSize } : ({ fontSize: nameSize, "--glp-name": nameSize + "px", "--glp-fit": (150 / Math.max(1, player.name.length)) + "cqw" } as CSSProperties)}>{player.name}</strong><i /></div>
-          <div className="glp-teamline" style={{ color: ink }}>{team.name} <b>•</b> {player.pos}</div>
-          <div className="glp-odds">Pull {formatPct(exactChance(card))} · {RB[card.rarity].name} {formatPct(rarityPct(card))}</div>
+        <div className="glj-nameplate">
+          <div className="glj-name-row" title={player.name}><strong ref={nameRef} style={c ? { fontSize: nameSize } : ({ fontSize: nameSize, "--glj-name": nameSize + "px", "--glj-fit": (120 / len) + "cqw" } as CSSProperties)}>{player.name}</strong><span className="glj-smallpos">{player.pos}</span></div>
+          <div className="glj-teamline"><span>★</span>{team.name}<span>★</span></div>
+          <div className="glj-odds">Pull {formatPct(exactChance(card))} · {RB[card.rarity].name} {formatPct(rarityPct(card))}</div>
         </div>
-        <div className="glp-sign">
-          <div className="glp-sticker" style={{ borderBottomColor: team.secondary }}>
-            <span className="glp-sticker-label" style={{ color: ink }}>AUTHENTIC<br />SIGNATURE</span>
-            <div className="glp-sig"><Signature name={player.name} ink={ink} compact={c} /></div>
-            <span className="glp-peel" />
-          </div>
+        <div className="glj-sign">
+          <div className="glj-sig"><Signature name={player.name} ink={ink} compact={c} /></div>
+          <div className="glj-stamp"><span className="glj-stamp-top">★ {YEAR} ★</span><b>GAME-WORN<br />PATCH</b></div>
         </div>
-        <div className="glp-foot"><span style={{ whiteSpace: "nowrap", flexShrink: 0 }}>{RB[card.rarity].name}</span><span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0, marginLeft: 4 }}>{c ? PB[originPack(card)].name.replace(" Pack", "") : PB[originPack(card)].name}</span></div>
+        <div className="glj-foot"><span style={{ whiteSpace: "nowrap", flexShrink: 0 }}>{RB[card.rarity].name}</span><span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0, marginLeft: 4 }}>{c ? PB[originPack(card)].name.replace(" Pack", "") : PB[originPack(card)].name}</span></div>
       </div>
     </div>
   );
@@ -2943,7 +2998,7 @@ function CardFace(p: { card: Card; compact?: boolean }): ReactNode {
   const foil = FOIL[card.rarity], fa = FOIL_ANIM[card.rarity];
   const row: CSSProperties = { display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: c ? 8 : 9, letterSpacing: 0.4, textTransform: "uppercase", color: r.ink };
   const vk = isVariant(card.rarity) ? card.rarity : null;
-  if (card.rarity === "patch") return <PatchBookletFace card={card} compact={c} />;
+  if (card.rarity === "patch") return <PatchJerseyFace card={card} compact={c} />;
   return (
     <div className={vk ? "glv-card glv-" + vk : undefined} style={wrap}>
       <div style={inner}>
@@ -2996,8 +3051,8 @@ function CardStats(p: { card: Card; compact?: boolean }): ReactNode {
   const c = p.compact === true, card = p.card, player = playerOf(card.playerId), r = skin(card);
   const { wrap, inner } = chrome(card, c, theme.font.family);
   return (
-    <div className={card.rarity === "patch" ? "glp-stats" : undefined} style={wrap}>
-      <div style={{ ...inner, padding: c ? "5px 6px 6px" : "7px 8px 8px", color: card.rarity === "patch" ? "#402919" : r.ink }}>
+    <div className={card.rarity === "patch" ? "glj-stats" : undefined} style={wrap}>
+      <div style={{ ...inner, padding: c ? "5px 6px 6px" : "7px 8px 8px", color: card.rarity === "patch" ? jerseyColors(player.team).ink : r.ink }}>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: c ? 8 : 9, fontWeight: theme.weight.semibold, letterSpacing: 0.4, textTransform: "uppercase", opacity: 0.85 }}><span>{SET}</span><span>{YEAR}</span></div>
         <div style={{ display: "flex", alignItems: "center", gap: c ? 6 : 8, marginTop: c ? 4 : 6 }}>
           <div style={{ minWidth: c ? 32 : 40, height: c ? 32 : 40, borderRadius: 8, background: "rgba(0,0,0,0.78)", border: "1px solid rgba(255,220,80,0.85)", color: "#ffe27a", fontWeight: 800, fontSize: c ? 14 : 18, display: "flex", alignItems: "center", justifyContent: "center" }}>{overallOf(player, card.rarity)}</div>
@@ -3017,7 +3072,7 @@ function CardStats(p: { card: Card; compact?: boolean }): ReactNode {
           {gameAttrs(player, card.rarity).map((a) => (
             <div key={a.label} style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <div style={{ width: c ? 78 : 96, fontSize: c ? 8 : 10, fontWeight: 700, lineHeight: 1.15 }}>{a.label}</div>
-              <div style={{ flex: 1, height: c ? 6 : 8, borderRadius: 99, background: "rgba(0,0,0,0.14)", overflow: "hidden" }}><div style={{ width: a.value + "%", height: "100%", borderRadius: 99, background: card.rarity === "patch" ? "#604027" : r.ink }} /></div>
+              <div style={{ flex: 1, height: c ? 6 : 8, borderRadius: 99, background: "rgba(0,0,0,0.14)", overflow: "hidden" }}><div style={{ width: a.value + "%", height: "100%", borderRadius: 99, background: card.rarity === "patch" ? jerseyColors(player.team).ink : r.ink }} /></div>
               <div style={{ width: 20, fontSize: c ? 9 : 11, fontWeight: 800, textAlign: "right" }}>{a.value}</div>
             </div>
           ))}
