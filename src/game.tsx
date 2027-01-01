@@ -47,7 +47,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.68.00"; // visible version label
+const VERSION = "2.69.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -784,6 +784,22 @@ function ladderValueAt(c: Card, m: number): number {
   }
   // Holo stays under the 1/1 too when Gold is already close to it.
   if (holo >= one && one > gold + 2) holo = Math.max(gold + 1, one - 1);
+  // 2.69.00: every Holo/Prizm is worth at least 100. The other new variants get a flat coin boost, bigger for rarer cards.
+  holo = Math.max(100, holo, gold + 1);
+  const oldUpper = [mosaic, patch, rauto, downtown, black];
+  const boosted = oldUpper.map((x, i) => x + ([100, 125, 150, 175, 200][i] as number));
+  if ((boosted[4] as number) >= one && one > auto + 6) {
+    // Not enough room under the 1/1: give a smaller boost so every tier stays below the unchanged 1/1.
+    const top = one - 1, want = boosted[4] as number;
+    for (let i = 0; i < 5; i++) {
+      const fitted = auto + Math.round((((boosted[i] as number) - auto) * (top - auto)) / (want - auto));
+      boosted[i] = Math.min(top, Math.max(oldUpper[i] as number, fitted));
+    }
+    // Rounding must not merge two tiers or reach the 1/1.
+    for (let i = 0; i < 5; i++) boosted[i] = Math.max(boosted[i] as number, (i === 0 ? auto : boosted[i - 1] as number) + 1);
+    for (let i = 4; i >= 0; i--) boosted[i] = Math.min(boosted[i] as number, (i === 4 ? one : boosted[i + 1] as number) - 1);
+  }
+  [mosaic, patch, rauto, downtown, black] = boosted as [number, number, number, number, number];
   const out: Partial<Record<RarityId, number>> = { holo, mosaic, patch, rauto, downtown, black };
   return Math.max(1, out[c.rarity] ?? raw);
 }
