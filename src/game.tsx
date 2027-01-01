@@ -49,7 +49,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.83.00"; // visible version label
+const VERSION = "2.84.00"; // visible version label
 const YEAR = "2027";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -92,7 +92,7 @@ const RAINBOW = "linear-gradient(120deg, #ff4d6d, #ffb000, #3dff8a, #3dc6ff, #c4
 // Boom or Bust pack odds in tenths of a percent: Base is the bust, Auto and 1/1 are the booms, plus the usual 0.4 percent POTW. Nothing else drops.
 const BOOM_TENTHS: Partial<Record<RarityId, number>> = {base: 705, auto: 110, potw: 4, phenom: 0.1, super: 66, holo: 58, mosaic: 36, patch: 12, black: 6.5, downtown: 2.4, rauto: 0};
 // Free Pack odds in tenths of a percent: mostly Base and Silver, with small shots at inserts, Gold, POTW, Auto and 1/1. Rookie Phenoms are a 0.01% sliver here; they are mainly in Rising Stars.
-const FREE_TENTHS: Record<RarityId, number> = {base: 616.8, silver: 225, kings: 10, walls: 10, phenom: 0.1, gold: 63, potw: 10, auto: 13, super: 5, holo: 30, mosaic: 14, patch: 2, black: 0.8, downtown: 0.3, rauto: 0, techno: 0 };
+const FREE_TENTHS: Record<RarityId, number> = {base: 621.2, silver: 225, kings: 10, walls: 10, phenom: 0.1, gold: 63, potw: 10, auto: 13, super: 0.6, holo: 30, mosaic: 14, patch: 2, black: 0.8, downtown: 0.3, rauto: 0, techno: 0 };
 // Season pack: Base is 34%. Other tiers are the previous Stars-identical table scaled so everything still sums to 100. The 3 seasonal chase 1/1s stay a CHASE_SHARE of the 1/1 slot. Rookie Phenoms are 0.01%.
 const SEASON_TENTHS: Record<RarityId, number> = {base: 269.7, silver: 284, kings: 14, walls: 14, phenom: 0.1, gold: 191, potw: 5, auto: 82, super: 31, holo: 56, mosaic: 34, patch: 11, black: 6, downtown: 2.2, rauto: 0, techno: 0 };
 // Exclusive Rebirth-tier packs (tenths of a percent, sum to 1000). Rookie Phenoms stay a 0.01% sliver.
@@ -125,12 +125,12 @@ const RB = Object.fromEntries(RARITIES.map((r) => [r.id, r])) as Record<RarityId
 
 const PACKS: Pack[] = [
   { id: "standard", name: "Standard Pack", hint: "All players", blurb: "The whole set at regular odds, with a tiny shot at POTW chase 1/1s.", bg: "repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 1px, rgba(0,0,0,0.05) 1px 3px), linear-gradient(165deg, #1e2429 0%, #8e98a3 45%, #39414a 100%)", trim: "#e6ebf0", thumb: "1", price: 10 },
-  { id: "rookie", name: "Rising Stars Pack", hint: "80+", blurb: "Young standouts from across the league, and the best shot at Rookie Phenoms.", bg: "linear-gradient(165deg, #061a40 0%, #2f7bff 45%, #0a2c78 100%)", trim: "#cfe2ff", thumb: "9", price: 75 },
-  { id: "stars", name: "Stars Pack", hint: "80+", blurb: "Today's established stars, with a much better shot at Gridiron Kings and Defensive Walls.", bg: "linear-gradient(165deg, #3a0612 0%, #e0314f 45%, #5a0a1f 100%)", trim: "#ffd0d8", thumb: "15", price: 75 },
-  { id: "legends", name: "Legends Pack", hint: "88+", blurb: "Retired all-time greats, three from each team.", bg: "linear-gradient(165deg, #4a3408 0%, #f0c44a 40%, #8a5a10 100%)", trim: "#fff3c0", thumb: "88", price: 375 },
+  { id: "rookie", name: "Rising Stars Pack", hint: "80+", blurb: "Young standouts from across the league, and the best shot at Rookie Phenoms.", bg: "linear-gradient(165deg, #061a40 0%, #2f7bff 45%, #0a2c78 100%)", trim: "#cfe2ff", thumb: "9", price: 100 },
+  { id: "stars", name: "Stars Pack", hint: "80+", blurb: "Today's established stars, with a much better shot at Gridiron Kings and Defensive Walls.", bg: "linear-gradient(165deg, #3a0612 0%, #e0314f 45%, #5a0a1f 100%)", trim: "#ffd0d8", thumb: "15", price: 100 },
+  { id: "legends", name: "Legends Pack", hint: "88+", blurb: "Retired all-time greats, three from each team.", bg: "linear-gradient(165deg, #4a3408 0%, #f0c44a 40%, #8a5a10 100%)", trim: "#fff3c0", thumb: "88", price: 500 },
   makeSeasonPack(),
   { id: "potw", name: "Player of the Week Pack", hint: "10.29% POTW", blurb: "10.29% green POTW cards, Silver from the whole set, and a small shot at 3 ★ chase 1/1s.", bg: "repeating-linear-gradient(90deg, rgba(255,255,255,0.07) 0 10px, rgba(0,0,0,0.05) 10px 20px), linear-gradient(165deg, #04301c 0%, #1fd37a 45%, #0a6b3c 100%)", trim: "#d6ffe9", thumb: "W", price: 50 },
-  { id: "boom", name: "Boom or Bust Pack", hint: "Boom/Bust", blurb: "All-or-nothing: most pulls are a Bust. An Autograph or 1/1 is a Boom, and other inserts can also appear.", bg: "linear-gradient(115deg, #0c0c10 0%, #0c0c10 47%, #e0141e 47%, #8f0a12 100%)", trim: "#ffb3a0", thumb: "B", price: 100 },
+  { id: "boom", name: "Boom or Bust Pack", hint: "Boom/Bust", blurb: "All-or-nothing: most pulls are a Bust. An Autograph or ★ Chase 1/1 is a Boom, and other inserts can also appear.", bg: "linear-gradient(115deg, #0c0c10 0%, #0c0c10 47%, #e0141e 47%, #8f0a12 100%)", trim: "#ffb3a0", thumb: "B", price: 100 },
   { id: "rb1", name: "Awakening Pack", hint: "Rebirth 1", blurb: "An exclusive Rebirth pack of today's elite players, unlocked after your first rebirth.", bg: "linear-gradient(165deg, #1a0833 0%, #8a3dff 45%, #3a0a6a 100%)", trim: "#e2c8ff", thumb: "R1", price: 125 },
   { id: "rb2", name: "Dynasty Pack", hint: "Rebirth 1+", blurb: "The one Rebirth pack. It gets better with every Rebirth: better odds, stronger players, and every Rebirth ★ chase.", bg: "linear-gradient(165deg, #2a0a10 0%, #c41a3a 40%, #7a1020 70%, #f0c44a 100%)", trim: "#ffd0a8", thumb: "R5", price: 200 },
   { id: "rb3", name: "Legacy Dynasty Pack", hint: "Rebirth 6", blurb: "The final Rebirth pack: the very best players in the set, with the strongest exclusive odds.", bg: "linear-gradient(165deg, #050510 0%, #2a1048 35%, #d4b14a 58%, #0a0a14 100%)", trim: "#ffe9a8", thumb: "R6", price: 400 },
@@ -196,10 +196,12 @@ const DYN_T6: Tenths = {base: 213.4, silver: 210.9, kings: 30, walls: 30, phenom
 const DYN_T10: Tenths = {base: 129.8, silver: 160.9, kings: 40, walls: 40, phenom: 0.1, gold: 200, potw: 4, auto: 154, super: 110, holo: 76, mosaic: 50, patch: 22, black: 13, downtown: 4.2, rauto: 0};
 const dynastyTier = (rebirth = liveRebirth): number => Math.max(1, Math.floor(rebirth));
 const lerpT = (a: Tenths, b: Tenths, t: number): Tenths => Object.fromEntries(DYN_KEYS.map((k) => [k, Math.round((a[k] + (b[k] - a[k]) * t) * 10) / 10])) as Tenths;
-// 2.81.00: paid-pack odds, in tenths of a percent, targeting 100% average sell return.
-const BALANCED_TENTHS: Partial<Record<PackId, Tenths>> = {"standard":{"base":420.27187,"silver":456.150956,"holo":1.283978,"kings":0.509705,"walls":0.508442,"phenom":0.027432,"gold":119.089729,"mosaic":0.704907,"potw":0.15705,"auto":0.336228,"rauto":0,"patch":0.120342,"downtown":0.057837,"black":0.059954,"techno":0.00402,"super":0.71755},"potw":{"base":0,"silver":729.771276,"holo":7.536939,"kings":0,"walls":0,"phenom":0.148009,"gold":129.084392,"mosaic":4.717471,"potw":103,"auto":20.317,"rauto":0,"patch":0.850297,"downtown":0.466114,"black":0.468977,"techno":0.021225,"super":3.6183},"rookie":{"base":419.247004,"silver":247.821911,"holo":18.337643,"kings":5.591099,"walls":5.933082,"phenom":8.888331,"gold":271.863054,"mosaic":3.314164,"potw":0.565852,"auto":2.886791,"rauto":0,"patch":0.758757,"downtown":0.403272,"black":0.452625,"techno":0.038415,"super":13.898},"stars":{"base":510.139294,"silver":290.43565,"holo":13.331403,"kings":19.701906,"walls":19.520337,"phenom":0.214977,"gold":128.288632,"mosaic":4.895938,"potw":1.0759,"auto":5.368066,"rauto":0,"patch":1.066448,"downtown":0.360573,"black":0.528541,"techno":0.083535,"super":4.9888},"season":{"base":533.797744,"silver":353.299191,"holo":12.494624,"kings":3.857428,"walls":4.039154,"phenom":0.117153,"gold":61.632822,"mosaic":6.216836,"potw":2.0355,"auto":13.486983,"rauto":0,"patch":1.922666,"downtown":0.457579,"black":1.06518,"techno":0.14954,"super":5.4276},"boom":{"base":426.627102,"silver":274.57546,"holo":119.337867,"kings":0,"walls":0,"phenom":0.450672,"gold":34.417313,"mosaic":21.922584,"potw":7.782336,"auto":84.808014,"rauto":0,"patch":9.005068,"downtown":2.88359,"black":4.577394,"techno":0.8406,"super":12.772},"legends":{"base":426.811712,"silver":243.207879,"holo":56.135906,"kings":15.549849,"walls":13.72128,"phenom":1.126084,"gold":154.164702,"mosaic":22.876227,"potw":5.356457,"auto":18.784756,"rauto":0,"patch":9.301268,"downtown":3.143014,"black":5.747866,"techno":1.29,"super":22.783}};
-const BALANCED_DYNASTY: Tenths[] = [{"base":374.331255,"silver":308.742701,"holo":65.64901,"kings":27.017612,"walls":27.987972,"phenom":0.921356,"gold":76.820008,"mosaic":40.779663,"potw":9.969598,"auto":24.147599,"rauto":0,"patch":13.701871,"downtown":3.19099,"black":7.528765,"techno":0.8406,"super":18.371},{"base":515.766581,"silver":130.998853,"holo":63.18667,"kings":25.272455,"walls":25.142087,"phenom":1.177812,"gold":101.8937,"mosaic":45.206253,"potw":10.710081,"auto":31.871874,"rauto":0,"patch":15.727778,"downtown":3.761016,"black":8.72724,"techno":0.8406,"super":19.717},{"base":310.224501,"silver":264.907556,"holo":66.041368,"kings":55.018547,"walls":55.422279,"phenom":1.253631,"gold":97.960142,"mosaic":47.09991,"potw":10.781252,"auto":38.502158,"rauto":0,"patch":16.679181,"downtown":3.960046,"black":9.388179,"techno":0.76825,"super":21.993},{"base":288.225243,"silver":246.699292,"holo":72.003554,"kings":39.954413,"walls":39.64283,"phenom":1.459385,"gold":137.680755,"mosaic":51.481162,"potw":11.447856,"auto":47.413982,"rauto":0,"patch":18.702568,"downtown":4.48788,"black":10.58558,"techno":0.8325,"super":29.383},{"base":292.872757,"silver":238.092114,"holo":74.934768,"kings":26.108647,"walls":26.85441,"phenom":2.562045,"gold":140.429396,"mosaic":58.147825,"potw":11.811693,"auto":55.83362,"rauto":0,"patch":21.010155,"downtown":5.438758,"black":12.136432,"techno":0.88638,"super":32.881},{"base":179.11596,"silver":155.015167,"holo":52.866852,"kings":23.001985,"walls":23.003255,"phenom":2.784243,"gold":263.776561,"mosaic":77.104185,"potw":22.347627,"auto":88.089198,"rauto":0,"patch":20.97293,"downtown":6.538183,"black":11.798354,"techno":1.6845,"super":71.901},{"base":162.818326,"silver":144.184835,"holo":50.641804,"kings":22.543571,"walls":22.543571,"phenom":0.092366,"gold":285.530518,"mosaic":77.76286,"potw":21.397059,"auto":89.127319,"rauto":0,"patch":23.409857,"downtown":6.998682,"black":12.513132,"techno":1.9351,"super":78.501},{"base":159.990185,"silver":143.376163,"holo":48.325438,"kings":22.856972,"walls":22.856972,"phenom":0.091262,"gold":298.86224,"mosaic":61.745445,"potw":24.448359,"auto":89.48643,"rauto":0,"patch":21.936091,"downtown":6.495574,"black":12.526169,"techno":1.9017,"super":85.101},{"base":143.857419,"silver":132.314106,"holo":44.259375,"kings":22.130995,"walls":22.130995,"phenom":0.089366,"gold":330.237916,"mosaic":54.974042,"potw":22.591204,"auto":85.867809,"rauto":0,"patch":27.84774,"downtown":6.766913,"black":13.09122,"techno":2.1399,"super":91.701},{"base":168.178087,"silver":144.54798,"holo":39.361299,"kings":20.716851,"walls":20.716851,"phenom":0.08642,"gold":318.389801,"mosaic":30.191087,"potw":13.347163,"auto":79.760595,"rauto":0,"patch":36.163621,"downtown":12.364285,"black":15.51386,"techno":2.3611,"super":98.301}];
-const BALANCED_SEASONS: Partial<Record<SeasonId, Tenths>> = {"superbowl":{"base":479.333716,"silver":412.22,"holo":10.088417,"kings":3.200152,"walls":3.36539,"phenom":0.108222,"gold":64.243293,"mosaic":5.402771,"potw":1.6963,"auto":11.21679,"rauto":0,"patch":1.654967,"downtown":0.421749,"black":0.923623,"techno":0.12461,"super":6},"rookies":{"base":403.839936,"silver":414.783971,"holo":25.109639,"kings":4.192342,"walls":4.739492,"phenom":0.115816,"gold":116.280554,"mosaic":6.318852,"potw":2.0355,"auto":13.508181,"rauto":0,"patch":1.939503,"downtown":0.468818,"black":1.074856,"techno":0.14954,"super":5.443},"halloween":{"base":442.71855,"silver":441.459267,"holo":12.612526,"kings":3.889898,"walls":4.07494,"phenom":0.11972,"gold":64.677547,"mosaic":6.167452,"potw":2.0355,"auto":13.507496,"rauto":0,"patch":1.903145,"downtown":0.439848,"black":1.049071,"techno":0.14954,"super":5.1955},"thanksgiving":{"base":411.970411,"silver":366.732347,"holo":35.059615,"kings":6.180328,"walls":6.976344,"phenom":0.221841,"gold":140.91981,"mosaic":7.415679,"potw":2.0355,"auto":13.61396,"rauto":0,"patch":2.112629,"downtown":0.578231,"black":1.169165,"techno":0.14954,"super":4.8646}};
+// 2.84.00: paid-pack odds, in tenths of a percent, restoring 2.76.00 average sell returns. The super slot now contains only ★ Chase 1/1s.
+// Former intervals are retained only to preserve chase odds with Luck Boost and Chase Boost.
+const CHASE_WINDOW_TENTHS: Record<string, number> = {"standard":0.71755,"potw":3.6183,"rookie":13.898,"stars":4.9888,"season":5.4276,"boom":12.772,"legends":22.783,"season-superbowl":6,"season-rookies":5.443,"season-halloween":5.1955,"season-thanksgiving":4.8646,"dyn1":18.371,"dyn2":19.717,"dyn3":21.993,"dyn4":29.383,"dyn5":32.881,"dyn6":71.901,"dyn7":78.501,"dyn8":85.101,"dyn9":91.701,"dyn10":98.301,"free":5};
+const BALANCED_TENTHS: Partial<Record<PackId, Tenths>> = {"standard":{"base":525.113897,"silver":228.075478,"holo":37.962312,"kings":15.234281,"walls":15.293328,"phenom":0.4,"gold":119.621118,"mosaic":22.537891,"potw":12.333783,"auto":12.049301,"rauto":0,"patch":4.61695,"downtown":1.149661,"black":4,"techno":1.6,"super":0.011999999999888501},"potw":{"base":0,"silver":656.921135,"holo":73.959393,"kings":0,"walls":0,"phenom":0.4,"gold":64.542196,"mosaic":57.178776,"potw":103,"auto":10.1585,"rauto":0,"patch":20,"downtown":3.2,"black":8,"techno":2.4,"super":0.239999999999025},"rookie":{"base":421.471008,"silver":199.771803,"holo":15.663082,"kings":3.803246,"walls":3.761839,"phenom":34.982176,"gold":98.318633,"mosaic":80.0,"potw":20.104846,"auto":20.723367,"rauto":6.0,"patch":39.0,"downtown":12.5,"black":31.0,"techno":12.0,"super":0.899999999993166},"stars":{"base":371.344706,"silver":179.486763,"holo":34.457496,"kings":37.588545,"walls":38.897545,"phenom":0.14,"gold":100.066562,"mosaic":80.0,"potw":27.227584,"auto":29.990799,"rauto":6.0,"patch":39.0,"downtown":12.5,"black":31.0,"techno":12.0,"super":0.3000000000006016},"season":{"base":269.432671,"silver":218.348082,"holo":48.086148,"kings":16.558593,"walls":14.631181,"phenom":0.4,"gold":148.496405,"mosaic":60.011136,"potw":25.694978,"auto":138.441687,"rauto":0,"patch":24.813685,"downtown":7.525434,"black":24,"techno":3.2,"super":0.3600000000018984},"boom":{"base":378.735386,"silver":137.28773,"holo":76.869203,"kings":0,"walls":0,"phenom":0.450672,"gold":17.208657,"mosaic":72.712985,"potw":16.112162,"auto":228.533653,"rauto":0,"patch":31.689552,"downtown":9.6,"black":26.0,"techno":3.6,"super":1.200000000001524},"legends":{"base":150,"silver":150,"holo":109.39575,"kings":11.03155,"walls":10.63208,"phenom":3.459549,"gold":127.978334,"mosaic":68.0,"potw":64.75076,"auto":223.126977,"rauto":0,"patch":33.15,"downtown":10.625,"black":26.35,"techno":10,"super":1.499999999989503}};
+const BALANCED_DYNASTY: Tenths[] = [{"base":435.75903,"silver":276.45692,"holo":62.33073,"kings":18.290721,"walls":18.536018,"phenom":0.460678,"gold":88.678124,"mosaic":39.43318,"potw":10.182995,"auto":24.472913,"rauto":0,"patch":13.437725,"downtown":2.806416,"black":7.374894,"techno":0.579656,"super":1.1999999999977529},{"base":536.106408,"silver":131.477445,"holo":63.037772,"kings":25.163066,"walls":25.039468,"phenom":1.160124,"gold":102.045008,"mosaic":44.575735,"potw":10.546941,"auto":31.50332,"rauto":0,"patch":15.455785,"downtown":3.676159,"black":8.207389,"techno":0.56538,"super":1.4400000000093949},{"base":338.324419,"silver":270.844902,"holo":66.046616,"kings":53.72894,"walls":54.202206,"phenom":1.149978,"gold":98.515267,"mosaic":43.530984,"potw":9.869869,"auto":36.001562,"rauto":0,"patch":15.134573,"downtown":3.486684,"black":7.324743,"techno":0.159257,"super":1.680000000004674},{"base":325.21488,"silver":253.742424,"holo":71.923126,"kings":38.925126,"walls":38.674394,"phenom":1.315055,"gold":139.405152,"mosaic":46.731643,"potw":10.296181,"auto":43.785839,"rauto":0,"patch":16.562944,"downtown":3.816711,"black":7.586579,"techno":0.099946,"super":1.9199999999882198},{"base":336.166511,"silver":246.730351,"holo":74.785352,"kings":25.395565,"walls":26.173084,"phenom":2.263934,"gold":142.839249,"mosaic":51.699224,"potw":10.411455,"auto":50.950154,"rauto":0,"patch":18.094194,"downtown":4.451321,"black":7.824793,"techno":0.054813,"super":2.1599999999897017},{"base":225.237102,"silver":208.630585,"holo":71.213968,"kings":29.930229,"walls":29.930535,"phenom":1.392122,"gold":200.968384,"mosaic":56.978903,"potw":13.866075,"auto":118.68742,"rauto":0,"patch":20.655537,"downtown":4.593423,"black":11.871493,"techno":1.244224,"super":4.800000000032649},{"base":236.487223,"silver":144.431347,"holo":50.630593,"kings":22.554226,"walls":22.555192,"phenom":0.092114,"gold":285.908447,"mosaic":77.516972,"potw":21.347119,"auto":89.058436,"rauto":0,"patch":23.271788,"downtown":6.930646,"black":12.259253,"techno":1.706644,"super":5.249999999997441},{"base":241.769434,"silver":144.747236,"holo":48.226426,"kings":22.91601,"walls":22.922233,"phenom":0.08952,"gold":301.000505,"mosaic":60.553201,"potw":24.133124,"auto":89.088664,"rauto":0,"patch":21.099175,"downtown":6.10376,"black":10.762173,"techno":0.888539,"super":5.700000000025137},{"base":232.160223,"silver":133.847617,"holo":44.1028,"kings":22.218309,"walls":22.223746,"phenom":0.087568,"gold":333.178704,"mosaic":53.752232,"potw":22.294726,"auto":85.552741,"rauto":0,"patch":26.584519,"downtown":6.280785,"black":10.761005,"techno":0.805025,"super":6.149999999986703},{"base":263.720842,"silver":146.619795,"holo":39.127033,"kings":20.836194,"walls":20.841392,"phenom":0.084554,"gold":321.964138,"mosaic":29.381677,"potw":13.16753,"auto":79.512395,"rauto":0,"patch":34.206997,"downtown":11.299522,"black":11.982859,"techno":0.655072,"super":6.599999999980947}];
+const BALANCED_SEASONS: Partial<Record<SeasonId, Tenths>> = {"superbowl":{"base":242.486858,"silver":206.11,"holo":35.655884,"kings":13.135844,"walls":11.050816,"phenom":0.4,"gold":107.417815,"mosaic":52.629518,"potw":39.468691,"auto":239.039025,"rauto":0,"patch":19.935133,"downtown":5.110416,"black":24,"techno":3.2,"super":0.36},"rookies":{"base":225.483613,"silver":242.258509,"holo":53.052069,"kings":18.121489,"walls":16.093493,"phenom":0.4,"gold":166.715263,"mosaic":58.394858,"potw":33.728758,"auto":127.973985,"rauto":0,"patch":23.533302,"downtown":6.684661,"black":24,"techno":3.2,"super":0.36000000000241794},"halloween":{"base":244.252584,"silver":260.013304,"holo":49.609703,"kings":16.426053,"walls":14.826043,"phenom":0.363486,"gold":157.699339,"mosaic":58.396762,"potw":21.910177,"auto":116.213385,"rauto":0,"patch":24.814513,"downtown":7.914651,"black":24,"techno":3.2,"super":0.3600000000023575},"thanksgiving":{"base":208.237506,"silver":213.217821,"holo":52.317523,"kings":18.610686,"walls":16.405442,"phenom":0.4,"gold":165.269482,"mosaic":48.879616,"potw":57.773381,"auto":164.738408,"rauto":0,"patch":20.113956,"downtown":6.476179,"black":24,"techno":3.2,"super":0.3599999999987768}};
 const balancedTenths = (id: PackId): Tenths | undefined => id === "free" ? undefined : isRebirthPack(id) ? BALANCED_DYNASTY[Math.min(10, dynastyTier()) - 1] : id === "season" ? (BALANCED_SEASONS[seasonOf()] ?? BALANCED_TENTHS[id]) : BALANCED_TENTHS[id];
 
 function dynastyTenths(rebirth = liveRebirth): Tenths {
@@ -849,7 +851,7 @@ const potwWeight = (p: Player, id?: PackId): number =>
 // 2.79.00: spread paid-pack draws across different card values.
 // [flattening exponent, value tilt, boost for cards slightly above the pack price]
 type PlayerWeightMode = [number, number, number];
-const PLAYER_WEIGHT_MODES: Record<string, Partial<Record<RarityId, PlayerWeightMode>>> = {"standard":{"base":[0.35,3,2],"silver":[0.35,3,2],"holo":[0.5,2,1],"kings":[0.5,2,1],"walls":[0.5,2,1],"phenom":[0.5,2,1],"gold":[0.4,2,2],"mosaic":[0.5,2,1],"patch":[0.5,2,1],"downtown":[0.5,2,1],"black":[0.5,2,1]},"potw":{"silver":[0.35,4.5,1],"holo":[0.5,0,1],"phenom":[0.5,0,1],"gold":[0.4,0,1],"mosaic":[0.5,0,1],"patch":[0.5,0,1],"downtown":[0.5,0,1],"black":[0.5,0,1]},"rookie":{"base":[0.35,5.16273,3],"silver":[0.35,5.16273,3],"holo":[0.5,1.16273,1],"kings":[0.5,1.10577,1],"walls":[0.5,1.10577,1],"phenom":[0.5,1,1],"gold":[0.4,1.16273,3],"mosaic":[0.5,1.10577,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"stars":{"base":[0.35,5,3],"silver":[0.35,5,3],"holo":[0.5,1,1],"kings":[0.5,1,1],"walls":[0.5,1,1],"phenom":[0.5,1,1],"gold":[0.4,1,3],"mosaic":[0.5,1,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"season":{"base":[0.35,5,3],"silver":[0.35,5,3],"holo":[0.5,1,1],"kings":[0.5,1,1],"walls":[0.5,1,1],"phenom":[0.5,1,1],"gold":[0.4,1,3],"mosaic":[0.5,1,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"boom":{"base":[0.35,2.80376,3],"silver":[0.35,2.80376,3],"holo":[0.5,1.80376,1],"phenom":[0.5,1,1],"gold":[0.4,1.80376,3],"mosaic":[0.5,1.52244,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"dyn1":{"base":[0.35,5.24258,3],"silver":[0.35,5.24258,3],"holo":[0.5,1.24258,1],"kings":[0.5,1.15768,1],"walls":[0.5,1.15768,1],"phenom":[0.5,1,1],"gold":[0.4,1.24258,3],"mosaic":[0.5,1.15768,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"dyn2":{"base":[0.35,4.38175,1],"silver":[0.35,4.38175,1],"holo":[0.5,1.38175,1],"kings":[0.5,1.24814,1],"walls":[0.5,1.24814,1],"phenom":[0.5,1,1],"gold":[0.4,1.38175,1],"mosaic":[0.5,1.24814,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"dyn3":{"base":[0.35,5.33695,3],"silver":[0.35,5.33695,3],"holo":[0.5,1.33695,1],"kings":[0.5,1.21902,1],"walls":[0.5,1.21902,1],"phenom":[0.5,1,1],"gold":[0.4,1.33695,3],"mosaic":[0.5,1.21902,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"dyn4":{"base":[0.35,4.37003,1],"silver":[0.35,4.37003,1],"holo":[0.5,1.37003,1],"kings":[0.5,1.24052,1],"walls":[0.5,1.24052,1],"phenom":[0.5,1,1],"gold":[0.4,1.37003,1],"mosaic":[0.5,1.24052,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"dyn5":{"base":[0.35,4.53473,1],"silver":[0.35,4.53473,1],"holo":[0.5,1.53473,1],"kings":[0.5,1.34758,1],"walls":[0.5,1.34758,1],"phenom":[0.5,1,1],"gold":[0.4,1.53473,1],"mosaic":[0.5,1.34758,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"dyn6":{"base":[0.35,5.74712,1],"silver":[0.35,5.74712,1],"holo":[0.5,2.74712,1],"kings":[0.5,2.13563,1],"walls":[0.5,2.13563,1],"phenom":[0.5,1,1],"gold":[0.4,2.74712,1],"mosaic":[0.5,2.13563,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"dyn7":{"base":[0.35,4.20204,3],"silver":[0.35,4.20204,3],"holo":[0.5,3.20204,1],"kings":[0.5,2.43132,1],"walls":[0.5,2.43132,1],"phenom":[0.5,1,1],"gold":[0.4,3.20204,3],"mosaic":[0.5,2.43132,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"dyn8":{"base":[0.35,2.57279,1],"silver":[0.35,2.57279,1],"holo":[0.5,2.57279,1],"kings":[0.5,1.67231,1],"walls":[0.5,1.67231,1],"phenom":[0.5,0,1],"gold":[0.4,2.57279,1],"mosaic":[0.5,1.67231,1],"patch":[0.5,0,1],"downtown":[0.5,0,1],"black":[0.5,0,1]},"dyn9":{"base":[0.35,3.19265,1],"silver":[0.35,3.19265,1],"holo":[0.5,3.19265,1],"kings":[0.5,2.07523,1],"walls":[0.5,2.07523,1],"phenom":[0.5,0,1],"gold":[0.4,3.19265,1],"mosaic":[0.5,2.07523,1],"patch":[0.5,0,1],"downtown":[0.5,0,1],"black":[0.5,0,1]},"dyn10":{"base":[0.35,3.5,1],"silver":[0.35,3.5,1],"holo":[0.5,3.5,1],"kings":[0.5,2.275,1],"walls":[0.5,2.275,1],"phenom":[0.5,0,1],"gold":[0.4,3.5,1],"mosaic":[0.5,2.275,1],"patch":[0.5,0,1],"downtown":[0.5,0,1],"black":[0.5,0,1]},"legends":{"base":[0.35,2.74085,3],"silver":[0.35,2.74085,3],"holo":[0.5,1.74085,1],"kings":[0.5,1.48155,1],"walls":[0.5,1.48155,1],"phenom":[0.5,1,1],"gold":[0.4,1.74085,3],"mosaic":[0.5,1.48155,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"season-superbowl":{"base":[0.35,6,3],"silver":[0.35,6,3],"holo":[0.5,1,1],"kings":[0.5,1,1],"walls":[0.5,1,1],"phenom":[0.5,1,1],"gold":[0.4,1,3],"mosaic":[0.5,1,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"season-rookies":{"base":[0.35,5,3],"silver":[0.35,5,3],"holo":[0.5,1,1],"kings":[0.5,1,1],"walls":[0.5,1,1],"phenom":[0.5,1,1],"gold":[0.4,1,3],"mosaic":[0.5,1,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"season-halloween":{"base":[0.35,5,3],"silver":[0.35,5,3],"holo":[0.5,1,1],"kings":[0.5,1,1],"walls":[0.5,1,1],"phenom":[0.5,1,1],"gold":[0.4,1,3],"mosaic":[0.5,1,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"season-thanksgiving":{"base":[0.35,5,3],"silver":[0.35,5,3],"holo":[0.5,1,1],"kings":[0.5,1,1],"walls":[0.5,1,1],"phenom":[0.5,1,1],"gold":[0.4,1,3],"mosaic":[0.5,1,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]}};
+const PLAYER_WEIGHT_MODES: Record<string, Partial<Record<RarityId, PlayerWeightMode>>> = {"standard":{"base":[0.35,1.5,1],"silver":[0.35,1.5,1],"holo":[0.5,1.0,1],"kings":[0.5,1.0,1],"walls":[0.5,1.0,1],"phenom":[0.5,1.0,1],"gold":[0.4,1.0,1],"mosaic":[0.5,1.0,1],"patch":[0.5,1.0,1],"downtown":[0.5,1.0,1],"black":[0.5,1.0,1]},"potw":{"silver":[0.35,2.25,1],"holo":[0.5,0.0,1],"phenom":[0.5,0.0,1],"gold":[0.4,0.0,1],"mosaic":[0.5,0.0,1],"patch":[0.5,0.0,1],"downtown":[0.5,0.0,1],"black":[0.5,0.0,1]},"rookie":{"base":[0.35,5.16273,1],"silver":[0.35,5.16273,1],"holo":[0.5,1.16273,1],"kings":[0.5,1.10577,1],"walls":[0.5,1.10577,1],"phenom":[0.5,1.0,1],"gold":[0.4,1.16273,1],"mosaic":[0.5,1.10577,1],"patch":[0.5,1.0,1],"downtown":[0.5,1.0,1],"black":[0.5,1.0,1]},"stars":{"base":[0.35,5.0,1],"silver":[0.35,5.0,1],"holo":[0.5,1.0,1],"kings":[0.5,1.0,1],"walls":[0.5,1.0,1],"phenom":[0.5,1.0,1],"gold":[0.4,1.0,1],"mosaic":[0.5,1.0,1],"patch":[0.5,1.0,1],"downtown":[0.5,1.0,1],"black":[0.5,1.0,1]},"season":{"base":[0.35,2.5,1],"silver":[0.35,2.5,1],"holo":[0.5,0.5,1],"kings":[0.5,0.5,1],"walls":[0.5,0.5,1],"phenom":[0.5,0.5,1],"gold":[0.4,0.5,1],"mosaic":[0.5,0.5,1],"patch":[0.5,0.5,1],"downtown":[0.5,0.5,1],"black":[0.5,0.5,1]},"boom":{"base":[0.35,1.40188,1],"silver":[0.35,1.40188,1],"holo":[0.5,0.90188,1],"phenom":[0.5,0.5,1],"gold":[0.4,0.90188,1],"mosaic":[0.5,0.76122,1],"patch":[0.5,0.5,1],"downtown":[0.5,0.5,1],"black":[0.5,0.5,1]},"dyn1":{"base":[0.35,2.62129,1],"silver":[0.35,2.62129,1],"holo":[0.5,0.62129,1],"kings":[0.5,0.57884,1],"walls":[0.5,0.57884,1],"phenom":[0.5,0.5,1],"gold":[0.4,0.62129,1],"mosaic":[0.5,0.57884,1],"patch":[0.5,0.5,1],"downtown":[0.5,0.5,1],"black":[0.5,0.5,1]},"dyn2":{"base":[0.35,4.38175,1],"silver":[0.35,4.38175,1],"holo":[0.5,1.38175,1],"kings":[0.5,1.24814,1],"walls":[0.5,1.24814,1],"phenom":[0.5,1,1],"gold":[0.4,1.38175,1],"mosaic":[0.5,1.24814,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"dyn3":{"base":[0.35,5.33695,3],"silver":[0.35,5.33695,3],"holo":[0.5,1.33695,1],"kings":[0.5,1.21902,1],"walls":[0.5,1.21902,1],"phenom":[0.5,1,1],"gold":[0.4,1.33695,3],"mosaic":[0.5,1.21902,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"dyn4":{"base":[0.35,4.37003,1],"silver":[0.35,4.37003,1],"holo":[0.5,1.37003,1],"kings":[0.5,1.24052,1],"walls":[0.5,1.24052,1],"phenom":[0.5,1,1],"gold":[0.4,1.37003,1],"mosaic":[0.5,1.24052,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"dyn5":{"base":[0.35,4.53473,1],"silver":[0.35,4.53473,1],"holo":[0.5,1.53473,1],"kings":[0.5,1.34758,1],"walls":[0.5,1.34758,1],"phenom":[0.5,1,1],"gold":[0.4,1.53473,1],"mosaic":[0.5,1.34758,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"dyn6":{"base":[0.35,2.87356,1],"silver":[0.35,2.87356,1],"holo":[0.5,1.37356,1],"kings":[0.5,1.067815,1],"walls":[0.5,1.067815,1],"phenom":[0.5,0.5,1],"gold":[0.4,1.37356,1],"mosaic":[0.5,1.067815,1],"patch":[0.5,0.5,1],"downtown":[0.5,0.5,1],"black":[0.5,0.5,1]},"dyn7":{"base":[0.35,4.20204,3],"silver":[0.35,4.20204,3],"holo":[0.5,3.20204,1],"kings":[0.5,2.43132,1],"walls":[0.5,2.43132,1],"phenom":[0.5,1,1],"gold":[0.4,3.20204,3],"mosaic":[0.5,2.43132,1],"patch":[0.5,1,1],"downtown":[0.5,1,1],"black":[0.5,1,1]},"dyn8":{"base":[0.35,2.57279,1],"silver":[0.35,2.57279,1],"holo":[0.5,2.57279,1],"kings":[0.5,1.67231,1],"walls":[0.5,1.67231,1],"phenom":[0.5,0,1],"gold":[0.4,2.57279,1],"mosaic":[0.5,1.67231,1],"patch":[0.5,0,1],"downtown":[0.5,0,1],"black":[0.5,0,1]},"dyn9":{"base":[0.35,3.19265,1],"silver":[0.35,3.19265,1],"holo":[0.5,3.19265,1],"kings":[0.5,2.07523,1],"walls":[0.5,2.07523,1],"phenom":[0.5,0,1],"gold":[0.4,3.19265,1],"mosaic":[0.5,2.07523,1],"patch":[0.5,0,1],"downtown":[0.5,0,1],"black":[0.5,0,1]},"dyn10":{"base":[0.35,3.5,1],"silver":[0.35,3.5,1],"holo":[0.5,3.5,1],"kings":[0.5,2.275,1],"walls":[0.5,2.275,1],"phenom":[0.5,0,1],"gold":[0.4,3.5,1],"mosaic":[0.5,2.275,1],"patch":[0.5,0,1],"downtown":[0.5,0,1],"black":[0.5,0,1]},"legends":{"base":[0.35,1.370425,1],"silver":[0.35,1.370425,1],"holo":[0.5,0.870425,1],"kings":[0.5,0.740775,1],"walls":[0.5,0.740775,1],"phenom":[0.5,0.5,1],"gold":[0.4,0.870425,1],"mosaic":[0.5,0.740775,1],"patch":[0.5,0.5,1],"downtown":[0.5,0.5,1],"black":[0.5,0.5,1]},"season-superbowl":{"base":[0.35,3.0,1],"silver":[0.35,3.0,1],"holo":[0.5,0.5,1],"kings":[0.5,0.5,1],"walls":[0.5,0.5,1],"phenom":[0.5,0.5,1],"gold":[0.4,0.5,1],"mosaic":[0.5,0.5,1],"patch":[0.5,0.5,1],"downtown":[0.5,0.5,1],"black":[0.5,0.5,1]},"season-rookies":{"base":[0.35,2.5,1],"silver":[0.35,2.5,1],"holo":[0.5,0.5,1],"kings":[0.5,0.5,1],"walls":[0.5,0.5,1],"phenom":[0.5,0.5,1],"gold":[0.4,0.5,1],"mosaic":[0.5,0.5,1],"patch":[0.5,0.5,1],"downtown":[0.5,0.5,1],"black":[0.5,0.5,1]},"season-halloween":{"base":[0.35,2.5,1],"silver":[0.35,2.5,1],"holo":[0.5,0.5,1],"kings":[0.5,0.5,1],"walls":[0.5,0.5,1],"phenom":[0.5,0.5,1],"gold":[0.4,0.5,1],"mosaic":[0.5,0.5,1],"patch":[0.5,0.5,1],"downtown":[0.5,0.5,1],"black":[0.5,0.5,1]},"season-thanksgiving":{"base":[0.35,2.5,1],"silver":[0.35,2.5,1],"holo":[0.5,0.5,1],"kings":[0.5,0.5,1],"walls":[0.5,0.5,1],"phenom":[0.5,0.5,1],"gold":[0.4,0.5,1],"mosaic":[0.5,0.5,1],"patch":[0.5,0.5,1],"downtown":[0.5,0.5,1],"black":[0.5,0.5,1]}};
 let playerWeightCache = new Map<string, Map<string, number>>();
 let playerWeightContext: unknown[] = [];
 const basePlayerDrawWeight = (p: Player, id: PackId | undefined, r: RarityId): number => {
@@ -897,7 +899,7 @@ const basePlayerDrawWeight = (p: Player, id: PackId | undefined, r: RarityId): n
   return cached.get(p.id) ?? weight;
 };
 // 2.80.00: Autographs favor lower-value players slightly more, funding the restored chase odds.
-const AUTO_TILTS: Record<string, number> = {"rookie":0.09764,"boom":0.48225,"dyn1":0.14555,"dyn2":0.22905,"dyn3":0.20217,"dyn4":0.22202,"dyn5":0.32084,"dyn6":1.04827,"dyn7":1.32122,"dyn8":1.54368,"dyn9":1.91559,"dyn10":2,"legends":0.44451};
+const AUTO_TILTS: Record<string, number> = {"rookie":0.04882,"boom":0.241125,"dyn1":0.072775,"dyn2":0.22905,"dyn3":0.20217,"dyn4":0.22202,"dyn5":0.32084,"dyn6":0.524135,"dyn7":1.32122,"dyn8":1.54368,"dyn9":1.91559,"dyn10":2,"legends":0.222255};
 const autoPreviewCache = new Map<string, number>();
 let autoWeightContext: unknown[] = [];
 const playerDrawWeight = (p: Player, id: PackId | undefined, r: RarityId): number => {
@@ -952,12 +954,15 @@ const isDal = (c: Card): boolean => playerOf(c.playerId).team.abbr === "DAL";
 // Chase cards: named true one-of-ones in each home pack. On a 1/1 roll there is a CHASE_SHARE chance the 1/1 is one of the pack's chase players (while any are unpulled); otherwise it is a regular 1/1. The Standard pack draws from every player; its only chase 1/1s are the POTW chase cards.
 const CHASE_SHARE = 0.12;
 const CHASE_SHARES: Record<string, number> = {"standard":0.01672357327,"potw":0.06632949175,"rookie":0.064757519067,"stars":0.060134701732,"season":0.066327658634,"boom":0.093955527717,"dyn1":0.065320341843,"dyn2":0.073033422935,"dyn3":0.076387941618,"dyn4":0.06534390634,"dyn5":0.065691432742,"dyn6":0.066758459549,"dyn7":0.066878128941,"dyn8":0.066979236437,"dyn9":0.067065789904,"dyn10":0.067140720847,"legends":0.065838563841,"season-superbowl":0.06,"season-rookies":0.066139996326,"season-halloween":0.069290732365,"season-thanksgiving":0.074004029108};
-const chaseShareOf = (id: PackId, rebirth = liveRebirth): number => {
+const previousChaseShareOf = (id: PackId, rebirth = liveRebirth): number => {
   if (id === "free") return CHASE_SHARE;
   const key = isRebirthPack(id) ? "dyn" + Math.min(10, dynastyTier(rebirth)) : id;
   if (id === "season") return CHASE_SHARES["season-" + seasonOf()] ?? CHASE_SHARES.season ?? CHASE_SHARE;
   return CHASE_SHARES[key] ?? CHASE_SHARE;
 };
+// Every new card in the super slot is a ★ Chase 1/1.
+const chaseShareOf: (id: PackId, rebirth?: number) => number = () => 1;
+
 const poolOf = (id: PackId): Player[] => {
   if (id === "season") return currentSeasonPlayers();
   if (id === "standard" || id === "potw" || id === "boom") return PLAYERS;
@@ -1106,11 +1111,16 @@ const isIns = (r: RarityId): boolean => r === "kings" || r === "walls" || r === 
 const ROOKIE_AUTO_SHARE = 0.4;
 // 2.68.00: Rookie Auto only drops in packs that contain 2026 rookies, and its chance rises with pack quality:
 // Free < Standard < Rising Stars < Boom or Bust. The share of a rookie Autograph that becomes a Rookie Auto is set per pack.
-const ROOKIE_AUTO_RATE: Partial<Record<PackId, number>> = { free: 0.3, standard: 0.5, rookie: 0.4, boom: 0.55 };
+const ROOKIE_AUTO_RATE: Partial<Record<PackId, number>> = { free: 0.3, standard: 0.5, rookie: 0, stars: 0, boom: 0.55 };
+// 2.84.00: Rising Stars and Stars have a dedicated Rookie Auto chance, using 2026 rookies.
+const directRookieAuto = (id: PackId): boolean => id === "rookie" || id === "stars";
+let directRookiePool: Player[] | null = null;
+const directRookiePlayers = (): Player[] => directRookiePool ?? (directRookiePool = PLAYERS.filter((p) => CLASS_2026_IDS.rookie.has(p.id)));
 const rookieAutoRate = (id: PackId): number => ROOKIE_AUTO_RATE[id] ?? ROOKIE_AUTO_SHARE;
 const rookieAutoOf = (player: Player, rarity: RarityId, pack: PackId): RarityId => (rarity === "auto" && CLASS_2026_IDS.rookie.has(player.id) && Math.random() < rookieAutoRate(pack) ? "rauto" : rarity);
 // Pull chance (percent) of a card's rarity in the pack it came from; a named chase 1/1 gets its own, smaller chance.
 const pullChance = (c: Card): number => {
+  if (c.rarity === "super" && !isChaseCard(c)) return 0;
   const actual = c.packId === "free" ? "free" : sourceOf(c);
   const id = isChaseCard(c) && isPotwChaseCard(c) && actual !== "potw" && actual !== "free" ? actual : originPack(c);
   const base = packTenths(isChaseCard(c) && isPotwChaseCard(c) && actual === "free" ? "free" : id, c.rarity) / 10;
@@ -1130,17 +1140,31 @@ const rookieAutoShareOf = (id: PackId): number => {
   return total > 0 ? rookieAutoRate(id) * rook / total : 0;
 };
 const rarityPct = (c: Card): number => {
-  if (c.rarity === "rauto") return (packTenths(originPack(c), "auto") / 10) * rookieAutoRate(originPack(c));
+  if (c.rarity === "super" && !isChaseCard(c)) return 0;
+  if (c.rarity === "rauto") {
+    const id = originPack(c);
+    return (packTenths(id, "rauto") + packTenths(id, "auto") * rookieAutoRate(id)) / 10;
+  }
   const pct = packTenths(originPack(c), c.rarity) / 10;
   return pct;
 };
 // Chance (percent) of pulling this exact card from one pack: its rarity chance split over the players that can fill it.
 const exactChance = (c: Card): number => {
-  if (c.rarity === "rauto") return exactChanceRaw({ ...c, rarity: "auto" }) * rookieAutoRate(originPack(c));
+  if (c.rarity === "rauto") {
+    const id = originPack(c);
+    if (directRookieAuto(id)) {
+      const pool = directRookiePlayers();
+      if (!pool.some((p) => p.id === c.playerId)) return 0;
+      const total = pool.reduce((n, p) => n + playerDrawWeight(p, id, "rauto"), 0);
+      return packTenths(id, "rauto") / 10 * playerDrawWeight(playerOf(c.playerId), id, "rauto") / Math.max(1e-12, total);
+    }
+    return exactChanceRaw({ ...c, rarity: "auto" }) * rookieAutoRate(id);
+  }
   if (c.rarity === "auto" && CLASS_2026_IDS.rookie.has(c.playerId)) return exactChanceRaw({ ...c, rarity: "auto" }) * (1 - rookieAutoRate(originPack(c)));
   return exactChanceRaw(c);
 };
 const exactChanceRaw = (c: Card): number => {
+  if (c.rarity === "super" && !isChaseCard(c)) return 0;
   if (isChaseCard(c)) return pullChance(c);
   const pl = playerOf(c.playerId);
   if (c.packId === "free") {
@@ -1617,6 +1641,37 @@ function chaseMarketValue(c: Card, m: number): number {
   return Math.max(low, Math.min(high, Math.round(base * m / anchor)));
 }
 
+// 2.84.00: Black Gold /10 base values are spread from 1,000 to 1,999 by player quality.
+// Later market movements change that base by the same percentage.
+const BLACK_GOLD_MARKET_ANCHOR: Record<string, number> = {"Marvin Harrison Jr.":1.03,"Trey Benson":1,"Michael Penix Jr.":0.51,"Jalon Walker":1,"Zay Flowers":1.46,"Nate Wiggins":0.6,"Dalton Kincaid":1.04,"Keon Coleman":0.75,"Bryce Young":1.26,"Tetairoa McMillan":1.68,"Caleb Williams":1.14,"Rome Odunze":1.39,"Chase Brown":1.12,"Mason Graham":1.16,"Quinshon Judkins":0.88,"James Pearce Jr.":0.55,"Troy Franklin":0.62,"Jonah Elliss":0.5,"Terrion Arnold":1,"Ennis Rakestraw Jr.":0.5,"Jayden Reed":0.5,"Edgerrin Cooper":0.5,"Kamari Lassiter":1.32,"Calen Bullock":1.13,"Adonai Mitchell":0.88,"Laiatu Latu":1.17,"Brian Thomas Jr.":0.57,"Travis Hunter":0.51,"Xavier Worthy":0.75,"Rashee Rice":0.96,"Ashton Jeanty":1.38,"Jack Bech":0.57,"Ladd McConkey":0.96,"Omarion Hampton":1.06,"Jared Verse":0.84,"Blake Corum":1.36,"Chop Robinson":0.87,"Jaylen Wright":0.54,"J.J. McCarthy":0.81,"Jordan Addison":0.74,"Drake Maye":0.69,"Spencer Rattler":0.8,"Kool-Aid McKinstry":1.08,"Jaxson Dart":0.5,"Tyrone Tracy Jr.":0.57,"Braelon Allen":1.1,"Cooper DeJean":1.28,"Quinyon Mitchell":1.06,"Payton Wilson":1.18,"Kaleb Johnson":0.51,"Ricky Pearsall":1,"Isaac Guerendo":0.92,"Byron Murphy II":1.46,"AJ Barner":1.02,"Bucky Irving":1.24,"Emeka Egbuka":1.09,"Cam Ward":1.18,"Tyjae Spears":0.5,"Jer'Zhan Newton":0.7,"Ben Sinnott":0.5,"Michael Wilson":0.76,"Kyle Pitts":0.99,"Isaiah Likely":1.47,"Ray Davis":0.5,"Xavier Legette":0.5,"Gervon Dexter":1,"Andrei Iosivas":0.5,"Shedeur Sanders":0.75,"Luke Schoonmaker":0.5,"Marvin Mims Jr.":0.51,"Sam LaPorta":1.06,"Luke Musgrave":1,"Tank Dell":0.8,"Anthony Richardson":0.8,"Tank Bigsby":0.5,"Leo Chenal":0.5,"Michael Mayer":0.98,"Joe Alt":0.99,"Kyren Williams":1.14,"Jaylen Waddle":1.08,"Jalen Nailor":0.5,"TreVeyon Henderson":0.5,"Abdul Carter":0.76,"Breece Hall":0.83,"Jalen Carter":1.58,"Brock Purdy":1.26,"Kenneth Walker III":1.34,"Rachaad White":0.66,"Will Levis":1,"Brian Robinson Jr.":0.54,"Colston Loveland":0.75,"Luther Burden III":1.32,"Tyler Warren":1.05,"Matthew Golden":1.63,"Mason Taylor":0.92,"Mykel Williams":0.7,"Tyler Shough":0.74,"Dillon Gabriel":1,"Jalen Milroe":0.61,"Cam Skattebo":0.96,"RJ Harvey":0.9,"Jayden Higgins":1,"Tre Harris":0.67,"Harold Fannin Jr.":1.37,"Carson Schwesinger":1.02,"Malaki Starks":1.23,"Jahdae Barron":0.58,"Will Johnson":0.5,"Walter Nolen":0.98,"Shemar Stewart":0.5,"Nick Emmanwori":1.03,"Luke McCaffrey":0.51,"Mike Sainristil":0.5,"Dallas Turner":0.75,"Theo Johnson":0.5,"Cole Bishop":1.15,"Tyler Nubin":0.69,"Jalen McMillan":0.59,"Brenton Strange":0.84,"Jack Campbell":0.52,"Josh Downs":0.96,"Christian Watson":1.63,"Brian Branch":1.2,"Jaylen Warren":1.09,"Zach Charbonnet":0.98,"Dontayvion Wicks":0.51,"Fernando Mendoza":0.82,"David Bailey":1.01,"Jeremiyah Love":0.52,"Carnell Tate":1.38,"Arvell Reese":1.23,"Mansoor Delane":0.88,"Sonny Styles":1.29,"Jordyn Tyson":0.83,"Caleb Downs":1.31,"Ty Simpson":1,"Rueben Bain Jr.":0.71,"Kenyon Sadiq":0.79,"Makai Lemon":0.98,"Peter Woods":0.5,"Keldric Faulk":0.66,"Jadarian Price":0.53,"Kyler Murray":0.51,"Trey McBride":1.48,"Bijan Robinson":1.41,"Drake London":1.42,"Lamar Jackson":0.5,"Derrick Henry":1.24,"Josh Allen":1.39,"James Cook":1.52,"Derrick Brown":1.13,"Chuba Hubbard":1.8,"DJ Moore":1.28,"Montez Sweat":0.95,"Joe Burrow":1.28,"Ja'Marr Chase":1.65,"Myles Garrett":0.89,"Denzel Ward":1.22,"Dak Prescott":1.34,"CeeDee Lamb":1.63,"Bo Nix":1.07,"Patrick Surtain II":0.77,"Jahmyr Gibbs":1.73,"Amon-Ra St. Brown":1.6,"Jordan Love":1.29,"Micah Parsons":0.77,"C.J. Stroud":1.16,"Nico Collins":1.22,"Jonathan Taylor":1.46,"DeForest Buckner":1.33,"Trevor Lawrence":1.01,"Josh Hines-Allen":1.51,"Patrick Mahomes":1.09,"Travis Kelce":1.35,"Maxx Crosby":1.26,"Brock Bowers":1.27,"Justin Herbert":1.03,"Derwin James":0.54,"Matthew Stafford":0.92,"Puka Nacua":0.97,"Jameson Williams":1.44,"De'Von Achane":0.5,"Justin Jefferson":1.41,"Aaron Jones":1.13,"Stefon Diggs":1.14,"Christian Gonzalez":1.02,"Alvin Kamara":0.75,"Chris Olave":1.56,"Malik Nabers":1.34,"Dexter Lawrence":1.17,"Garrett Wilson":1.28,"Sauce Gardner":0.67,"Jalen Hurts":0.5,"Saquon Barkley":0.96,"T.J. Watt":0.98,"DK Metcalf":1.14,"Christian McCaffrey":1.6,"Nick Bosa":0.76,"Jaxon Smith-Njigba":1.81,"Devon Witherspoon":1.25,"Baker Mayfield":0.93,"Mike Evans":1.09,"Jeffery Simmons":1.58,"Calvin Ridley":0.58,"Jayden Daniels":0.95,"Terry McLaurin":0.5,"Budda Baker":1.31,"A.J. Terrell":0.91,"Roquan Smith":1.11,"Khalil Shakir":1.47,"Jaycee Horn":0.5,"Tremaine Edmunds":0.52,"Trey Hendrickson":0.69,"Jerry Jeudy":0.83,"Trevon Diggs":0.5,"Courtland Sutton":0.65,"Aidan Hutchinson":0.71,"Josh Jacobs":0.84,"Will Anderson Jr.":1.32,"Michael Pittman Jr.":0.5,"Travon Walker":1.13,"Chris Jones":1.15,"Jakobi Meyers":1.24,"Rashawn Slater":0.99,"Davante Adams":0.61,"Zach Sieler":0.59,"Harrison Smith":0.77,"Hunter Henry":1.09,"Demario Davis":0.95,"Brian Burns":0.5,"Quinnen Williams":1.8,"A.J. Brown":0.5,"Cameron Heyward":1.29,"George Kittle":1.44,"Sam Darnold":0.83,"Antoine Winfield Jr.":0.53,"Tony Pollard":1.41,"Zaire Franklin":0.77,"Aaron Rodgers":0.7,"Tua Tagovailoa":0.7,"Jared Goff":1.16,"Kirk Cousins":1.08,"Geno Smith":1,"Jameis Winston":0.55,"Daniel Jones":0.5,"Justin Fields":0.61,"Cooper Kupp":0.97,"Brandon Aiyuk":0.75,"George Pickens":1.48,"Chris Godwin":0.7,"Tee Higgins":1.32,"DeVonta Smith":1.05,"Deebo Samuel":1.02,"Jauan Jennings":0.5,"Mark Andrews":0.8,"T.J. Hockenson":1.22,"Jake Ferguson":0.5,"David Njoku":0.63,"David Montgomery":0.61,"Javonte Williams":1.44,"James Conner":1,"Isiah Pacheco":0.59,"Travis Etienne Jr.":0.92,"D'Andre Swift":1.29,"Penei Sewell":1.05,"Lane Johnson":0.95,"Tristan Wirfs":0.95,"Trent Williams":1.26,"Tyler Smith":1.22,"Danielle Hunter":0.9,"Fred Warner":1.15,"Kyle Hamilton":1.4,"Minkah Fitzpatrick":1.26,"Jalen Ramsey":1.19,"Marlon Humphrey":1.01,"Trent McDuffie":1.01,"Kayvon Thibodeaux":1.15,"Rashan Gary":1,"Foyesade Oluokun":1.05,"Patrick Queen":1.11,"Vita Vea":0.69,"Leonard Williams":1,"Xavier McKinney":1.3,"Jonathan Greenard":0.66,"Nik Bonitto":1.19,"Pat Freiermuth":1.09,"Evan Engram":0.73,"Jordan Mailata":0.95,"Keenan Allen":1.04,"Derek Stingley Jr.":0.99,"Dallas Goedert":0.7,"Rhamondre Stevenson":1.23,"Romeo Doubs":0.7,"Jessie Bates III":1.18,"Jaelan Phillips":0.98,"Christian Darrisaw":1.01,"Alex Highsmith":1.04,"Nick Bolton":1.27,"Wan'Dale Robinson":0.51,"Larry Fitzgerald":1.004,"Kurt Warner":1.164,"Julio Jones":0.897,"Michael Vick":1.03,"Ray Lewis":1.029,"Ed Reed":0.985,"Jim Kelly":0.897,"Thurman Thomas":1.354,"Cam Newton":0.836,"Luke Kuechly":1.104,"Walter Payton":1.087,"Dick Butkus":0.947,"Anthony Mu\u00f1oz":0.971,"Chad Johnson":0.941,"Jim Brown":1.104,"Joe Thomas":0.794,"Troy Aikman":0.883,"Emmitt Smith":0.926,"John Elway":0.928,"Terrell Davis":1.059,"Barry Sanders":1.138,"Calvin Johnson":0.787,"Brett Favre":0.946,"Reggie White":0.849,"Andre Johnson":0.909,"J.J. Watt":1.297,"Peyton Manning":1.341,"Marvin Harrison":1.2,"Maurice Jones-Drew":0.997,"Tony Boselli":1.222,"Tony Gonzalez":1.074,"Derrick Thomas":1.075,"Tim Brown":1.291,"Marcus Allen":1.209,"LaDainian Tomlinson":1.027,"Antonio Gates":0.79,"Eric Dickerson":1.09,"Aaron Donald":1.012,"Dan Marino":0.905,"Larry Csonka":1.015,"Randy Moss":0.973,"Cris Carter":1.064,"Tom Brady":0.83,"Rob Gronkowski":0.936,"Drew Brees":0.832,"Rickey Jackson":0.856,"Lawrence Taylor":0.917,"Eli Manning":0.881,"Joe Namath":0.959,"Curtis Martin":1.004,"Brian Dawkins":0.989,"Donovan McNabb":0.91,"Joe Greene":1.065,"Troy Polamalu":1.005,"Jerry Rice":0.914,"Joe Montana":1.063,"Steve Largent":1.09,"Marshawn Lynch":1.21,"Warren Sapp":1.109,"Derrick Brooks":0.926,"Eddie George":1.116,"Steve McNair":1.046,"Darrell Green":1.063,"John Riggins":0.853,"Aeneas Williams":0.98,"Deion Sanders":1.133,"Jonathan Ogden":1.198,"Bruce Smith":0.789,"Julius Peppers":0.963,"Brian Urlacher":0.905,"Boomer Esiason":0.853,"Ozzie Newsome":0.98,"Michael Irvin":0.921,"Shannon Sharpe":0.858,"Ndamukong Suh":0.905,"Charles Woodson":0.772,"Arian Foster":1.079,"Edgerrin James":1.01,"Fred Taylor":0.991,"Len Dawson":0.856,"Ken Stabler":1.029,"Dan Fouts":0.843,"Marshall Faulk":0.877,"Zach Thomas":0.853,"Adrian Peterson":0.965,"Ty Law":0.838,"Reggie Bush":0.931,"Michael Strahan":1.06,"Darrelle Revis":1.169,"Randall Cunningham":0.915,"Jerome Bettis":1.058,"Steve Young":0.986,"Walter Jones":0.915,"Ronde Barber":0.75,"Earl Campbell":1.019,"Art Monk":0.765,"Johnny Unitas":1.316,"Terrell Owens":1.022,"Ronnie Lott":0.869,"Roger Staubach":1.039,"Franco Harris":0.75,"Steve Smith Sr.":0.967,"Junior Seau":1.066,"Richard Sherman":1.072,"Warren Moon":0.992,"Amarius Mims":1.06,"Tyler Guyton":1.21,"Will Campbell":1.02,"Olu Fashanu":1.03,"Taliese Fuaga":0.99,"Broderick Jones":1.21,"Armand Membou":1.03,"Kelvin Banks Jr.":0.99,"Troy Fautanu":0.94,"JC Latham":1.02,"Spencer Fano":0.97,"Francis Mauigoa":1.02,"Kadyn Proctor":0.81,"Darnell Wright":1.18};
+const blackGoldSpreadCache = new Map<string, Map<string, number>>();
+const blackGoldAnchor = (name: string): number => Object.prototype.hasOwnProperty.call(BLACK_GOLD_MARKET_ANCHOR, name) ? BLACK_GOLD_MARKET_ANCHOR[name] as number : 1;
+const blackGoldQuality = (p: Player, via: PackId): number => {
+  const c: Card = { uid: "", playerId: p.id, rarity: "black", packId: via, seq: 0 };
+  return Math.max(baseCardVal({ ...c, rarity: "gold" }), baseCardVal({ ...c, rarity: "silver" })) * blackGoldAnchor(p.name);
+};
+function blackGoldValue(c: Card, m: number): number {
+  const p = playerOf(c.playerId), src = sourceOf(c);
+  const via: PackId = src === "free" ? p.packId : src;
+  const key = isRebirthPack(via) ? "dynasty" : via;
+  const quality = blackGoldQuality(p, via);
+  let cached = blackGoldSpreadCache.get(key);
+  if (!cached) { cached = new Map<string, number>(); blackGoldSpreadCache.set(key, cached); }
+  let base = cached.get(p.id);
+  if (base === undefined) {
+    const pool = isRebirthPack(via) ? PLAYERS.filter((x) => ratingOf(x) >= dynastyMinOvr(1)) : valuePoolOf(via);
+    const values = pool.map((x) => blackGoldQuality(x, via));
+    // Include owned cards whose player is outside the current pool.
+    if (!pool.some((x) => x.id === p.id)) values.push(quality);
+    let below = 0, equal = 0;
+    for (const v of values) { if (v < quality) below++; else if (v === quality) equal++; }
+    const q = values.length <= 1 ? 0.5 : Math.max(0, Math.min(1, (below + (equal - 1) / 2) / (values.length - 1)));
+    base = Math.max(1000, Math.min(1999, Math.round(1000 + 999 * q)));
+    cached.set(p.id, base);
+  }
+  return Math.max(1, Math.round(base * m / blackGoldAnchor(p.name)));
+}
+
 function ladderValueAt(c: Card, m: number): number {
   // Rotating POTW chases must not change the value of ordinary cards or their variants.
   if (!potwFixedValues && !isChaseCard(c)) return withFixedPotwValues(() => ladderValueAt(c, m));
@@ -1624,6 +1679,7 @@ function ladderValueAt(c: Card, m: number): number {
   // 2.79.00: chase values follow player quality and weekly market changes.
   // Owned cards, current values and historical price trends share this calculation.
   if (isChaseCard(c)) return chaseMarketValue(c, m);
+  if (c.rarity === "black") return blackGoldValue(c, m);
   if (!isVariant(c.rarity)) return raw;
   const at = (r: RarityId): number => cardValAt({ ...c, rarity: r }, m);
   const one = at("super");
@@ -2063,7 +2119,7 @@ function PlayerPhoto(p: { player: Player; size?: number }): ReactNode {
   return <div style={frame} aria-label={p.player.name}><span style={{ color: "#ffffff", fontWeight: 900, fontSize: Math.round(sz * 0.34), letterSpacing: 1, textShadow: "0 1px 4px rgba(0,0,0,0.65)" }}>{playerInitials(p.player.name)}</span></div>;
 }
 
-// ---- Card upgrades (2.54.00): combine duplicates into the next rarity, up to 1/1 Superfractal ----
+// ---- Card upgrades (2.54.00): combine duplicates into the next rarity, up to Black Gold /10 ----
 const UPGRADE_STEP: Partial<Record<RarityId, { to: RarityId; need: number }>> = {
   base: { to: "silver", need: 2 },
   silver: { to: "holo", need: 2 },
@@ -2072,9 +2128,8 @@ const UPGRADE_STEP: Partial<Record<RarityId, { to: RarityId; need: number }>> = 
   mosaic: { to: "auto", need: 2 },
   auto: { to: "patch", need: 2 },
   patch: { to: "black", need: 2 },
-  black: { to: "super", need: 2 },
 };
-const ASCENSION_PATH = "Base → Silver → Holo/Prizm → Gold → Mosaic → Autograph → Patch Auto → Black Gold /10 → 1/1 Superfractal";
+const ASCENSION_PATH = "Base → Silver → Holo/Prizm → Gold → Mosaic → Autograph → Patch Auto → Black Gold /10";
 function upgradeInfoOf(c: Card): { to: RarityId; need: number; fee: number; curVal: number; nextVal: number } | null {
   if (isChaseCard(c) || c.rarity === "super") return null;
   const step = UPGRADE_STEP[c.rarity];
@@ -2133,7 +2188,8 @@ function upgradeGroups(c: Card, cards: Card[], supers: readonly string[] = []): 
 }
 function upgradeBlockedText(c: Card): string {
   if (isChaseCard(c)) return "Chase cards can't ascend.";
-  if (c.rarity === "super") return "1/1 Superfractal is the highest Ascension rarity.";
+  if (c.rarity === "super") return "This legacy card can\'t ascend.";
+  if (c.rarity === "black") return "Black Gold /10 is the highest Ascension rarity.";
   return (c.rarity === "techno" ? "Techno inserts can't ascend. " : c.rarity === "downtown" ? "Downtown inserts can't ascend. " : c.rarity === "rauto" ? "Rookie Autos can't ascend. " : "Special insert cards can't ascend. ") + "The Ascension path is " + ASCENSION_PATH + ".";
 }
 
@@ -2395,10 +2451,8 @@ function evOf(id: PackId): number {
     for (const r of RARITIES) {
       if (r.tenths.free === 0) continue;
       if (r.id === "super") {
-        const { chase, reg } = freeSuperPools(new Set());
-        const avg = (a: FreePull[]): number => weightedAverage(a, (x) => potwWeight(x.player), (x) => valueOf(x.player, "super", x.via));
-        const chaseAvg = chase.reduce((n, x) => n + valueOf(x.player, "super", x.via), 0) / chase.length;
-        const a = chase.length && reg.length ? CHASE_SHARE * chaseAvg + (1 - CHASE_SHARE) * avg(reg) : chase.length ? chaseAvg : avg(reg);
+        const { chase } = freeSuperPools(new Set());
+        const a = chase.length ? chase.reduce((n, x) => n + valueOf(x.player, "super", x.via), 0) / chase.length : weightedAverage(drawsForFree("base"), (x) => potwWeight(x.player), (x) => valueOf(x.player, "base", x.via));
         ev += (packTenths("free", r.id) / 1000) * a;
       } else {
         const pulls = drawsForFree(r.id);
@@ -2409,8 +2463,7 @@ function evOf(id: PackId): number {
   }
   const pl = poolOf(id);
   const ch = chaseDraw(id);
-  const reg = pl.filter((p) => !CHASE_IDS.has(p.id) && !LEGACY_HOME_CHASE_IDS.has(p.id) && !(isRebirthPack(id) && (RB_CHASE_IDS.has(p.id) || LEGACY_RB_CHASE_IDS.has(p.id))));
-  const avg = (a: Player[], r: RarityId): number => weightedAverage(a, (p) => playerDrawWeight(p, id, r), (p) => previewSell(p, r, id));
+  const avg = (a: Player[], r: RarityId): number => weightedAverage(r === "rauto" && directRookieAuto(id) ? directRookiePlayers() : a, (p) => playerDrawWeight(p, id, r), (p) => previewSell(p, r, id));
   let ev = 0;
   for (const r of RARITIES) {
     const chance = packTenths(id, r.id);
@@ -2424,7 +2477,7 @@ function evOf(id: PackId): number {
       }
       continue;
     }
-    const a = r.id === "super" ? (ch.length > 0 ? chaseShareOf(id) * (ch.reduce((n, p) => n + valueOf(p, r.id, id), 0) / ch.length) + (1 - chaseShareOf(id)) * avg(reg, r.id) : avg(reg, r.id)) : avg(rpool(id, r.id), r.id);
+    const a = r.id === "super" ? (ch.length > 0 ? ch.reduce((n, p) => n + valueOf(p, r.id, id), 0) / ch.length : avg(rpool(id, technoCommon(id)), technoCommon(id))) : INSERT_POOL[r.id] && rpool(id, r.id).length === 0 ? avg(pl, "base") : avg(rpool(id, r.id), r.id);
     ev += (chance / 1000) * a;
   }
   return ev;
@@ -2455,10 +2508,8 @@ function computePackSellAvg(id: PackId): number {
     for (const r of RARITIES) {
       if (r.tenths.free === 0) continue;
       if (r.id === "super") {
-        const { chase, reg } = freeSuperPools(new Set());
-        const avg = (a: FreePull[]): number => weightedAverage(a, (x) => potwWeight(x.player), (x) => previewFreeSell(x.player, "super", x.via));
-        const chaseAvg = chase.reduce((n, x) => n + previewFreeSell(x.player, "super", x.via), 0) / chase.length;
-        const a = chase.length && reg.length ? CHASE_SHARE * chaseAvg + (1 - CHASE_SHARE) * avg(reg) : chase.length ? chaseAvg : avg(reg);
+        const { chase } = freeSuperPools(new Set());
+        const a = chase.length ? chase.reduce((n, x) => n + previewFreeSell(x.player, "super", x.via), 0) / chase.length : weightedAverage(drawsForFree("base"), (x) => potwWeight(x.player), (x) => previewFreeSell(x.player, "base", x.via));
         ev += (packTenths("free", r.id) / 1000) * a;
       } else {
         const pulls = drawsForFree(r.id);
@@ -2469,8 +2520,7 @@ function computePackSellAvg(id: PackId): number {
   }
   const pl = poolOf(id);
   const ch = chaseDraw(id);
-  const reg = pl.filter((p) => !CHASE_IDS.has(p.id) && !LEGACY_HOME_CHASE_IDS.has(p.id) && !(isRebirthPack(id) && (RB_CHASE_IDS.has(p.id) || LEGACY_RB_CHASE_IDS.has(p.id))));
-  const avg = (a: Player[], r: RarityId): number => weightedAverage(a, (p) => playerDrawWeight(p, id, r), (p) => previewSell(p, r, id));
+  const avg = (a: Player[], r: RarityId): number => weightedAverage(r === "rauto" && directRookieAuto(id) ? directRookiePlayers() : a, (p) => playerDrawWeight(p, id, r), (p) => previewSell(p, r, id));
   let ev = 0;
   for (const r of RARITIES) {
     const chance = packTenths(id, r.id);
@@ -2499,7 +2549,7 @@ function computePackSellAvg(id: PackId): number {
       ev += (chance / 1000) * techno;
       continue;
     }
-    const a = r.id === "super" ? (ch.length > 0 ? chaseShareOf(id) * (ch.reduce((n, p) => n + previewSell(p, r.id, id), 0) / ch.length) + (1 - chaseShareOf(id)) * avg(reg, r.id) : avg(reg, r.id)) : avg(rpool(id, r.id), r.id);
+    const a = r.id === "super" ? (ch.length > 0 ? ch.reduce((n, p) => n + previewSell(p, r.id, id), 0) / ch.length : avg(rpool(id, technoCommon(id)), technoCommon(id))) : INSERT_POOL[r.id] && rpool(id, r.id).length === 0 ? avg(pl, "base") : avg(rpool(id, r.id), r.id);
     ev += (chance / 1000) * a;
   }
   return ev;
@@ -2507,12 +2557,14 @@ function computePackSellAvg(id: PackId): number {
 
 // ---- set completion ----
 interface SetDef { id: string; name: string; group: string; players: string[]; need?: RarityId; reward: number }
+// Keep existing set-completion rewards unchanged by the 2.84.00 pack price changes.
+const setRewardPrice = (id: PackId): number => id === "rookie" || id === "stars" ? 75 : id === "legends" ? 375 : PB[id].price;
 const SETS: SetDef[] = (() => {
   const out: SetDef[] = [];
   const ids = (l: Player[]): string[] => l.map((p) => p.id);
   const chase = HOME.flatMap((h) => CHASE[h]);
   out.push({ id: "full", name: "Complete Set (every player)", group: "master", players: ids(PLAYERS), reward: 3000 });
-  for (const h of HOME) { const l = PLAYERS.filter((p) => p.packId === h); out.push({ id: "roster-" + h, name: PB[h].name + " full roster", group: "master", players: ids(l), reward: Math.round(l.length * PB[h].price * 0.25) }); }
+  for (const h of HOME) { const l = PLAYERS.filter((p) => p.packId === h); out.push({ id: "roster-" + h, name: PB[h].name + " full roster", group: "master", players: ids(l), reward: Math.round(l.length * setRewardPrice(h) * 0.25) }); }
   out.push({ id: "potw", name: "Players of the Week (POTW card of each)", group: "master", players: ids(POTW_PLAYERS), need: "potw", reward: POTW_PLAYERS.length * 125 });
   out.push({ id: "chase", name: "Chase 1/1s (every home chase card)", group: "master", players: ids(chase), need: "super", reward: chase.length * 400 });
   out.push({ id: "potw-chase", name: "POTW chase 1/1s", group: "master", players: ids(POTW_CHASE), need: "super", reward: 450 });
@@ -2524,7 +2576,7 @@ const SETS: SetDef[] = (() => {
   // One set per NFL team: every player on the team from any pack. The reward adds up 35% of each player's own pack price. Older saves may hold retired per-pack ids ("team-rookie-DAL"); those stay in the claim list so nothing is clawed back, but they match no set here.
   for (const t of TEAMS) {
     const l = PLAYERS.filter((p) => p.team.abbr === t.abbr);
-    if (l.length > 0) out.push({ id: "team-" + t.abbr, name: t.name, group: "teams", players: ids(l), reward: Math.round(l.reduce((s, p) => s + PB[p.packId].price * 0.35, 0)) });
+    if (l.length > 0) out.push({ id: "team-" + t.abbr, name: t.name, group: "teams", players: ids(l), reward: Math.round(l.reduce((s, p) => s + setRewardPrice(p.packId) * 0.35, 0)) });
   }
   return out;
 })();
@@ -2613,9 +2665,9 @@ const ACH: AchDef[] = [
   { id: "patch", name: "Patch Work", desc: "Get your first Patch Auto.", reward: 800, ok: (x) => hasR(x, "patch") },
   { id: "downtown", name: "City Lights", desc: "Pull your first Downtown insert.", reward: 900, ok: (x) => hasR(x, "downtown") },
   { id: "black", name: "Black Gold", desc: "Get your first Black Gold /10.", reward: 1200, ok: (x) => hasR(x, "black") },
-  { id: "super", name: "One of One", desc: "Pull your first 1/1.", reward: 1650, ok: (x) => hasR(x, "super") },
+  { id: "super", name: "One of One", desc: "Pull a ★ Chase 1/1 (previously owned 1/1s still count).", reward: 1650, ok: (x) => hasR(x, "super") },
   { id: "chase", name: "Chase Hunter ★", desc: "Pull a chase 1/1.", reward: 4150, ok: (x) => x.cards.some((c) => isChaseCard(c)) },
-  cnt("Complete Rainbow", "rainbow", "Own at least one card of every rarity.", 2500, RARITIES.length, (x) => new Set(x.cards.map((c) => c.rarity)).size),
+  cnt("Complete Rainbow", "rainbow", "Own at least one card of every active rarity.", 2500, RARITIES.length - 1, (x) => new Set(x.cards.filter((c) => c.rarity !== "super").map((c) => c.rarity)).size),
   cnt("Cowboys Fan", "dal5", "Own 5 different Cowboys.", 325, 5, dalOwned),
   cnt("America's Team", "dalall", "Own every Cowboy in the set.", 1650, DAL_ALL, dalOwned),
   cnt("Four Figures", "val1k", "Binder worth 1,000 coins.", 400, 1000, (x) => x.value),
@@ -2799,17 +2851,23 @@ function cachedPaidPlayer(pool: Player[], id: PackId, r: RarityId): Player | und
   return pool[lo];
 }
 
+function chaseWindowTenths(id: PackId): number {
+  const key = isRebirthPack(id) ? "dyn" + Math.min(10, dynastyTier()) : id === "season" ? (CHASE_WINDOW_TENTHS["season-" + seasonOf()] !== undefined ? "season-" + seasonOf() : "season") : id;
+  return CHASE_WINDOW_TENTHS[key] ?? packTenthsBeforeTechno(id, "super");
+}
+
 function drawCard(packId: PackId, takenSuper: Set<string>, boost?: { luck?: boolean; chase?: boolean; suppressChase?: boolean }): Card {
   const roll = Math.pow(Math.random(), boost?.luck ? LUCK_ROLL : 1) * 1000;
-  const normalChaseShare = chaseShareOf(packId);
+  const normalChaseShare = previousChaseShareOf(packId);
   const chaseShare = boost?.chase ? Math.min(1, normalChaseShare * CHASE_BOOST_SHARE / CHASE_SHARE) : normalChaseShare;
   let acc = 0;
   let rarity: RarityId = "base";
-  // Keep the original intervals so Luck Boost, 1/1 and chase odds remain unchanged.
+  // Preserve the original chase interval under Luck Boost. Non-chase results become common cards.
   const common = technoCommon(packId), techno = technoTenths(packId);
+  const removedSuper = Math.max(0, chaseWindowTenths(packId) - packTenthsBeforeTechno(packId, "super"));
   for (const r of RARITIES) {
     if (r.id === "techno") continue;
-    acc += packTenthsBeforeTechno(packId, r.id);
+    acc += packTenthsBeforeTechno(packId, r.id) + (r.id === "super" ? removedSuper : r.id === common ? -removedSuper : 0);
     if (roll < acc) {
       rarity = r.id === common && roll >= acc - techno ? "techno" : r.id;
       break;
@@ -2820,14 +2878,9 @@ function drawCard(packId: PackId, takenSuper: Set<string>, boost?: { luck?: bool
       const { chase, reg } = freeSuperPools(takenSuper);
       let pull: FreePull | undefined;
       const chaseRoll = chase.length > 0 && (reg.length === 0 || Math.random() < chaseShare);
-      if (chaseRoll && boost?.suppressChase && Math.random() >= 0.02) {
-        if (reg.length > 0) pull = weightedPick(reg, (x) => potwWeight(x.player));
-        else rarity = "auto";
-      }
-      else if (chaseRoll) pull = pickOne(chase);
-      else if (reg.length > 0) pull = weightedPick(reg, (x) => potwWeight(x.player));
-      else rarity = "auto";
+      if (chaseRoll && (!boost?.suppressChase || Math.random() < 0.02)) pull = pickOne(chase);
       if (pull) { takenSuper.add(pull.player.id); return makeDrawn(pull.player, "super", "free", pull.via); }
+      rarity = common;
     }
     let pulls = drawsForFree(rarity);
     if (pulls.length === 0) { rarity = "base"; pulls = drawsForFree("base"); }
@@ -2845,21 +2898,16 @@ function drawCard(packId: PackId, takenSuper: Set<string>, boost?: { luck?: bool
     if (extra > 0 && Math.random() < extra / (original + extra)) pool = eligiblePotwPlayers(packId);
     greenWeighted = true;
   }
+  else if (rarity === "rauto" && directRookieAuto(packId)) { pool = directRookiePlayers(); }
   else if (INSERT_POOL[rarity]) { pool = rpool(packId, rarity); if (pool.length === 0) { rarity = "base"; pool = all; } }
   if (rarity === "super") {
-    // Owned chase 1/1s stay out of the pool. If every chase for this pack is already owned, fall back to a regular 1/1 (or Auto if none remain).
+    // Only available ★ Chase 1/1s can drop in this slot. Other results become common cards.
     const chaseHeld = isRebirthPack(packId) ? liveHeldRebirthChase : takenSuper;
     const chase = chaseDraw(packId).filter((p) => !(chaseHeld.has(p.id) || (isRebirthPack(packId) && POTW_CHASE_IDS.has(p.id) && takenSuper.has(p.id))));
-    const reg = all.filter((p) => !takenSuper.has(p.id) && !CHASE_IDS.has(p.id) && !LEGACY_HOME_CHASE_IDS.has(p.id) && !(isRebirthPack(packId) && (RB_CHASE_IDS.has(p.id) || LEGACY_RB_CHASE_IDS.has(p.id))));
-    const chaseRoll = chase.length > 0 && (reg.length === 0 || Math.random() < chaseShare);
+    const regAvailable = all.some((p) => !takenSuper.has(p.id) && !CHASE_IDS.has(p.id) && !LEGACY_HOME_CHASE_IDS.has(p.id) && !(isRebirthPack(packId) && (RB_CHASE_IDS.has(p.id) || LEGACY_RB_CHASE_IDS.has(p.id))));
+    const chaseRoll = chase.length > 0 && (!regAvailable || Math.random() < chaseShare);
     if (chaseRoll && (!boost?.suppressChase || Math.random() < 0.02)) { pool = chase; unweightedChase = true; }
-    else if (chaseRoll) {
-      // Suppressed repeat chase cards become regular 1/1s, preserving the 1/1 odds.
-      if (reg.length > 0) pool = reg;
-      else rarity = "auto";
-    }
-    else if (reg.length > 0) pool = reg;
-    else rarity = "auto";
+    else { rarity = common; pool = rpool(packId, common); }
   }
   const player = (((!greenWeighted || (packId === "potw" && rarity !== "potw")) && !unweightedChase && rarity !== "super" ? cachedPaidPlayer(pool, packId, rarity) : weightedPick(pool, (p) => greenWeighted || unweightedChase ? 1 : playerDrawWeight(p, packId, rarity))) ?? all[0]) as Player;
   if (rarity === "super") takenSuper.add(player.id);
@@ -5043,13 +5091,13 @@ function PulledRarities(p: { count: (r: RarityId) => number; chases: number }): 
   const rarities = PULLED_RARITY_ORDER.map((id) => RB[id]).concat(RARITIES.filter((r) => !PULLED_RARITY_ORDER.includes(r.id)));
   const rows = rarities.map((r) => ({
     id: r.id as string,
-    label: r.name,
+    label: r.id === "super" ? "★ Chase 1/1" : r.name,
     value: p.count(r.id),
     swatch: r.id === "base" ? "linear-gradient(135deg, #CD7F32, #8C5A2B)" : r.id === "super" ? RAINBOW : (VARIANT[r.id]?.frame ?? r.frame),
     color: r.frame,
   }));
   const sum = rows.reduce((n, r) => n + r.value, 0);
-  // Chase 1/1s are already part of the 1/1 Superfractal count, so only the rarity rows go into the wheel.
+  // The chase wheel slice includes saved historical pulls; the separate list shows currently owned chase cards.
   // Paint from the last slice backward: each cumulative sector covers the area before the next slice, leaving no gaps.
   let acc = 0;
   const slices = rows.filter((r) => r.value > 0).map((r) => {
@@ -5079,8 +5127,8 @@ function PulledRarities(p: { count: (r: RarityId) => number; chases: number }): 
   };
   const display: (typeof rows[number] | { id: string; label: string; value: number; swatch: string; color: string })[] = [];
   for (const r of rows) {
-    display.push(r);
     if (r.id === "super") display.push({ id: "chase", label: "★ Chase 1/1", value: p.chases, swatch: RAINBOW, color: r.color });
+    else display.push(r);
   }
   return (
     <div data-gl-pulled-rarities="1" style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", margin: "8px 0 14px", minWidth: 0 }}>
@@ -5100,7 +5148,7 @@ function PulledRarities(p: { count: (r: RarityId) => number; chases: number }): 
             <span style={{ fontWeight: 700 }}>{r.value}</span>
           </div>
         ))}
-        <div style={{ marginTop: 4, color: theme.text.secondary }}>★ Chase 1/1s are the chase cards currently in your Chase Binder. They are also included in the 1/1 Superfractal pulls.</div>
+        <div style={{ marginTop: 4, color: theme.text.secondary }}>★ Chase 1/1s in this list are the chase cards currently in your Chase Binder. The matching wheel slice counts pulls, including earlier pulls.</div>
       </div>
     </div>
   );
@@ -6125,11 +6173,11 @@ export default function GridironLegends() {
   const rateRows = RARITIES.map((r) => {
     let expected = 0;
     for (const id of PIDS) if (packFilter === "ALL" || packFilter === id) {
-      const t = id === "free" ? (r.id === "techno" ? technoTenths(id) : r.id === "rauto" ? RB.auto.tenths[id] * rookieAutoShareOf(id) : r.id === "auto" ? RB.auto.tenths[id] * (1 - rookieAutoShareOf(id)) : Math.max(0, RB[r.id].tenths[id] - (r.id === (RB.base.tenths[id] > 0 ? "base" : "silver") ? technoTenths(id) : 0))) : r.id === "rauto" ? packTenths(id, "auto") * rookieAutoShareOf(id) : r.id === "auto" ? packTenths(id, "auto") * (1 - rookieAutoShareOf(id)) : packTenths(id, r.id);
+      const t = id === "free" ? (r.id === "techno" ? technoTenths(id) : r.id === "rauto" ? RB.auto.tenths[id] * rookieAutoShareOf(id) : r.id === "auto" ? RB.auto.tenths[id] * (1 - rookieAutoShareOf(id)) : Math.max(0, RB[r.id].tenths[id] - (r.id === (RB.base.tenths[id] > 0 ? "base" : "silver") ? technoTenths(id) : 0))) : r.id === "rauto" ? packTenths(id, "rauto") + packTenths(id, "auto") * rookieAutoShareOf(id) : r.id === "auto" ? packTenths(id, "auto") * (1 - rookieAutoShareOf(id)) : packTenths(id, r.id);
       expected += (openedCounts[id] * t) / 1000;
     }
     const pulled = pulledOf(r.id);
-    return [r.name, statsCards === 0 ? "—" : formatPct((expected / statsCards) * 100), expected === 0 ? "—" : expected.toFixed(1), String(pulled), statsCards === 0 ? "—" : formatPct((pulled / statsCards) * 100)];
+    return [r.id === "super" ? "★ Chase 1/1 (includes earlier pulls)" : r.name, statsCards === 0 ? "—" : formatPct((expected / statsCards) * 100), expected === 0 ? "—" : expected.toFixed(1), String(pulled), statsCards === 0 ? "—" : formatPct((pulled / statsCards) * 100)];
   });
 
   const setProg = useMemo(() => {
@@ -6416,7 +6464,7 @@ export default function GridironLegends() {
                   </div>
                 );
               })}
-              <div style={{ marginTop: 6, marginBottom: 12, fontSize: 11, opacity: 0.75 }}>1/1 Superfractal is the highest Ascension rarity.</div>
+              <div style={{ marginTop: 6, marginBottom: 12, fontSize: 11, opacity: 0.75 }}>Black Gold /10 is the highest Ascension rarity.</div>
               <Button label="Cancel Ascension" onClick={() => setUpgradeAsk(null)} />
             </div>
           </div>
@@ -6516,7 +6564,7 @@ export default function GridironLegends() {
                   <PackThumb pack={{ ...pack, hint: rebirth >= 1 ? "Tier " + dynastyTier(rebirth) : "R1" }} locked={!isPackUnlocked(pack.id, rebirth)} />
                   <div className="gl-tile-name">{pack.id === "season" ? "Season · " + SEASON_THEME[seasonOf()].name : pack.name}</div>
                   <div className="gl-blurb" data-gl-dynasty="1">{isPackUnlocked(pack.id, rebirth) ? "Tier " + dynastyTier(rebirth) + " · Rebirth " + rebirth + " · " + dynastyMinOvr(rebirth) + "+ overall " + dynastyPoolName(rebirth) + ". " + pack.blurb : "Rebirth 1 to unlock."}</div>
-                  {isPackUnlocked(pack.id, rebirth) ? <div className="gl-blurb" style={{ color: "#ffe27a", fontWeight: 700 }}>Next: Rebirth {rebirth + 1} → Tier {dynastyTier(rebirth + 1)} · {dynastyMinOvr(rebirth + 1)}+ overall · 1/1 odds {formatPct(dynastyTenths(rebirth).super / 10)} → {formatPct(dynastyTenths(rebirth + 1).super / 10)}</div> : null}
+                  {isPackUnlocked(pack.id, rebirth) ? <div className="gl-blurb" style={{ color: "#ffe27a", fontWeight: 700 }}>Next: Rebirth {rebirth + 1} → Tier {dynastyTier(rebirth + 1)} · {dynastyMinOvr(rebirth + 1)}+ overall · ★ chase odds {formatPct(dynastyTenths(rebirth).super / 10)} → {formatPct(dynastyTenths(rebirth + 1).super / 10)}</div> : null}
                   <div className="gl-tile-price">{!isPackUnlocked(pack.id, rebirth) ? <span style={{ color: "#ffe27a" }}>Rebirth {packUnlockAt(pack.id)} to unlock</span> : pack.id === "season" ? <span>{money(packPrice(pack.id))} <span style={{ fontSize: 10, fontWeight: 600, opacity: 0.75 }}>per pack · {seasonLeft}/{seasonLimit} today</span></span> : <span>{money(packPrice(pack.id))} <span style={{ fontSize: 10, fontWeight: 600, opacity: 0.75 }}>per pack</span></span>}</div>
                 </button>
                 <button type="button" className="gl-odds" onClick={() => { setOddsPack(oddsPack === pack.id ? null : pack.id); setSelectedPack(pack.id); }}>Odds</button>
@@ -6531,37 +6579,37 @@ export default function GridironLegends() {
               {selected.id !== "free" ? <ChaseRow packId={selected.id} supers={heldChaseSupers} /> : null}
               {isRebirthPack(selected.id) && isPackUnlocked(selected.id, rebirth) ? <div data-gl-dynasty-info="1" style={{ marginTop: 10, fontSize: 12, lineHeight: 1.45 }}>
                 <div><b style={{ color: "#ffe27a" }}>Tier {dynastyTier(rebirth)} · Rebirth {rebirth}</b> · players {dynastyMinOvr(rebirth)}+ overall ({dynastyPoolName(rebirth)}) · ★ Rebirth chase 1/1s unlocked: {unlockedRebirthChases(rebirth).length} of {RB_CHASE.length}</div>
-                <div style={{ color: "#ffe27a" }}>At Rebirth {rebirth + 1}: Tier {dynastyTier(rebirth + 1)} · {dynastyMinOvr(rebirth + 1)}+ overall ({dynastyPoolName(rebirth + 1)}) · 1/1 odds {formatPct(dynastyTenths(rebirth).super / 10)} → {formatPct(dynastyTenths(rebirth + 1).super / 10)} · ★ chase odds {formatPct(chaseSlotPct(DYNASTY_ID))} → {formatPct((dynastyTenths(rebirth + 1).super / 10) * chaseShareOf(DYNASTY_ID, rebirth + 1))}</div>
+                <div style={{ color: "#ffe27a" }}>At Rebirth {rebirth + 1}: Tier {dynastyTier(rebirth + 1)} · {dynastyMinOvr(rebirth + 1)}+ overall ({dynastyPoolName(rebirth + 1)}) · ★ chase odds {formatPct(chaseSlotPct(DYNASTY_ID))} → {formatPct((dynastyTenths(rebirth + 1).super / 10) * chaseShareOf(DYNASTY_ID, rebirth + 1))}</div>
               </div> : null}
-              {selected.id === "boom" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>A 1/1 here can be any of the {HOME_CHASE_IDS.size} ★ home chase 1/1s or an eligible POTW chase 1/1 (see the Chase Binder in Collection). Seasonal chase cards are only in the Season Pack and the Free Pack.</div> : selected.id === "season" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>Active season: {SEASON_THEME[seasonOf()].name} ({SEASON_THEME[seasonOf()].range}). Changes to {SEASON_THEME[nextSeasonChange().id].name} on {formatLongDate(nextSeasonChange().at)}. This season's 3 ★ chase 1/1s can be pulled now, along with the 3 ★ POTW chase 1/1s.</div>: null}
+              {selected.id === "boom" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>A ★ Chase 1/1 here can be any of the {HOME_CHASE_IDS.size} ★ home chase 1/1s or an eligible POTW chase 1/1 (see the Chase Binder in Collection). Seasonal chase cards are only in the Season Pack and the Free Pack.</div> : selected.id === "season" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>Active season: {SEASON_THEME[seasonOf()].name} ({SEASON_THEME[seasonOf()].range}). Changes to {SEASON_THEME[nextSeasonChange().id].name} on {formatLongDate(nextSeasonChange().at)}. This season's 3 ★ chase 1/1s can be pulled now, along with the 3 ★ POTW chase 1/1s.</div>: null}
               <div data-gl-potw-info="1" style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>{potwOddsText(selected.id)}</div>
             </div>
           ) : <div style={{ marginTop: 12, fontSize: 13, opacity: 0.8 }}>Tap a pack to select it.</div>}
           {oddsPack ? (
             <div style={{ marginTop: 14, padding: 12, borderRadius: 12, background: "#fbf8f1", color: "#1a140c" }}>
               <div style={{ fontWeight: 800, marginBottom: 8 }}>Odds for the {PB[oddsFocus].name}</div>
-              {RARITIES.filter((r) => r.id === "rauto" ? packTenths(oddsFocus, "auto") > 0 && rookieAutoShareOf(oddsFocus) > 0 : packTenths(oddsFocus, r.id) > 0).map((r) => (
+              {RARITIES.filter((r) => r.id === "super" ? false : r.id === "rauto" ? packTenths(oddsFocus, "rauto") > 0 || (packTenths(oddsFocus, "auto") > 0 && rookieAutoShareOf(oddsFocus) > 0) : packTenths(oddsFocus, r.id) > 0).map((r) => (
                 <div key={r.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "5px 0", borderTop: "1px solid rgba(0,0,0,0.08)", fontSize: 13 }}>
                   <span style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ width: 12, height: 12, borderRadius: 3, background: r.id === "super" ? RAINBOW : (VARIANT[r.id]?.frame ?? r.frame) }} />{r.id === "rauto" ? "Rookie Auto (2026 rookies)" : r.name}</span>
-                  <span style={{ fontWeight: 700 }}>{formatOddsPct(r.id === "rauto" ? (packTenths(oddsFocus, "auto") / 10) * rookieAutoShareOf(oddsFocus) : r.id === "auto" ? (packTenths(oddsFocus, "auto") / 10) * (1 - rookieAutoShareOf(oddsFocus)) : packTenths(oddsFocus, r.id) / 10)}</span>
+                  <span style={{ fontWeight: 700 }}>{formatOddsPct(r.id === "rauto" ? (packTenths(oddsFocus, "rauto") + packTenths(oddsFocus, "auto") * rookieAutoShareOf(oddsFocus)) / 10 : r.id === "auto" ? (packTenths(oddsFocus, "auto") / 10) * (1 - rookieAutoShareOf(oddsFocus)) : packTenths(oddsFocus, r.id) / 10)}</span>
                 </div>
               ))}
-              {packTenths(oddsFocus, "auto") > 0 && rookieAutoShareOf(oddsFocus) > 0 ? <div style={{ fontSize: 11, opacity: 0.75, marginTop: 4 }}>Rookie Auto replaces {Math.round(rookieAutoRate(oddsFocus) * 100)}% of Autograph pulls when the player is a 2026 rookie. Black Gold /10 cards are numbered 01/10 to 10/10.</div> : null}
+              {directRookieAuto(oddsFocus) ? <div style={{ fontSize: 11, opacity: 0.75, marginTop: 4 }}>Rookie Autos in this pack are 2026 rookies. Black Gold /10 cards are numbered 01/10 to 10/10.</div> : packTenths(oddsFocus, "auto") > 0 && rookieAutoShareOf(oddsFocus) > 0 ? <div style={{ fontSize: 11, opacity: 0.75, marginTop: 4 }}>Rookie Auto replaces {Math.round(rookieAutoRate(oddsFocus) * 100)}% of Autograph pulls when the player is a 2026 rookie. Black Gold /10 cards are numbered 01/10 to 10/10.</div> : null}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "5px 0", borderTop: "1px solid rgba(0,0,0,0.08)", fontSize: 13 }}>
                 <span style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ width: 12, height: 12, borderRadius: 3, background: RAINBOW }} />★ Chase 1/1</span>
                 <span style={{ fontWeight: 700 }}>{chaseSlotPct(oddsFocus) === 0 ? (isRebirthPack(oddsFocus) && currentRebirth() < 3 ? "Unlocks at Rebirth 3" : "None") : Number(chaseSlotPct(oddsFocus).toFixed(4)).toString() + "%"}</span>
               </div>
-              <div data-gl-chase-values="1" style={{ marginTop: 8, fontSize: 12, lineHeight: 1.45 }}>{oddsFocus === "free" ? "" : `Chase cards are ${formatPct(chaseShareOf(oddsFocus) * 100)} of this pack's 1/1 pulls while any remain unpulled. `}Current-player chase 1/1s are worth 7,000–20,000 coins; Legends chase 1/1s are worth 20,000–75,000. Values rise or fall with each player's weekly market change, within those limits.</div>
+              <div data-gl-chase-values="1" style={{ marginTop: 8, fontSize: 12, lineHeight: 1.45 }}>{oddsFocus === "free" ? "" : "★ Chase 1/1s can be pulled while any remain unpulled. "}Current-player chase 1/1s are worth 7,000–20,000 coins; Legends chase 1/1s are worth 20,000–75,000. Values rise or fall with each player's weekly market change, within those limits.</div>
               <div data-gl-potw-odds="1" style={{ marginTop: 8, fontSize: 12, lineHeight: 1.45 }}>{potwOddsText(oddsFocus)}</div>
               <div style={{ marginTop: 8, fontSize: 13, fontWeight: 700 }}>{oddsFocus === "free" ? <>Free · average card value {money(packSellAvg("free"))}</> : <>Price {money(packPrice(oddsFocus))} · average card value {money(packSellAvg(oddsFocus))} ({Math.round((packSellAvg(oddsFocus) / packPrice(oddsFocus)) * 100)}% of price)</>}</div>
               <div style={{ fontSize: 12, marginTop: 8, opacity: 0.75 }}>{isRebirthPack(oddsFocus) ? (() => {
                 const dyn = Math.min(10, dynastyTier(rebirth));
                 const pool = poolOf(oddsFocus);
                 const values = pool.map((pl) => sellVal({ uid: "odds", playerId: pl.id, rarity: "base", packId: oddsFocus, seq: 0, dyn }));
-                const ones = pool.map((pl) => { const c: Card = { uid: "odds", playerId: pl.id, rarity: "super", packId: oddsFocus, seq: 0, dyn }; return c; });
+                const ones = pool.map((pl) => { const c: Card = { uid: "odds", playerId: pl.id, rarity: "black", packId: oddsFocus, seq: 0, dyn }; return c; });
                 const oneVals = ones.map((c) => sellVal(c));
-                return "Chance per pack. Each pack draws from the Dynasty player pool. The cheapest Base card is worth " + money(Math.min(...values)) + ". 1/1s are worth " + money(Math.min(...oneVals)) + " to " + money(Math.max(...oneVals)) + ". Values are what the cards sell for now, including any active Coin Boost. Cards pulled before version 2.64.00 keep their previous pricing.";
-              })() : oddsFocus === "free" ? "Chance per pack. The Free Pack can pull any card obtainable in Standard, Rising Stars, Stars, Legends, and the current Season pack, including inserts, green Player of the Week cards, the 3 ★ POTW chase 1/1s, and this season's 3 ★ chase 1/1s. It cannot pull Boom or Bust cards. Mostly Base and Silver. Rookie Phenoms are a 0.01% sliver here (they mainly drop in Rising Stars). Card values match the source pack. Owned chase 1/1s cannot be pulled again." : <>Chance per pack. The cheapest card in this pack is worth {money(Math.min(...poolOf(oddsFocus).map((p) => previewSell(p, oddsFocus === "potw" ? "silver" : "base", oddsFocus))))}{oddsFocus === "potw" ? "." : " and every 1/1 is worth at least " + money(Math.min(...poolOf(oddsFocus).concat(chaseDraw(oddsFocus)).map((p) => previewSell(p, "super", oddsFocus)))) + "."} Card values swing widely: most pulls are worth less than the pack, and a rare hit is worth far more. {oddsFocus === "standard" ? "The Standard pack draws from every player in the set. Green Player of the Week cards drop here at " + formatPct(packTenths("standard", "potw") / 10) + ". The rarity list above shows this pack's chances." : oddsFocus === "potw" ? "Silver cards come from every player in the set; Player of the Week cards come from this season's weekly award winners. A small share of pulls are 1/1s. Player of the Week cards drop at " + formatPct(packTenths("potw", "potw") / 10) + ", and some of those 1/1s are one of this pack's 3 ★ chase 1/1s." : oddsFocus === "boom" ? "Boom or Bust draws from every player in the set. Base is the Bust, worth only a few coins. An Autograph or 1/1 is the Boom: every Auto is worth at least " + money(Math.min(...poolOf("boom").map((p) => previewSell(p, "auto", "boom")))) + " and every 1/1 at least " + money(Math.min(...poolOf("boom").concat(chaseDraw("boom")).map((p) => previewSell(p, "super", "boom")))) + ". A 1/1 here can also be one of the " + CHASE_IDS.size + " chase 1/1s. Green Player of the Week cards drop here at " + formatPct(packTenths("boom", "potw") / 10) + "." : oddsFocus === "season" ? "The Season pack draws from this season's themed player list. Base cards drop at " + formatPct(packTenths("season", "base") / 10) + ". Its three seasonal ★ chase 1/1s are unique to this season and cannot be pulled after the season changes (cards you already pulled stay in your binder). Green Player of the Week cards drop here at " + formatPct(packTenths("season", "potw") / 10) + "." : "Each pack draws only from its own player pool, never shared with the other packs, except Rookie Phenoms, which are always the top young Rising Stars players. Rising Stars has a " + formatPct(packTenths("rookie", "phenom") / 10) + " shot at a Rookie Phenom; this pack has a " + formatPct(packTenths(oddsFocus, "phenom") / 10) + " shot. The Stars pack has a " + formatPct(packTenths("stars", "kings") / 10) + " shot at Gridiron Kings and a " + formatPct(packTenths("stars", "walls") / 10) + " shot at Defensive Walls. Green Player of the Week cards drop here at " + formatPct(packTenths(oddsFocus, "potw") / 10) + "."}</>}</div>
+                return "Chance per pack. Each pack draws from the Dynasty player pool. The cheapest Base card is worth " + money(Math.min(...values)) + ". Black Gold /10 cards are worth " + money(Math.min(...oneVals)) + " to " + money(Math.max(...oneVals)) + ". Values are what the cards sell for now, including any active Coin Boost. Cards pulled before version 2.64.00 keep their previous pricing.";
+              })() : oddsFocus === "free" ? "Chance per pack. The Free Pack can pull any card obtainable in Standard, Rising Stars, Stars, Legends, and the current Season pack, including inserts, green Player of the Week cards, the 3 ★ POTW chase 1/1s, and this season's 3 ★ chase 1/1s. It cannot pull Boom or Bust cards. Mostly Base and Silver. Rookie Phenoms are a 0.01% sliver here (they mainly drop in Rising Stars). Card values match the source pack. Owned chase 1/1s cannot be pulled again." : <>Chance per pack. The cheapest card in this pack is worth {money(Math.min(...poolOf(oddsFocus).map((p) => previewSell(p, oddsFocus === "potw" ? "silver" : "base", oddsFocus))))}{oddsFocus === "potw" ? "." : " and every Black Gold /10 is worth at least " + money(Math.min(...poolOf(oddsFocus).map((p) => previewSell(p, "black", oddsFocus)))) + "."} Card values swing widely: most pulls are worth less than the pack, and a rare hit is worth far more. {oddsFocus === "standard" ? "The Standard pack draws from every player in the set. Green Player of the Week cards drop here at " + formatPct(packTenths("standard", "potw") / 10) + ". The rarity list above shows this pack's chances." : oddsFocus === "potw" ? "Silver cards come from every player in the set; Player of the Week cards come from this season's weekly award winners. A small share of pulls are ★ Chase 1/1s. Player of the Week cards drop at " + formatPct(packTenths("potw", "potw") / 10) + "." : oddsFocus === "boom" ? "Boom or Bust draws from every player in the set. Base is the Bust, worth only a few coins. An Autograph or ★ Chase 1/1 is the Boom: every Auto is worth at least " + money(Math.min(...poolOf("boom").map((p) => previewSell(p, "auto", "boom")))) + ". Green Player of the Week cards drop here at " + formatPct(packTenths("boom", "potw") / 10) + "." : oddsFocus === "season" ? "The Season pack draws from this season's themed player list. Base cards drop at " + formatPct(packTenths("season", "base") / 10) + ". Its three seasonal ★ chase 1/1s are unique to this season and cannot be pulled after the season changes (cards you already pulled stay in your binder). Green Player of the Week cards drop here at " + formatPct(packTenths("season", "potw") / 10) + "." : "Each pack draws only from its own player pool, never shared with the other packs, except Rookie Phenoms, which are always the top young Rising Stars players. Rising Stars has a " + formatPct(packTenths("rookie", "phenom") / 10) + " shot at a Rookie Phenom; this pack has a " + formatPct(packTenths(oddsFocus, "phenom") / 10) + " shot. The Stars pack has a " + formatPct(packTenths("stars", "kings") / 10) + " shot at Gridiron Kings and a " + formatPct(packTenths("stars", "walls") / 10) + " shot at Defensive Walls. Green Player of the Week cards drop here at " + formatPct(packTenths(oddsFocus, "potw") / 10) + "."}</>}</div>
             </div>
           ) : null}
         </div>
@@ -6680,7 +6728,7 @@ export default function GridironLegends() {
             <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}><Button label={confirmRebirth ? "Confirm Rebirth → " + nextRebirth + " · pay " + money(rebirthCost) + ", keep leftover (min " + money(START_BAL) + "), cards kept" : "Rebirth · " + money(rebirthCost)} variant="primary" onClick={doRebirth} disabled={opening || !canRebirth} />{confirmRebirth ? <Button label="Cancel" onClick={() => setConfirmRebirth(false)} /> : null}{!canRebirth ? <span style={{ fontSize: 12, opacity: 0.75 }}>Need {money(rebirthShort)} coins</span> : null}</div>
             {(() => {
               const nx = nextRebirth;
-              const dyn = (n: number): string => n < 1 ? "Locked (unlocks at Rebirth 1)" : "Tier " + dynastyTier(n) + " · " + dynastyMinOvr(n) + "+ overall " + dynastyPoolName(n) + " · 1/1 odds " + formatPct(dynastyTenths(n).super / 10);
+              const dyn = (n: number): string => n < 1 ? "Locked (unlocks at Rebirth 1)" : "Tier " + dynastyTier(n) + " · " + dynastyMinOvr(n) + "+ overall " + dynastyPoolName(n) + " · ★ chase odds " + formatPct(dynastyTenths(n).super / 10);
               const rows: [string, string, string][] = [
                 ["Free Pack cooldown", cooldownText(freeCooldownMs(rebirth)), cooldownText(freeCooldownMs(nx))],
                 ["Season Packs per day", String(SEASON_DAILY_LIMIT + rebirthSeasonBonus(rebirth)), String(SEASON_DAILY_LIMIT + rebirthSeasonBonus(nx))],
@@ -6831,7 +6879,7 @@ export default function GridironLegends() {
               return (
                 <div id="gl-card-upgrades" data-gl-ascension-highlight={ascensionHi ? "1" : undefined} style={{ margin: "10px 0 14px", padding: "10px 12px", borderRadius: 12, background: "rgba(246,209,96,0.07)", border: "1px solid rgba(246,209,96,0.38)", scrollMarginTop: 12 }}>
                   <div style={{ fontSize: 13, fontWeight: 800, color: "#ffe27a" }}>⬆️ Ascension ({ready.length} ready)</div>
-                  <div style={{ fontSize: 11, opacity: 0.85, marginTop: 2 }}>Combine copies of the same player and rarity from the same pack: 2× Base → 1× Silver, 2× Silver → 1× Holo/Prizm, 2× Holo/Prizm → 1× Gold, 2× Gold → 1× Mosaic, 2× Mosaic → 1× Autograph, 2× Autograph → 1× Patch Auto, 2× Patch Auto → 1× Black Gold /10, 2× Black Gold /10 → 1× 1/1 Superfractal. Use the Ascend button under a card with duplicates or in the list below. 1/1 Superfractal is the highest Ascension rarity, and you can only have one per player. Chase cards, 1/1s and special inserts can't ascend. If the ascended card would be worth more than the copies used, you pay a fee.</div>
+                  <div style={{ fontSize: 11, opacity: 0.85, marginTop: 2 }}>Combine copies of the same player and rarity from the same pack: 2× Base → 1× Silver, 2× Silver → 1× Holo/Prizm, 2× Holo/Prizm → 1× Gold, 2× Gold → 1× Mosaic, 2× Mosaic → 1× Autograph, 2× Autograph → 1× Patch Auto, 2× Patch Auto → 1× Black Gold /10. Use the Ascend button under a card with duplicates or in the list below. Black Gold /10 is the highest Ascension rarity. Chase cards, legacy cards and special inserts can't ascend. If the ascended card would be worth more than the copies used, you pay a fee.</div>
                   {ready.length > 0 ? (
                     <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
                       {ready.slice(0, 8).map((u) => {
@@ -6863,7 +6911,7 @@ export default function GridironLegends() {
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 12, alignItems: "flex-end" }}>
               <Input label="Search" value={query} onChange={setQuery} placeholder="Player name" />
               <Select label="Team" options={[{ value: "ALL", label: "All teams" }, ...TEAMS.map((t) => ({ value: t.abbr, label: t.name }))]} value={TEAMS.some((t) => t.abbr === teamFilter) || teamFilter === "ALL" ? teamFilter : "ALL"} onChange={(v: string) => setTeamFilter(parseTeamFilter(v))} />
-              <Select label="Rarity" options={[{ value: "ALL", label: "All rarities" }, ...RARITIES.map((r) => ({ value: r.id, label: r.name }))]} value={isRarity(rarityFilter) || rarityFilter === "ALL" ? rarityFilter : "ALL"} onChange={(v: string) => setRarityFilter(parseRarityFilter(v))} />
+              <Select label="Rarity" options={[{ value: "ALL", label: "All rarities" }, ...RARITIES.filter((r) => r.id !== "super" || collection.some((c) => c.rarity === "super")).map((r) => ({ value: r.id, label: r.id === "super" ? (collection.some((c) => c.rarity === "super" && !isChaseCard(c)) ? (collection.some((c) => isChaseCard(c)) ? "★ Chase 1/1 and legacy cards" : "Legacy cards") : "★ Chase 1/1") : r.name }))]} value={isRarity(rarityFilter) || rarityFilter === "ALL" ? rarityFilter : "ALL"} onChange={(v: string) => setRarityFilter(parseRarityFilter(v))} />
               <Select label="Pack" options={packOptions} value={packOptions.some((o) => o.value === packFilter) ? packFilter : "ALL"} onChange={(v: string) => setPackFilter(parsePackFilter(v))} />
               <Select label="Sort" options={[{ value: "valueHi", label: "Value: high to low" }, { value: "valueLo", label: "Value: low to high" }, { value: "rarity", label: "Rarity" }, { value: "rating", label: "Rating" }, { value: "newest", label: "Newest" }, { value: "name", label: "Name" }, { value: "team", label: "Team" }, { value: "pos", label: "Position" }, { value: "pack", label: "Pack" }, { value: "count", label: "Most duplicates" }]} value={sortKey} onChange={setSortKey} />
               <Button label={sortAsc ? "Ascending" : "Descending"} onClick={() => setSortAsc((v) => !v)} />
@@ -6895,7 +6943,7 @@ export default function GridironLegends() {
       ) : null}
       {(tab === "trade") ? (
       <Section heading="Trade with the Collector">
-        <Text>Swap duplicate cards for players you need. Most offers are matched to current market prices. 1/1s and chase cards can't be traded.</Text>
+        <Text>Swap duplicate cards for players you need. Most offers are matched to current market prices. Chase cards and legacy cards can't be traded.</Text>
         <Text>Duplicates lists every tradeable card you own more than once in Collection: the same card and rarity, from any pack. The Collector picks 2 to 4 players each day for possible Good deals. Your other duplicates can still be traded for regular offers.</Text>
         <Text>Based on recent price trends, the Collector pays more for players projected to go up: some of today's players get <b>Good deal</b> offers worth more than the card you trade, from a little more to as much as double. You can make one Good deal trade per day.</Text>
         <div className="gl-ach-slide" role="tablist" aria-label="Trade card filter">
@@ -6903,7 +6951,7 @@ export default function GridironLegends() {
           <button type="button" role="tab" aria-selected={tradeMode === "all"} className="gl-ach-btn" onClick={() => { setTradeMode("all"); setConfirmLastTrade(""); }}>All tradeable</button>
         </div>
         {tradeMode === "dup" ? <div data-gl-trade-upgrade="1" style={{ margin: "10px 0", padding: "10px 12px", borderRadius: 12, background: "rgba(246,209,96,0.07)", border: "1px solid rgba(246,209,96,0.38)", fontSize: 12, lineHeight: 1.5 }}>
-          <div>You can also use Ascension to combine duplicates: 2× Base → Silver, 2× Silver → Holo/Prizm, 2× Holo/Prizm → Gold, 2× Gold → Mosaic, 2× Mosaic → Autograph, 2× Autograph → Patch Auto, 2× Patch Auto → Black Gold /10, 2× Black Gold /10 → 1/1 Superfractal, using the same player from the same pack.</div>
+          <div>You can also use Ascension to combine duplicates: 2× Base → Silver, 2× Silver → Holo/Prizm, 2× Holo/Prizm → Gold, 2× Gold → Mosaic, 2× Mosaic → Autograph, 2× Autograph → Patch Auto, 2× Patch Auto → Black Gold /10, using the same player from the same pack.</div>
           <div style={{ marginTop: 6 }}><Button label="Go to Ascension" onClick={goToAscension} /></div>
         </div> : null}
         {(() => {
