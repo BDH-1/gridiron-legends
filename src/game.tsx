@@ -3620,7 +3620,7 @@ export default function GridironLegends() {
   const [teamFilter, setTeamFilter] = useState(() => readFilters().team);
   const [rarityFilter, setRarityFilter] = useState(() => readFilters().rarity);
   const [packFilter, setPackFilter] = useState(() => readFilters().pack);
-  const [sortKey, setSortKey] = useState("rarity");
+  const [sortKey, setSortKey] = useState("valueHi");
   const [sortAsc, setSortAsc] = useState(false);
   const [query, setQuery] = useState(() => readFilters().query);
   const [busy, setBusy] = useState(false);
