@@ -49,7 +49,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.84.00"; // visible version label
+const VERSION = "2.85.00"; // visible version label
 const YEAR = "2027";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -1189,7 +1189,7 @@ const exactChanceRaw = (c: Card): number => {
   if (c.rarity !== "super") return rarityPct(c) * regShare();
   return rarityPct(c) * (chaseDraw(c.packId).length > 0 ? 1 - chaseShareOf(c.packId) : 1) * regShare();
 };
-const potwOddsText = (id: PackId): string => {
+const potwOddsText = (id: PackId, showPotwChase = true): string => {
   const green = formatPct(packTenths(id, "potw") / 10);
   const eligible = eligiblePotwPlayers(id);
   const main = id === "legends"
@@ -1201,6 +1201,7 @@ const potwOddsText = (id: PackId): string => {
   const potw = list.filter((p) => POTW_CHASE_IDS.has(p.id));
   const share = potw.length / Math.max(1, list.length);
   const commonNote = id !== "free" ? " Player draws are spread across different card values. Lower-value players are more common in some packs, and every player can still be pulled. Each pack is drawn independently, with no pity timer or guaranteed hit. When opening several packs at once, the first chase card uses normal odds; after a chase card drops, further chase rolls in that same opening use 2% of normal chase odds." : " Each pack is drawn independently.";
+  if (!showPotwChase) return main + commonNote;
   return main + commonNote + " POTW chase 1/1s, at normal chase odds: " + potw.map((p) => p.name).join(", ") + " (" + formatPct(chaseSlotPct(id) * share) + " per pack when all chases are unpulled).";
 };
 const chanceText = (c: Card): string => RB[c.rarity].short + " · " + formatPct(rarityPct(c)) + " · this card " + formatPct(exactChance(c)) + (isChaseCard(c) ? " · ★ chase" : "") + (isBust(c) ? " · bust" : "");
@@ -4755,7 +4756,7 @@ function PackArt(p: { tearing: boolean; packId: PackId; charged: boolean; disabl
 function ChaseRow(p: { packId: PackId; supers: string[]; season?: SeasonId }): ReactNode {
   if (p.packId === "free") return null;
   const baseList = p.packId === "season" ? SEASON_CHASE[p.season ?? seasonOf()] : isRebirthPack(p.packId) ? RB_CHASE : p.packId === "boom" ? [] : chaseOf(p.packId);
-  const list = p.packId === "boom" ? baseList : addPotwChases(p.packId, baseList);
+  const list = baseList.filter((pl) => !POTW_CHASE_IDS.has(pl.id));
   if (list.length === 0) return null;
   const title = p.packId === "season" ? "Season Pack · " + SEASON_THEME[p.season ?? seasonOf()].name : isRebirthPack(p.packId) ? "Dynasty Pack" : packOf(p.packId).name;
   return (
@@ -6582,7 +6583,7 @@ export default function GridironLegends() {
                 <div style={{ color: "#ffe27a" }}>At Rebirth {rebirth + 1}: Tier {dynastyTier(rebirth + 1)} · {dynastyMinOvr(rebirth + 1)}+ overall ({dynastyPoolName(rebirth + 1)}) · ★ chase odds {formatPct(chaseSlotPct(DYNASTY_ID))} → {formatPct((dynastyTenths(rebirth + 1).super / 10) * chaseShareOf(DYNASTY_ID, rebirth + 1))}</div>
               </div> : null}
               {selected.id === "boom" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>A ★ Chase 1/1 here can be any of the {HOME_CHASE_IDS.size} ★ home chase 1/1s or an eligible POTW chase 1/1 (see the Chase Binder in Collection). Seasonal chase cards are only in the Season Pack and the Free Pack.</div> : selected.id === "season" ? <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>Active season: {SEASON_THEME[seasonOf()].name} ({SEASON_THEME[seasonOf()].range}). Changes to {SEASON_THEME[nextSeasonChange().id].name} on {formatLongDate(nextSeasonChange().at)}. This season's 3 ★ chase 1/1s can be pulled now, along with the 3 ★ POTW chase 1/1s.</div>: null}
-              <div data-gl-potw-info="1" style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>{potwOddsText(selected.id)}</div>
+              <div data-gl-potw-info="1" style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>{potwOddsText(selected.id, false)}</div>
             </div>
           ) : <div style={{ marginTop: 12, fontSize: 13, opacity: 0.8 }}>Tap a pack to select it.</div>}
           {oddsPack ? (
@@ -6600,7 +6601,7 @@ export default function GridironLegends() {
                 <span style={{ fontWeight: 700 }}>{chaseSlotPct(oddsFocus) === 0 ? (isRebirthPack(oddsFocus) && currentRebirth() < 3 ? "Unlocks at Rebirth 3" : "None") : Number(chaseSlotPct(oddsFocus).toFixed(4)).toString() + "%"}</span>
               </div>
               <div data-gl-chase-values="1" style={{ marginTop: 8, fontSize: 12, lineHeight: 1.45 }}>{oddsFocus === "free" ? "" : "★ Chase 1/1s can be pulled while any remain unpulled. "}Current-player chase 1/1s are worth 7,000–20,000 coins; Legends chase 1/1s are worth 20,000–75,000. Values rise or fall with each player's weekly market change, within those limits.</div>
-              <div data-gl-potw-odds="1" style={{ marginTop: 8, fontSize: 12, lineHeight: 1.45 }}>{potwOddsText(oddsFocus)}</div>
+              <div data-gl-potw-odds="1" style={{ marginTop: 8, fontSize: 12, lineHeight: 1.45 }}>{potwOddsText(oddsFocus, false)}</div>
               <div style={{ marginTop: 8, fontSize: 13, fontWeight: 700 }}>{oddsFocus === "free" ? <>Free · average card value {money(packSellAvg("free"))}</> : <>Price {money(packPrice(oddsFocus))} · average card value {money(packSellAvg(oddsFocus))} ({Math.round((packSellAvg(oddsFocus) / packPrice(oddsFocus)) * 100)}% of price)</>}</div>
               <div style={{ fontSize: 12, marginTop: 8, opacity: 0.75 }}>{isRebirthPack(oddsFocus) ? (() => {
                 const dyn = Math.min(10, dynastyTier(rebirth));
