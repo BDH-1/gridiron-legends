@@ -4867,7 +4867,7 @@ export default function GridironLegends() {
                   <span style={{ fontWeight: 700 }}>{formatPct(r.id === "rauto" ? (packTenths(oddsFocus, "auto") / 10) * rookieAutoShareOf(oddsFocus) : r.id === "auto" ? (packTenths(oddsFocus, "auto") / 10) * (1 - rookieAutoShareOf(oddsFocus)) : packTenths(oddsFocus, r.id) / 10)}</span>
                 </div>
               ))}
-              {packTenths(oddsFocus, "auto") > 0 && rookieAutoShareOf(oddsFocus) > 0 ? <div style={{ fontSize: 11, opacity: 0.75, marginTop: 4 }}>Rookie Auto replaces {Math.round(rookieAutoRate(oddsFocus) * 100)}% of Autograph pulls when the player is a 2026 rookie. Black Gold /10 cards are numbered 01/10 to 10/10.{oddsFocus === "free" ? " Downtown inserts don't drop in the Free Pack." : ""}</div> : null}
+              {packTenths(oddsFocus, "auto") > 0 && rookieAutoShareOf(oddsFocus) > 0 ? <div style={{ fontSize: 11, opacity: 0.75, marginTop: 4 }}>Rookie Auto replaces {Math.round(rookieAutoRate(oddsFocus) * 100)}% of Autograph pulls when the player is a 2026 rookie. Black Gold /10 cards are numbered 01/10 to 10/10.</div> : null}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "5px 0", borderTop: "1px solid rgba(0,0,0,0.08)", fontSize: 13 }}>
                 <span style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ width: 12, height: 12, borderRadius: 3, background: RAINBOW }} />★ Chase 1/1</span>
                 <span style={{ fontWeight: 700 }}>{chaseSlotPct(oddsFocus) === 0 ? (isRebirthPack(oddsFocus) && currentRebirth() < 3 ? "Unlocks at Rebirth 3" : "None") : formatPct(chaseSlotPct(oddsFocus))}</span>
