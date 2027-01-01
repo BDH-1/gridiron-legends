@@ -49,7 +49,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.82.00"; // visible version label
+const VERSION = "2.83.00"; // visible version label
 const YEAR = "2027";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -290,7 +290,21 @@ const rebirthStipend = (level: number): number => Math.min(10000, 500 * Math.max
 interface RebirthBundle { coins: number; luck: number; chase: number; coin: number; skip: number }
 // Immediate bundle granted when you reach Rebirth `level`.
 const rebirthBundle = (level: number): RebirthBundle => ({ coins: rebirthStipend(level), luck: 8, chase: level >= 3 ? 8 : 0, coin: 10, skip: 1 });
-const bundleText = (b: RebirthBundle): string => [money(b.coins) + " coins", b.luck + " Luck Boost packs", b.chase ? b.chase + " Chase Boost packs" : "", b.coin + " Coin Boost sells", b.skip + " Cooldown Skip"].filter(Boolean).join(", ");
+// Combined unlocks and bundles for every level reached by one Rebirth action.
+const rebirthUnlocksBetween = (from: number, to: number): PackId[] => {
+  const out: PackId[] = [];
+  for (let n = from + 1; n <= to; n++) for (const id of unlocksAt(n)) if (!out.includes(id)) out.push(id);
+  return out;
+};
+const rebirthBundleBetween = (from: number, to: number): RebirthBundle => {
+  const out: RebirthBundle = { coins: 0, luck: 0, chase: 0, coin: 0, skip: 0 };
+  for (let n = from + 1; n <= to; n++) {
+    const b = rebirthBundle(n);
+    out.coins += b.coins; out.luck += b.luck; out.chase += b.chase; out.coin += b.coin; out.skip += b.skip;
+  }
+  return out;
+};
+const bundleText = (b: RebirthBundle): string => [money(b.coins) + " coins", b.luck + " Luck Boost packs", b.chase ? b.chase + " Chase Boost packs" : "", b.coin + " Coin Boost sells", b.skip + (b.skip === 1 ? " Cooldown Skip" : " Cooldown Skips")].filter(Boolean).join(", ");
 const packPrice = (id: PackId): number => (isRebirthPack(id) ? dynastyPrice() : PB[id].price);
 const cooldownText = (ms: number): string => { const sec = Math.round(ms / 1000); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); };
 const chaseSlotPct = (id: PackId): number => {
@@ -1048,6 +1062,18 @@ function addPotwChases(id: PackId, base: Player[]): Player[] {
 }
 const chaseDraw = (id: PackId): Player[] => addPotwChases(id, baseChaseDraw(id));
 const isRebirthChaseCard = (c: Card): boolean => c.rarity === "super" && (RB_CHASE_IDS.has(c.playerId) || LEGACY_RB_CHASE_IDS.has(c.playerId)) && (isRebirthPack(c.packId) || (c.via != null && isRebirthPack(c.via)));
+// 2.83.00: owning every current Rebirth chase card advances two levels.
+// Dynasty tiers top out at 10; normal single Rebirths beyond 10 remain available.
+const DOUBLE_REBIRTH_MAX = 10;
+function ownedRebirthChaseCount(cards: readonly Card[]): number {
+  const owned = new Set(cards.filter((c) => isRebirthChaseCard(c) && RB_CHASE_IDS.has(c.playerId)).map((c) => c.playerId));
+  return RB_CHASE.filter((p) => owned.has(p.id)).length;
+}
+function nextRebirthLevel(level: number, cards: readonly Card[]): number {
+  const full = RB_CHASE.length > 0 && ownedRebirthChaseCount(cards) === RB_CHASE.length;
+  if (!full || level >= DOUBLE_REBIRTH_MAX) return level + 1;
+  return Math.min(DOUBLE_REBIRTH_MAX, level + 2);
+}
 function otherFixedChase(id: string): boolean {
   return HOME_CHASE_IDS.has(id) || LEGACY_HOME_CHASE_IDS.has(id) || SEASON_CHASE_IDS.has(id) || RB_CHASE_IDS.has(id) || LEGACY_RB_CHASE_IDS.has(id);
 }
@@ -5142,6 +5168,7 @@ export default function GridironLegends() {
   const [tradeSeed, setTradeSeed] = useState(0);
   const [confirmLastTrade, setConfirmLastTrade] = useState("");
   const [confirmRebirth, setConfirmRebirth] = useState(false);
+  const confirmRebirthTarget = useRef(0);
   const [locked, setLocked] = useState(boot.locked);
   const [savedAt, setSavedAt] = useState<{ t: number; manual: boolean } | null>(null);
   const [backupCode, setBackupCode] = useState("");
@@ -6114,17 +6141,27 @@ export default function GridironLegends() {
   const rebirthCost = rebirthReq(rebirth);
   const canRebirth = balance >= rebirthCost;
   const rebirthShort = Math.max(0, rebirthCost - balance);
+  const nextRebirth = nextRebirthLevel(rebirth, collection);
+  const nextRebirthUnlocks = rebirthUnlocksBetween(rebirth, nextRebirth);
+  const nextRebirthBundle = rebirthBundleBetween(rebirth, nextRebirth);
   const doRebirth = (): void => {
     if (opening || busyRef.current) return;
-    if (!canRebirth) { setNotice("Rebirth costs " + money(rebirthCost) + ". You have " + money(balance) + " — need " + money(rebirthShort) + " more."); return; }
-    if (!confirmRebirth) { setConfirmRebirth(true); return; }
-    const next = rebirth + 1;
-    const gained = unlocksAt(next);
+    const current = latestRef.current;
+    if (current.rebirth !== rebirth) { setConfirmRebirth(false); return; }
+    if (!canRebirth || current.balance < rebirthCost) { setConfirmRebirth(false); setNotice("Rebirth costs " + money(rebirthCost) + ". You have " + money(current.balance) + " — need " + money(Math.max(0, rebirthCost - current.balance)) + " more."); return; }
+    const next = nextRebirthLevel(current.rebirth, current.collection.filter((c) => collection.some((x) => x.uid === c.uid)));
+    if (!confirmRebirth) { confirmRebirthTarget.current = next; setConfirmRebirth(true); return; }
+    if (confirmRebirthTarget.current !== next) {
+      confirmRebirthTarget.current = next;
+      setNotice("Your Rebirth chase cards changed. Please confirm Rebirth " + next + ".");
+      return;
+    }
+    const gained = rebirthUnlocksBetween(rebirth, next);
     const chaseNow = unlockedRebirthChases(next).filter((p) => !unlockedRebirthChases(rebirth).some((q) => q.id === p.id));
     // 2.59.00: immediate Rebirth bundle, stacked on top of any boosts you already have.
-    const bundle = rebirthBundle(next);
-    const nextBal = Math.max(START_BAL, latestRef.current.balance - rebirthCost) + bundle.coins;
-    const b0 = latestRef.current.boosts;
+    const bundle = rebirthBundleBetween(rebirth, next);
+    const nextBal = Math.max(START_BAL, current.balance - rebirthCost) + bundle.coins;
+    const b0 = current.boosts;
     const nextBoosts: Boosts = { ...b0, luckPacks: b0.luckPacks + bundle.luck, chasePacks: b0.chasePacks + bundle.chase, coinSells: b0.coinSells + bundle.coin, freeSkips: b0.freeSkips + bundle.skip };
     setConfirmRebirth(false);
     setRebirth(next);
@@ -6157,7 +6194,7 @@ export default function GridironLegends() {
     setBalance((b) => b + coins);
     const items: AppToast[] = fresh.map((d, i) => ({ text: "🏆 " + d.name + " +" + d.reward, token: Date.now() + i + Math.random(), tab: "achievements", target: "ach-" + d.id }));
     window.setTimeout(() => { setToastQ((q) => q.concat(items)) }, 700);
-  }, [collection, openedCounts, meta, revealPending]);
+  }, [collection, openedCounts, meta, revealPending, rebirth]);
   useEffect(() => {
     if (!toast) return;
     // Queued toasts show one after another, a little faster when more are waiting.
@@ -6639,10 +6676,10 @@ export default function GridironLegends() {
       <Section heading="Rebirth">
           <div data-gl-rebirth="1" style={{ marginTop: 0, padding: "10px 12px", borderRadius: 12, background: "rgba(40,16,70,0.45)", border: "1px solid rgba(226,200,255,0.4)", fontSize: 13, lineHeight: 1.4 }}>
             <div style={{ fontWeight: 800 }}>Rebirth {rebirth}</div>
-            <div style={{ opacity: 0.85, marginTop: 3 }}>Rebirth costs {money(rebirthCost)} from your balance. You keep any coins left over, and never drop below {money(START_BAL)}. All cards stay in your binder. {unlocksAt(rebirth + 1).length ? "Unlocks: " + unlocksAt(rebirth + 1).map((id) => PB[id].name.replace(" Pack", "")).join(", ") + "." : "More Rebirths keep improving your perks and the Dynasty Pack."}</div>
-            <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}><Button label={confirmRebirth ? "Confirm Rebirth · pay " + money(rebirthCost) + ", keep leftover (min " + money(START_BAL) + "), cards kept" : "Rebirth · " + money(rebirthCost)} variant="primary" onClick={doRebirth} disabled={opening || !canRebirth} />{confirmRebirth ? <Button label="Cancel" onClick={() => setConfirmRebirth(false)} /> : null}{!canRebirth ? <span style={{ fontSize: 12, opacity: 0.75 }}>Need {money(rebirthShort)} coins</span> : null}</div>
+            <div style={{ opacity: 0.85, marginTop: 3 }}>Rebirth costs {money(rebirthCost)} from your balance. You keep any coins left over, and never drop below {money(START_BAL)}. All cards stay in your binder. {nextRebirthUnlocks.length ? "Unlocks: " + nextRebirthUnlocks.map((id) => PB[id].name.replace(" Pack", "")).join(", ") + "." : "More Rebirths keep improving your perks and the Dynasty Pack."}{rebirth < DOUBLE_REBIRTH_MAX ? (ownedRebirthChaseCount(collection) === RB_CHASE.length ? (nextRebirth === rebirth + 2 ? " Own all Rebirth chase cards: this rebirth jumps +2." : " Own all Rebirth chase cards: this rebirth goes +1 to Rebirth 10, the highest Dynasty tier.") : " Own all Rebirth chase cards to jump +2 (" + ownedRebirthChaseCount(collection) + "/" + RB_CHASE.length + " owned).") : ""}</div>
+            <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}><Button label={confirmRebirth ? "Confirm Rebirth → " + nextRebirth + " · pay " + money(rebirthCost) + ", keep leftover (min " + money(START_BAL) + "), cards kept" : "Rebirth · " + money(rebirthCost)} variant="primary" onClick={doRebirth} disabled={opening || !canRebirth} />{confirmRebirth ? <Button label="Cancel" onClick={() => setConfirmRebirth(false)} /> : null}{!canRebirth ? <span style={{ fontSize: 12, opacity: 0.75 }}>Need {money(rebirthShort)} coins</span> : null}</div>
             {(() => {
-              const nx = rebirth + 1;
+              const nx = nextRebirth;
               const dyn = (n: number): string => n < 1 ? "Locked (unlocks at Rebirth 1)" : "Tier " + dynastyTier(n) + " · " + dynastyMinOvr(n) + "+ overall " + dynastyPoolName(n) + " · 1/1 odds " + formatPct(dynastyTenths(n).super / 10);
               const rows: [string, string, string][] = [
                 ["Free Pack cooldown", cooldownText(freeCooldownMs(rebirth)), cooldownText(freeCooldownMs(nx))],
@@ -6663,7 +6700,7 @@ export default function GridironLegends() {
                       <div key={a + "c"} style={{ ...cell, color: "#ffe27a" }}>{c}</div>,
                     ])}
                   </div>
-                  <div style={{ marginTop: 8, fontSize: 12 }}><b style={{ color: "#ffe27a" }}>🎁 Rebirth {nx} bundle:</b> {bundleText(rebirthBundle(nx))}. Boosts stack on top of any you already have.</div>
+                  <div style={{ marginTop: 8, fontSize: 12 }}><b style={{ color: "#ffe27a" }}>🎁 Rebirth {nx === rebirth + 2 ? (rebirth + 1) + " + " + nx : nx} bundle{nx === rebirth + 2 ? "s" : ""}:</b> {bundleText(nextRebirthBundle)}. Boosts stack on top of any you already have.</div>
                   <div style={{ marginTop: 4, fontSize: 11, opacity: 0.75 }}>Perks are permanent and grow with every Rebirth. The Free Pack cooldown stops at 2:00, and the Dynasty Pack reaches its best odds at Rebirth 10.</div>
                 </div>
               );
@@ -7079,4 +7116,4 @@ export default function GridironLegends() {
     </Page>
   );
 }
-export { applyPotwData, markSavedCard, isPotwChaseCard, encodeBackup, decodeBackup, loadSave, compactOf, defaultSave, PLAYERS, PBYID, evOf, valueOf, seasonOf, SEASON_ROSTER, SEASON_CHASE, SEASON_PRICE, packOf, PACKS, PIDS, VERSION, POTW_PLAYERS, POTW_CHASE, parsePackFilter, asPackId, FREE_TENTHS, SEASON_TENTHS, FREE_PACK, RARITIES, drawCard, isChaseCard, originPack, CHASE_IDS, chaseOf, CHASE_SHARE, FREE_COOLDOWN, FREE_AT_KEY, lastFreeAt, peekFreeAt, isFreeReady, armFreeClaim, consumeFreeClaim, mergeFreeMeta, resetFreeClaimForTests, persistFreeAt, setLiveRebirth, currentRebirth, inferRebirth, rebirthReq, packUnlockAt, isPackUnlocked, UNLOCK_AT, RB_CHASE, RB_CHASE_IDS, isRebirthChaseCard, SEASON_DAILY_LIMIT, SEASON_DAY_KEY, peekSeasonUsed, seasonLeftToday, armSeasonClaim, consumeSeasonClaim, mergeSeasonMeta, resetSeasonClaimForTests, persistSeasonStamp, writeSave, wipeAllProgress, clearProgressStores, forgetMemorySaves, SAVE_KEY, START_BAL, saveScore, cookieRead };
+export { nextRebirthLevel, rebirthBundleBetween, rebirthBundle, applyPotwData, markSavedCard, isPotwChaseCard, encodeBackup, decodeBackup, loadSave, compactOf, defaultSave, PLAYERS, PBYID, evOf, valueOf, seasonOf, SEASON_ROSTER, SEASON_CHASE, SEASON_PRICE, packOf, PACKS, PIDS, VERSION, POTW_PLAYERS, POTW_CHASE, parsePackFilter, asPackId, FREE_TENTHS, SEASON_TENTHS, FREE_PACK, RARITIES, drawCard, isChaseCard, originPack, CHASE_IDS, chaseOf, CHASE_SHARE, FREE_COOLDOWN, FREE_AT_KEY, lastFreeAt, peekFreeAt, isFreeReady, armFreeClaim, consumeFreeClaim, mergeFreeMeta, resetFreeClaimForTests, persistFreeAt, setLiveRebirth, currentRebirth, inferRebirth, rebirthReq, packUnlockAt, isPackUnlocked, UNLOCK_AT, RB_CHASE, RB_CHASE_IDS, isRebirthChaseCard, SEASON_DAILY_LIMIT, SEASON_DAY_KEY, peekSeasonUsed, seasonLeftToday, armSeasonClaim, consumeSeasonClaim, mergeSeasonMeta, resetSeasonClaimForTests, persistSeasonStamp, writeSave, wipeAllProgress, clearProgressStores, forgetMemorySaves, SAVE_KEY, START_BAL, saveScore, cookieRead };
