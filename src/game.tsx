@@ -47,7 +47,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.67.00"; // visible version label
+const VERSION = "2.68.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -88,33 +88,33 @@ const PIDS: PackId[] = SOURCE_PIDS.concat(["free"], RB_PIDS);
 const RAINBOW = "linear-gradient(120deg, #ff4d6d, #ffb000, #3dff8a, #3dc6ff, #c44dff, #ff4d6d)";
 
 // Boom or Bust pack odds in tenths of a percent: Base is the bust, Auto and 1/1 are the booms, plus the usual 0.4 percent POTW. Nothing else drops.
-const BOOM_TENTHS: Partial<Record<RarityId, number>> = {base: 747.9, auto: 110, potw: 4, phenom: 0.1, super: 66, holo: 30, mosaic: 20, patch: 15, black: 6, downtown: 1, rauto: 0};
+const BOOM_TENTHS: Partial<Record<RarityId, number>> = {base: 705, auto: 110, potw: 4, phenom: 0.1, super: 66, holo: 58, mosaic: 36, patch: 12, black: 6.5, downtown: 2.4, rauto: 0};
 // Free Pack odds in tenths of a percent: mostly Base and Silver, with small shots at inserts, Gold, POTW, Auto and 1/1. Rookie Phenoms are a 0.01% sliver here; they are mainly in Rising Stars.
-const FREE_TENTHS: Record<RarityId, number> = {base: 589.9, silver: 225, kings: 10, walls: 10, phenom: 0.1, gold: 63, potw: 10, auto: 13, super: 5, holo: 50, mosaic: 20, patch: 3, black: 1, downtown: 0, rauto: 0};
+const FREE_TENTHS: Record<RarityId, number> = {base: 616.8, silver: 225, kings: 10, walls: 10, phenom: 0.1, gold: 63, potw: 10, auto: 13, super: 5, holo: 30, mosaic: 14, patch: 2, black: 0.8, downtown: 0.3, rauto: 0};
 // Season pack: Base is 34%. Other tiers are the previous Stars-identical table scaled so everything still sums to 100. The 3 seasonal chase 1/1s stay a CHASE_SHARE of the 1/1 slot. Rookie Phenoms are 0.01%.
-const SEASON_TENTHS: Record<RarityId, number> = {base: 264.9, silver: 284, kings: 14, walls: 14, phenom: 0.1, gold: 191, potw: 5, auto: 82, super: 31, holo: 60, mosaic: 35, patch: 12, black: 5, downtown: 2, rauto: 0};
+const SEASON_TENTHS: Record<RarityId, number> = {base: 269.7, silver: 284, kings: 14, walls: 14, phenom: 0.1, gold: 191, potw: 5, auto: 82, super: 31, holo: 56, mosaic: 34, patch: 11, black: 6, downtown: 2.2, rauto: 0};
 // Exclusive Rebirth-tier packs (tenths of a percent, sum to 1000). Rookie Phenoms stay a 0.01% sliver.
-const RB1_TENTHS: Record<RarityId, number> = {base: 475, silver: 260.9, kings: 15, walls: 15, phenom: 0.1, gold: 91, potw: 4, auto: 24, super: 20, holo: 60, mosaic: 25, patch: 6, black: 2, downtown: 2, rauto: 0};
-const RB2_TENTHS: Record<RarityId, number> = {base: 382, silver: 278.9, kings: 18, walls: 18, phenom: 0.1, gold: 104, potw: 4, auto: 48, super: 36, holo: 65, mosaic: 30, patch: 10, black: 4, downtown: 2, rauto: 0};
-const RB3_TENTHS: Record<RarityId, number> = {base: 235, silver: 210.9, kings: 30, walls: 30, phenom: 0.1, gold: 165, potw: 4, auto: 120, super: 80, holo: 60, mosaic: 35, patch: 20, black: 8, downtown: 2, rauto: 0};
+const RB1_TENTHS: Record<RarityId, number> = {base: 449.5, silver: 260.9, kings: 15, walls: 15, phenom: 0.1, gold: 91, potw: 4, auto: 24, super: 20, holo: 60, mosaic: 38, patch: 13, black: 7, downtown: 2.6, rauto: 0};
+const RB2_TENTHS: Record<RarityId, number> = {base: 353.8, silver: 278.9, kings: 18, walls: 18, phenom: 0.1, gold: 104, potw: 4, auto: 48, super: 36, holo: 68, mosaic: 42, patch: 16, black: 9, downtown: 3.2, rauto: 0};
+const RB3_TENTHS: Record<RarityId, number> = {base: 213.4, silver: 210.9, kings: 30, walls: 30, phenom: 0.1, gold: 165, potw: 4, auto: 120, super: 80, holo: 72, mosaic: 46, patch: 19, black: 11, downtown: 3.6, rauto: 0};
 // Boom or Bust value floors: the cheapest Auto, 1/1 and POTW in this pack.
 const BOOM_FLOOR = { potw: 100, auto: 300, super: 540 };
 const VARIANT_RANK: Partial<Record<RarityId, number>> = { base: 1, silver: 2, holo: 3, kings: 4, walls: 5, phenom: 6, gold: 7, mosaic: 8, potw: 9, auto: 10, rauto: 11, patch: 12, downtown: 13, black: 14, super: 15 };
 const RARITIES: Rarity[] = ([
-  ["base", "Base", "Base", 446, 434.9, 305.9, 635.9, 0, "#c8c2b4", "#2a2a28", "transparent", "linear-gradient(180deg, #fbf8f1, #e7e1d4)"],
-  ["silver", "Silver Parallel", "Silver", 210, 196, 345, 130, 660.9, "#b8c0c8", "#1c242c", "rgba(192,206,220,0.85)", "linear-gradient(180deg, #f4f7fb, #d5dce6)"],
-  ["holo", "Holo/Prizm", "Holo", 60, 55, 70, 40, 60, "#7df9ff", "#06203a", "rgba(111,224,255,0.7)", "linear-gradient(115deg, #073b60, #30227d)"],
+  ["base", "Base", "Base", 458.8, 442.7, 249.1, 647.4, 0, "#c8c2b4", "#2a2a28", "transparent", "linear-gradient(180deg, #fbf8f1, #e7e1d4)"],
+  ["silver", "Silver Parallel", "Silver", 210, 196, 345, 130, 674.1, "#b8c0c8", "#1c242c", "rgba(192,206,220,0.85)", "linear-gradient(180deg, #f4f7fb, #d5dce6)"],
+  ["holo", "Holo/Prizm", "Holo", 52, 52, 82, 36, 42, "#7df9ff", "#06203a", "rgba(111,224,255,0.7)", "linear-gradient(115deg, #073b60, #30227d)"],
   ["kings", "Gridiron Kings", "Kings", 10, 40, 10, 10, 0, "#9a63ff", "#f3e9ff", "rgba(160,110,255,0.95)", "linear-gradient(180deg, #f1e6ff, #cdb0ff)"],
   ["walls", "Defensive Walls", "Walls", 10, 40, 10, 10, 0, "#27b6d6", "#06222b", "rgba(40,190,225,0.9)", "linear-gradient(180deg, #e2f9ff, #a9e4f2)"],
   ["phenom", "Rookie Phenoms", "Phenom", 30, 0.1, 0.1, 0.1, 0.1, "#ff7a2f", "#2e1204", "rgba(255,80,30,1)", "linear-gradient(180deg, #fff4d6, #ff7a2f 40%, #ff3b6e)"],
   ["gold", "Gold", "Gold", 122, 122, 118, 127, 0, "#e0b23a", "#3a2a08", "rgba(240,196,64,0.95)", "linear-gradient(180deg, #fff6d0, #f0d37a)"],
-  ["mosaic", "Mosaic", "Mosaic", 30, 30, 35, 25, 20, "#e83e8c", "#ffffff", "rgba(232,62,140,0.65)", "linear-gradient(150deg, #3b2368, #102d4a)"],
+  ["mosaic", "Mosaic", "Mosaic", 30, 30, 54, 18, 22, "#e83e8c", "#ffffff", "rgba(232,62,140,0.65)", "linear-gradient(150deg, #3b2368, #102d4a)"],
   ["potw", "Player of the Week", "POTW", 4, 4, 4, 4, 250, "#1fd37a", "#04281a", "rgba(40,235,130,0.95)", "linear-gradient(180deg, #eafff3, #b6f2d0)"],
   ["auto", "Autograph", "Auto", 47, 47, 58, 12, 0, "#6ee0c4", "#083028", "rgba(80,230,190,0.95)", "linear-gradient(180deg, #f3fff9, #d9f3ea)"],
   ["rauto", "Rookie Auto", "Rookie Auto", 0, 0, 0, 0, 0, "#4aa3ff", "#ffffff", "rgba(64,160,255,0.7)", "linear-gradient(145deg, #1768c9, #08245f)"],
-  ["patch", "Patch Auto", "Patch Auto", 10, 10, 12, 3, 3, "#e8c979", "#ffffff", "rgba(255,211,105,0.65)", "linear-gradient(145deg, #123f91, #061638)"],
-  ["downtown", "Downtown", "Downtown", 2, 2, 2, 1, 1, "#ff8a45", "#ffffff", "rgba(255,112,77,0.65)", "linear-gradient(160deg, #381b60, #15102d)"],
-  ["black", "Black Gold /10", "/10", 4, 4, 5, 1, 1, "#d9b45e", "#ffe7a8", "rgba(255,194,65,0.8)", "linear-gradient(180deg, #302919, #050505)"],
+  ["patch", "Patch Auto", "Patch Auto", 7, 7, 25, 3, 5, "#e8c979", "#ffffff", "rgba(255,211,105,0.65)", "linear-gradient(145deg, #123f91, #061638)"],
+  ["downtown", "Downtown", "Downtown", 1.2, 1.2, 4.8, 0.5, 0.8, "#ff8a45", "#ffffff", "rgba(255,112,77,0.65)", "linear-gradient(160deg, #381b60, #15102d)"],
+  ["black", "Black Gold /10", "/10", 3, 3, 15, 1, 2, "#d9b45e", "#ffe7a8", "rgba(255,194,65,0.8)", "linear-gradient(180deg, #302919, #050505)"],
   ["super", "1/1 Superfractal", "1/1", 15, 15, 25, 1, 4, "#d46cff", "#fbeaff", "rgba(210,120,255,1)", "linear-gradient(135deg, #3b0a4a 0%, #1a1040 35%, #0d2a3a 70%, #3a0a2a 100%)"],
 ] as [RarityId, string, string, number, number, number, number, number, string, string, string, string][]).map(([id, name, short, r, s, l, t, w, frame, ink, glow, bg], i) => ({ id, name, short, tenths: { rookie: r, stars: s, legends: l, standard: t, potw: w, boom: BOOM_TENTHS[id] ?? 0, season: SEASON_TENTHS[id] ?? 0, free: FREE_TENTHS[id] ?? 0, rb1: RB1_TENTHS[id] ?? 0, rb2: RB2_TENTHS[id] ?? 0, rb3: RB3_TENTHS[id] ?? 0 }, rank: VARIANT_RANK[id] ?? i + 1, frame, ink, glow, bg }));
 // Display / sort rank follows the 2.67.00 ladder: Base, Silver, Holo/Prizm, inserts, Gold, Mosaic, POTW, Autograph, Rookie Auto, Patch Auto, Downtown, Black Gold /10, 1/1.
@@ -187,10 +187,10 @@ const setLiveHeldRebirthChase = (ids: Iterable<string>): void => { liveHeldRebir
 // (Rebirth 5) to the old Ascension odds (Rebirth 6), then keep improving slowly up to a cap at Rebirth 10.
 type Tenths = Record<RarityId, number>;
 const DYN_KEYS: RarityId[] = ["base", "silver", "kings", "walls", "phenom", "gold", "potw", "auto", "super", "holo", "mosaic", "patch", "black", "downtown", "rauto"];
-const DYN_T1: Tenths = {base: 475, silver: 260.9, kings: 15, walls: 15, phenom: 0.1, gold: 91, potw: 4, auto: 24, super: 20, holo: 60, mosaic: 25, patch: 6, black: 2, downtown: 2, rauto: 0};
-const DYN_T5: Tenths = {base: 382, silver: 278.9, kings: 18, walls: 18, phenom: 0.1, gold: 104, potw: 4, auto: 48, super: 36, holo: 65, mosaic: 30, patch: 10, black: 4, downtown: 2, rauto: 0};
-const DYN_T6: Tenths = {base: 235, silver: 210.9, kings: 30, walls: 30, phenom: 0.1, gold: 165, potw: 4, auto: 120, super: 80, holo: 60, mosaic: 35, patch: 20, black: 8, downtown: 2, rauto: 0};
-const DYN_T10: Tenths = {base: 155, silver: 160.9, kings: 40, walls: 40, phenom: 0.1, gold: 200, potw: 4, auto: 154, super: 110, holo: 60, mosaic: 40, patch: 24, black: 10, downtown: 2, rauto: 0};
+const DYN_T1: Tenths = {base: 449.5, silver: 260.9, kings: 15, walls: 15, phenom: 0.1, gold: 91, potw: 4, auto: 24, super: 20, holo: 60, mosaic: 38, patch: 13, black: 7, downtown: 2.6, rauto: 0};
+const DYN_T5: Tenths = {base: 353.8, silver: 278.9, kings: 18, walls: 18, phenom: 0.1, gold: 104, potw: 4, auto: 48, super: 36, holo: 68, mosaic: 42, patch: 16, black: 9, downtown: 3.2, rauto: 0};
+const DYN_T6: Tenths = {base: 213.4, silver: 210.9, kings: 30, walls: 30, phenom: 0.1, gold: 165, potw: 4, auto: 120, super: 80, holo: 72, mosaic: 46, patch: 19, black: 11, downtown: 3.6, rauto: 0};
+const DYN_T10: Tenths = {base: 129.8, silver: 160.9, kings: 40, walls: 40, phenom: 0.1, gold: 200, potw: 4, auto: 154, super: 110, holo: 76, mosaic: 50, patch: 22, black: 13, downtown: 4.2, rauto: 0};
 const dynastyTier = (rebirth = liveRebirth): number => Math.max(1, Math.floor(rebirth));
 const lerpT = (a: Tenths, b: Tenths, t: number): Tenths => Object.fromEntries(DYN_KEYS.map((k) => [k, Math.round((a[k] + (b[k] - a[k]) * t) * 10) / 10])) as Tenths;
 function dynastyTenths(rebirth = liveRebirth): Tenths {
@@ -267,8 +267,8 @@ const TEAMS: Team[] = "ARI,Arizona Cardinals,97233F,FFB612;ATL,Atlanta Falcons,A
 
 // Three players per team per pack. The first 64 entries are two per team in team order (original IDs); the last 32 are one more per team, appended. Name,POS,jersey,tier
 const ROSTER: Record<HomeId, string> = {
-  rookie: "Marvin Harrison Jr.,WR,18,4,ARI,HOU;Trey Benson,RB,33,3,ARI;Michael Penix Jr.,QB,9,3,ATL;Jalon Walker,LB,11,3,ATL;Zay Flowers,WR,4,4,BAL;Nate Wiggins,CB,2,3,BAL;Dalton Kincaid,TE,86,3,BUF;Keon Coleman,WR,15,3,BUF;Bryce Young,QB,9,3,CAR;Tetairoa McMillan,WR,4,4,CAR;Caleb Williams,QB,18,4,CHI;Rome Odunze,WR,15,4,CHI;Chase Brown,RB,30,3,CIN;Mason Graham,DT,94,3,CLE;Quinshon Judkins,RB,10,3,CLE;James Pearce Jr.,DE,27,3,DAL,ATL,Marshawn Kneeland;Troy Franklin,WR,11,3,DEN;Jonah Elliss,LB,52,3,DEN;Terrion Arnold,CB,17,3,DET,SEA;Ennis Rakestraw Jr.,CB,7,2,DET;Jayden Reed,WR,11,3,GB;Edgerrin Cooper,LB,56,3,GB;Kamari Lassiter,CB,4,3,HOU;Calen Bullock,S,2,3,HOU;Adonai Mitchell,WR,15,3,IND,NYJ;Laiatu Latu,DE,97,3,IND;Brian Thomas Jr.,WR,7,4,JAX;Travis Hunter,WR,12,4,JAX;Xavier Worthy,WR,1,3,KC;Rashee Rice,WR,4,3,KC;Ashton Jeanty,RB,2,4,LV;Jack Bech,WR,18,3,LV;Ladd McConkey,WR,15,4,LAC;Omarion Hampton,RB,8,4,LAC;Jared Verse,DE,8,4,LAR,CLE;Blake Corum,RB,22,3,LAR;Chop Robinson,LB,44,3,MIA;Jaylen Wright,RB,25,3,MIA;J.J. McCarthy,QB,18,3,MIN,NYG;Jordan Addison,WR,3,3,MIN;Drake Maye,QB,10,4,NE;Spencer Rattler,QB,18,2,NO;Kool-Aid McKinstry,CB,14,3,NO;Jaxson Dart,QB,6,3,NYG;Tyrone Tracy Jr.,RB,29,3,NYG;Braelon Allen,RB,8,3,NYJ;Cooper DeJean,CB,33,3,PHI;Quinyon Mitchell,CB,27,4,PHI;Payton Wilson,LB,41,3,PIT;Kaleb Johnson,RB,26,3,PIT,GB;Ricky Pearsall,WR,14,3,SF;Isaac Guerendo,RB,31,3,SF;Byron Murphy II,DT,91,3,SEA;AJ Barner,TE,88,2,SEA;Bucky Irving,RB,7,4,TB;Emeka Egbuka,WR,2,3,TB;Cam Ward,QB,1,4,TEN;Tyjae Spears,RB,2,3,TEN;Jer'Zhan Newton,DT,95,3,WAS;Ben Sinnott,TE,82,2,WAS;Michael Wilson,WR,14,3,ARI;Kyle Pitts,TE,8,4,ATL;Isaiah Likely,TE,9,3,BAL,NYG;Ray Davis,RB,22,3,BUF;Xavier Legette,WR,17,3,CAR;Gervon Dexter,DT,95,3,CHI,ATL;Andrei Iosivas,WR,80,2,CIN;Shedeur Sanders,QB,12,3,CLE;Luke Schoonmaker,TE,86,2,DAL;Marvin Mims Jr.,WR,19,3,DEN;Sam LaPorta,TE,87,4,DET;Luke Musgrave,TE,88,3,GB;Tank Dell,WR,3,3,HOU;Anthony Richardson,QB,5,3,IND;Tank Bigsby,RB,8,3,JAX,PHI;Leo Chenal,LB,54,3,KC,WAS;Michael Mayer,TE,87,3,LV;Joe Alt,OT,76,4,LAC;Kyren Williams,RB,23,4,LAR;Jaylen Waddle,WR,17,4,MIA,DEN;Jalen Nailor,WR,9,3,MIN,LV;TreVeyon Henderson,RB,32,3,NE;Abdul Carter,LB,51,4,NYG;Breece Hall,RB,20,4,NYJ;Jalen Carter,DT,98,4,PHI;Brock Purdy,QB,13,4,SF;Kenneth Walker III,RB,9,4,SEA,KC;Rachaad White,RB,1,3,TB,WAS;Will Levis,QB,4,3,TEN,NYJ;Brian Robinson Jr.,RB,15,3,WAS,ATL;Colston Loveland,TE,84,3,CHI;Luther Burden III,WR,10,3,CHI;Tyler Warren,TE,44,3,IND;Matthew Golden,WR,2,3,GB;Mason Taylor,TE,85,3,NYJ;Mykel Williams,DE,95,3,SF;Tyler Shough,QB,9,3,NO;Dillon Gabriel,QB,2,3,CLE;Jalen Milroe,QB,2,2,SEA;Cam Skattebo,RB,44,3,NYG;RJ Harvey,RB,12,3,DEN;Jayden Higgins,WR,9,3,HOU;Tre Harris,WR,11,3,LAC;Harold Fannin Jr.,TE,0,3,CLE;Carson Schwesinger,LB,3,3,CLE;Malaki Starks,S,3,3,BAL;Jahdae Barron,CB,7,3,DEN;Will Johnson,CB,2,3,ARI;Walter Nolen,DT,90,3,ARI;Shemar Stewart,DE,98,3,CIN;Nick Emmanwori,S,3,3,SEA;Luke McCaffrey,WR,12,3,WAS;Mike Sainristil,CB,0,3,WAS;Dallas Turner,LB,15,3,MIN;Theo Johnson,TE,83,2,NYG;Cole Bishop,S,24,3,BUF;Tyler Nubin,S,27,3,MIN,NYG;Jalen McMillan,WR,11,3,NE,TB,Ja'Lynn Polk;Brenton Strange,TE,85,3,JAX;Jack Campbell,LB,46,3,DET;Josh Downs,WR,2,3,IND,KC;Christian Watson,WR,9,3,GB;Brian Branch,S,32,3,DET;Jaylen Warren,RB,30,3,PIT;Zach Charbonnet,RB,26,3,SEA;Dontayvion Wicks,WR,13,3,GB,PHI;Fernando Mendoza,QB,15,4,LV;David Bailey,LB,31,4,NYJ;Jeremiyah Love,RB,4,4,ARI;Carnell Tate,WR,17,4,TEN;Arvell Reese,LB,8,4,NYG;Mansoor Delane,CB,4,4,KC;Sonny Styles,LB,0,4,WAS;Jordyn Tyson,WR,0,3,NO;Caleb Downs,S,2,4,DAL;Ty Simpson,QB,15,3,LAR;Rueben Bain Jr.,DE,4,4,TB;Kenyon Sadiq,TE,18,3,NYJ;Makai Lemon,WR,6,3,PHI;Peter Woods,DT,11,4,KC;Keldric Faulk,DE,15,3,TEN;Jadarian Price,RB,24,3,SEA",
-  stars: "Kyler Murray,QB,1,4,ARI,MIN;Trey McBride,TE,85,4,ARI;Bijan Robinson,RB,7,5,ATL;Drake London,WR,5,4,ATL;Lamar Jackson,QB,8,5,BAL;Derrick Henry,RB,22,4,BAL;Josh Allen,QB,17,5,BUF;James Cook,RB,4,4,BUF;Derrick Brown,DT,95,3,CAR;Chuba Hubbard,RB,30,3,CAR;DJ Moore,WR,2,4,CHI,BUF;Montez Sweat,DE,98,4,CHI;Joe Burrow,QB,9,5,CIN;Ja'Marr Chase,WR,1,5,CIN;Myles Garrett,DE,95,5,CLE,LAR;Denzel Ward,CB,21,4,CLE;Dak Prescott,QB,4,4,DAL;CeeDee Lamb,WR,88,5,DAL;Bo Nix,QB,10,4,DEN;Patrick Surtain II,CB,2,5,DEN;Jahmyr Gibbs,RB,26,5,DET;Amon-Ra St. Brown,WR,14,5,DET;Jordan Love,QB,10,4,GB;Micah Parsons,DE,1,5,GB;C.J. Stroud,QB,7,4,HOU;Nico Collins,WR,12,4,HOU;Jonathan Taylor,RB,28,4,IND;DeForest Buckner,DT,99,4,IND,SF;Trevor Lawrence,QB,16,3,JAX;Josh Hines-Allen,DE,41,4,JAX;Patrick Mahomes,QB,15,5,KC;Travis Kelce,TE,87,5,KC;Maxx Crosby,DE,98,5,LV;Brock Bowers,TE,89,5,LV;Justin Herbert,QB,10,5,LAC;Derwin James,S,3,4,LAC;Matthew Stafford,QB,9,4,LAR;Puka Nacua,WR,12,5,LAR;Jameson Williams,WR,1,4,MIA,DET,Tyreek Hill;De'Von Achane,RB,28,4,MIA;Justin Jefferson,WR,18,5,MIN;Aaron Jones,RB,33,3,MIN;Stefon Diggs,WR,3,3,NE,WAS;Christian Gonzalez,CB,6,4,NE;Alvin Kamara,RB,41,4,NO;Chris Olave,WR,12,4,NO;Malik Nabers,WR,1,5,NYG;Dexter Lawrence,DT,97,4,NYG,CIN;Garrett Wilson,WR,5,4,NYJ;Sauce Gardner,CB,1,5,NYJ,IND;Jalen Hurts,QB,1,5,PHI;Saquon Barkley,RB,26,5,PHI;T.J. Watt,LB,90,5,PIT;DK Metcalf,WR,4,4,PIT;Christian McCaffrey,RB,23,5,SF;Nick Bosa,DE,97,5,SF;Jaxon Smith-Njigba,WR,11,4,SEA;Devon Witherspoon,CB,21,4,SEA;Baker Mayfield,QB,6,4,TB;Mike Evans,WR,5,4,TB,SF;Jeffery Simmons,DT,99,4,TEN,CHI;Calvin Ridley,WR,0,3,TEN;Jayden Daniels,QB,5,5,WAS;Terry McLaurin,WR,17,4,WAS;Budda Baker,S,3,4,ARI;A.J. Terrell,CB,24,4,ATL;Roquan Smith,LB,0,4,BAL;Khalil Shakir,WR,10,4,BUF;Jaycee Horn,CB,8,4,CAR;Tremaine Edmunds,LB,49,3,CHI,NYG;Trey Hendrickson,DE,91,4,CIN,BAL;Jerry Jeudy,WR,3,3,CLE;Trevon Diggs,CB,16,4,DAL,SEA;Courtland Sutton,WR,14,4,DEN;Aidan Hutchinson,DE,97,5,DET;Josh Jacobs,RB,8,4,GB;Will Anderson Jr.,DE,51,5,HOU;Michael Pittman Jr.,WR,11,4,IND,PIT;Travon Walker,DE,44,4,JAX;Chris Jones,DT,95,5,KC;Jakobi Meyers,WR,3,3,LV,JAX;Rashawn Slater,OT,70,4,LAC;Davante Adams,WR,17,4,LAR;Zach Sieler,DT,92,3,MIA;Harrison Smith,S,22,4,MIN;Hunter Henry,TE,85,3,NE;Demario Davis,LB,56,3,NO,NYJ;Brian Burns,DE,0,4,NYG;Quinnen Williams,DT,92,4,NYJ,DAL;A.J. Brown,WR,1,5,PHI,NE;Cameron Heyward,DT,97,4,PIT;George Kittle,TE,85,5,SF;Sam Darnold,QB,14,4,SEA;Antoine Winfield Jr.,S,31,4,TB;Tony Pollard,RB,20,3,TEN;Zaire Franklin,LB,44,3,WAS,GB,Bobby Wagner;Aaron Rodgers,QB,8,4,PIT;Tua Tagovailoa,QB,1,4,MIA,ATL;Jared Goff,QB,16,4,DET;Kirk Cousins,QB,8,3,ATL,MIN;Geno Smith,QB,7,3,LV,NYJ;Jameis Winston,QB,19,3,NYG,NYG,Russell Wilson;Daniel Jones,QB,17,3,IND,ATL;Justin Fields,QB,6,3,NYJ,KC;Cooper Kupp,WR,10,4,SEA;Brandon Aiyuk,WR,11,4,SF,WAS;George Pickens,WR,3,4,DAL;Chris Godwin,WR,14,4,TB;Tee Higgins,WR,5,4,CIN;DeVonta Smith,WR,6,4,PHI;Deebo Samuel,WR,19,3,WAS,SF;Jauan Jennings,WR,14,3,BAL,MIN,DeAndre Hopkins;Mark Andrews,TE,89,4,BAL;T.J. Hockenson,TE,87,4,MIN;Jake Ferguson,TE,87,3,DAL;David Njoku,TE,83,3,CLE,LAC;David Montgomery,RB,32,4,DET,HOU;Javonte Williams,RB,33,3,HOU,DAL,Joe Mixon;James Conner,RB,6,4,ARI;Isiah Pacheco,RB,10,3,KC,DET;Travis Etienne Jr.,RB,3,3,JAX,NO;D'Andre Swift,RB,4,3,CHI;Penei Sewell,OT,58,4,DET;Lane Johnson,OT,65,4,PHI;Tristan Wirfs,OT,78,4,TB;Trent Williams,OT,71,4,SF;Tyler Smith,OT,73,4,DAL,DAL,Zack Martin;Danielle Hunter,DE,55,4,HOU;Fred Warner,LB,54,5,SF;Kyle Hamilton,S,14,4,BAL;Minkah Fitzpatrick,S,29,4,MIA,NYJ;Jalen Ramsey,CB,5,4,PIT;Marlon Humphrey,CB,44,4,BAL;Trent McDuffie,CB,22,4,KC,LAR;Kayvon Thibodeaux,DE,5,4,NYG;Rashan Gary,DE,7,4,GB,DAL;Foyesade Oluokun,LB,23,3,TB,JAX,Lavonte David;Patrick Queen,LB,6,3,PIT;Vita Vea,DT,50,4,TB;Leonard Williams,DT,99,3,SEA;Xavier McKinney,S,29,3,GB;Jonathan Greenard,DE,52,4,MIN,PHI;Nik Bonitto,DE,15,3,NYJ,DEN,Haason Reddick;Pat Freiermuth,TE,88,3,PIT;Evan Engram,TE,17,3,DEN;Jordan Mailata,OT,68,4,PHI;Keenan Allen,WR,13,4,LAC,SF;Derek Stingley Jr.,CB,24,5,HOU;Dallas Goedert,TE,88,4,PHI;Rhamondre Stevenson,RB,38,4,NE;Romeo Doubs,WR,87,4,GB,NE;Jessie Bates III,S,3,4,ATL,JAX;Jaelan Phillips,DE,15,4,MIA,CAR;Christian Darrisaw,OT,71,5,MIN;Alex Highsmith,DE,56,4,PIT;Nick Bolton,LB,32,4,KC;Wan'Dale Robinson,WR,17,3,NYG,TEN",
+  rookie: "Marvin Harrison Jr.,WR,18,4,ARI,HOU;Trey Benson,RB,33,3,ARI;Michael Penix Jr.,QB,9,3,ATL;Jalon Walker,LB,11,3,ATL;Zay Flowers,WR,4,4,BAL;Nate Wiggins,CB,2,3,BAL;Dalton Kincaid,TE,86,3,BUF;Keon Coleman,WR,0,3,BUF;Bryce Young,QB,9,3,CAR;Tetairoa McMillan,WR,4,4,CAR;Caleb Williams,QB,18,4,CHI;Rome Odunze,WR,15,4,CHI;Chase Brown,RB,30,3,CIN;Mason Graham,DT,94,3,CLE;Quinshon Judkins,RB,10,3,CLE;James Pearce Jr.,DE,27,3,DAL,ATL,Marshawn Kneeland;Troy Franklin,WR,11,3,DEN;Jonah Elliss,LB,52,3,DEN;Terrion Arnold,CB,17,3,DET,SEA;Ennis Rakestraw Jr.,CB,2,2,DET;Jayden Reed,WR,11,3,GB;Edgerrin Cooper,LB,56,3,GB;Kamari Lassiter,CB,3,3,HOU;Calen Bullock,S,2,3,HOU;Adonai Mitchell,WR,15,3,IND,NYJ;Laiatu Latu,DE,97,3,IND;Brian Thomas Jr.,WR,7,4,JAX;Travis Hunter,WR,12,4,JAX;Xavier Worthy,WR,1,3,KC;Rashee Rice,WR,4,3,KC;Ashton Jeanty,RB,2,4,LV;Jack Bech,WR,18,3,LV;Ladd McConkey,WR,15,4,LAC;Omarion Hampton,RB,8,4,LAC;Jared Verse,DE,8,4,LAR,CLE;Blake Corum,RB,24,3,LAR;Chop Robinson,LB,44,3,MIA;Jaylen Wright,RB,5,3,MIA;J.J. McCarthy,QB,18,3,MIN,NYG;Jordan Addison,WR,3,3,MIN;Drake Maye,QB,10,4,NE;Spencer Rattler,QB,2,2,NO;Kool-Aid McKinstry,CB,1,3,NO;Jaxson Dart,QB,6,3,NYG;Tyrone Tracy Jr.,RB,29,3,NYG;Braelon Allen,RB,0,3,NYJ;Cooper DeJean,CB,33,3,PHI;Quinyon Mitchell,CB,27,4,PHI;Payton Wilson,LB,41,3,PIT;Kaleb Johnson,RB,26,3,PIT,GB;Ricky Pearsall,WR,1,3,SF;Isaac Guerendo,RB,31,3,SF;Byron Murphy II,DT,91,3,SEA;AJ Barner,TE,88,2,SEA;Bucky Irving,RB,7,4,TB;Emeka Egbuka,WR,2,3,TB;Cam Ward,QB,1,4,TEN;Tyjae Spears,RB,2,3,TEN;Jer'Zhan Newton,DT,95,3,WAS;Ben Sinnott,TE,82,2,WAS;Michael Wilson,WR,14,3,ARI;Kyle Pitts,TE,8,4,ATL;Isaiah Likely,TE,9,3,BAL,NYG;Ray Davis,RB,7,3,BUF;Xavier Legette,WR,17,3,CAR;Gervon Dexter,DT,95,3,CHI,ATL;Andrei Iosivas,WR,80,2,CIN;Shedeur Sanders,QB,2,3,CLE;Luke Schoonmaker,TE,86,2,DAL;Marvin Mims Jr.,WR,19,3,DEN;Sam LaPorta,TE,87,4,DET;Luke Musgrave,TE,88,3,GB;Tank Dell,WR,1,3,HOU;Anthony Richardson,QB,5,3,IND;Tank Bigsby,RB,8,3,JAX,PHI;Leo Chenal,LB,54,3,KC,WAS;Michael Mayer,TE,87,3,LV;Joe Alt,OT,76,4,LAC;Kyren Williams,RB,23,4,LAR;Jaylen Waddle,WR,17,4,MIA,DEN;Jalen Nailor,WR,9,3,MIN,LV;TreVeyon Henderson,RB,32,3,NE;Abdul Carter,LB,3,4,NYG;Breece Hall,RB,20,4,NYJ;Jalen Carter,DT,98,4,PHI;Brock Purdy,QB,13,4,SF;Kenneth Walker III,RB,9,4,SEA,KC;Rachaad White,RB,1,3,TB,WAS;Will Levis,QB,4,3,TEN,NYJ;Brian Robinson Jr.,RB,15,3,WAS,ATL;Colston Loveland,TE,84,3,CHI;Luther Burden III,WR,10,3,CHI;Tyler Warren,TE,84,3,IND;Matthew Golden,WR,0,3,GB;Mason Taylor,TE,85,3,NYJ;Mykel Williams,DE,98,3,SF;Tyler Shough,QB,6,3,NO;Dillon Gabriel,QB,6,3,CLE;Jalen Milroe,QB,6,2,SEA;Cam Skattebo,RB,44,3,NYG;RJ Harvey,RB,12,3,DEN;Jayden Higgins,WR,81,3,HOU;Tre Harris,WR,9,3,LAC;Harold Fannin Jr.,TE,44,3,CLE;Carson Schwesinger,LB,49,3,CLE;Malaki Starks,S,24,3,BAL;Jahdae Barron,CB,23,3,DEN;Will Johnson,CB,2,3,ARI;Walter Nolen,DT,97,3,ARI;Shemar Stewart,DE,94,3,CIN;Nick Emmanwori,S,3,3,SEA;Luke McCaffrey,WR,15,3,WAS;Mike Sainristil,CB,0,3,WAS;Dallas Turner,LB,15,3,MIN;Theo Johnson,TE,84,2,NYG;Cole Bishop,S,24,3,BUF;Tyler Nubin,S,27,3,MIN,NYG;Jalen McMillan,WR,11,3,NE,TB,Ja'Lynn Polk;Brenton Strange,TE,85,3,JAX;Jack Campbell,LB,46,3,DET;Josh Downs,WR,12,3,IND,KC;Christian Watson,WR,9,3,GB;Brian Branch,S,32,3,DET;Jaylen Warren,RB,30,3,PIT;Zach Charbonnet,RB,26,3,SEA;Dontayvion Wicks,WR,13,3,GB,PHI;Fernando Mendoza,QB,15,4,LV;David Bailey,LB,31,4,NYJ;Jeremiyah Love,RB,4,4,ARI;Carnell Tate,WR,14,4,TEN;Arvell Reese,LB,52,4,NYG;Mansoor Delane,CB,5,4,KC;Sonny Styles,LB,52,4,WAS;Jordyn Tyson,WR,0,3,NO;Caleb Downs,S,13,4,DAL;Ty Simpson,QB,15,3,LAR;Rueben Bain Jr.,DE,3,4,TB;Kenyon Sadiq,TE,16,3,NYJ;Makai Lemon,WR,9,3,PHI;Peter Woods,DT,99,4,KC;Keldric Faulk,DE,15,3,TEN;Jadarian Price,RB,8,3,SEA",
+  stars: "Kyler Murray,QB,1,4,ARI,MIN;Trey McBride,TE,85,4,ARI;Bijan Robinson,RB,7,5,ATL;Drake London,WR,5,4,ATL;Lamar Jackson,QB,8,5,BAL;Derrick Henry,RB,22,4,BAL;Josh Allen,QB,17,5,BUF;James Cook,RB,4,4,BUF;Derrick Brown,DT,95,3,CAR;Chuba Hubbard,RB,30,3,CAR;DJ Moore,WR,2,4,CHI,BUF;Montez Sweat,DE,98,4,CHI;Joe Burrow,QB,9,5,CIN;Ja'Marr Chase,WR,1,5,CIN;Myles Garrett,DE,95,5,CLE,LAR;Denzel Ward,CB,21,4,CLE;Dak Prescott,QB,4,4,DAL;CeeDee Lamb,WR,88,5,DAL;Bo Nix,QB,10,4,DEN;Patrick Surtain II,CB,2,5,DEN;Jahmyr Gibbs,RB,0,5,DET;Amon-Ra St. Brown,WR,14,5,DET;Jordan Love,QB,10,4,GB;Micah Parsons,DE,1,5,GB;C.J. Stroud,QB,7,4,HOU;Nico Collins,WR,12,4,HOU;Jonathan Taylor,RB,28,4,IND;DeForest Buckner,DT,99,4,IND,SF;Trevor Lawrence,QB,16,3,JAX;Josh Hines-Allen,DE,41,4,JAX;Patrick Mahomes,QB,15,5,KC;Travis Kelce,TE,87,5,KC;Maxx Crosby,DE,98,5,LV;Brock Bowers,TE,89,5,LV;Justin Herbert,QB,10,5,LAC;Derwin James,S,3,4,LAC;Matthew Stafford,QB,9,4,LAR;Puka Nacua,WR,12,5,LAR;Jameson Williams,WR,1,4,MIA,DET,Tyreek Hill;De'Von Achane,RB,28,4,MIA;Justin Jefferson,WR,18,5,MIN;Aaron Jones,RB,33,3,MIN;Stefon Diggs,WR,3,3,NE,WAS;Christian Gonzalez,CB,0,4,NE;Alvin Kamara,RB,41,4,NO;Chris Olave,WR,12,4,NO;Malik Nabers,WR,1,5,NYG;Dexter Lawrence,DT,97,4,NYG,CIN;Garrett Wilson,WR,5,4,NYJ;Sauce Gardner,CB,1,5,NYJ,IND;Jalen Hurts,QB,1,5,PHI;Saquon Barkley,RB,26,5,PHI;T.J. Watt,LB,90,5,PIT;DK Metcalf,WR,4,4,PIT;Christian McCaffrey,RB,23,5,SF;Nick Bosa,DE,97,5,SF;Jaxon Smith-Njigba,WR,11,4,SEA;Devon Witherspoon,CB,21,4,SEA;Baker Mayfield,QB,6,4,TB;Mike Evans,WR,5,4,TB,SF;Jeffery Simmons,DT,99,4,TEN,CHI;Calvin Ridley,WR,0,3,TEN;Jayden Daniels,QB,5,5,WAS;Terry McLaurin,WR,17,4,WAS;Budda Baker,S,3,4,ARI;A.J. Terrell,CB,24,4,ATL;Roquan Smith,LB,0,4,BAL;Khalil Shakir,WR,10,4,BUF;Jaycee Horn,CB,8,4,CAR;Tremaine Edmunds,LB,49,3,CHI,NYG;Trey Hendrickson,DE,91,4,CIN,BAL;Jerry Jeudy,WR,3,3,CLE;Trevon Diggs,CB,16,4,DAL,SEA;Courtland Sutton,WR,14,4,DEN;Aidan Hutchinson,DE,97,5,DET;Josh Jacobs,RB,8,4,GB;Will Anderson Jr.,DE,51,5,HOU;Michael Pittman Jr.,WR,11,4,IND,PIT;Travon Walker,DE,44,4,JAX;Chris Jones,DT,95,5,KC;Jakobi Meyers,WR,3,3,LV,JAX;Rashawn Slater,OT,70,4,LAC;Davante Adams,WR,17,4,LAR;Zach Sieler,DT,92,3,MIA;Harrison Smith,S,22,4,MIN;Hunter Henry,TE,85,3,NE;Demario Davis,LB,56,3,NO,NYJ;Brian Burns,DE,0,4,NYG;Quinnen Williams,DT,92,4,NYJ,DAL;A.J. Brown,WR,1,5,PHI,NE;Cameron Heyward,DT,97,4,PIT;George Kittle,TE,85,5,SF;Sam Darnold,QB,14,4,SEA;Antoine Winfield Jr.,S,31,4,TB;Tony Pollard,RB,20,3,TEN;Zaire Franklin,LB,44,3,WAS,GB,Bobby Wagner;Aaron Rodgers,QB,8,4,PIT;Tua Tagovailoa,QB,1,4,MIA,ATL;Jared Goff,QB,16,4,DET;Kirk Cousins,QB,8,3,ATL,MIN;Geno Smith,QB,7,3,LV,NYJ;Jameis Winston,QB,19,3,NYG,NYG,Russell Wilson;Daniel Jones,QB,6,3,IND,ATL;Justin Fields,QB,6,3,NYJ,KC;Cooper Kupp,WR,10,4,SEA;Brandon Aiyuk,WR,11,4,SF,WAS;George Pickens,WR,3,4,DAL;Chris Godwin,WR,14,4,TB;Tee Higgins,WR,5,4,CIN;DeVonta Smith,WR,6,4,PHI;Deebo Samuel,WR,19,3,WAS,SF;Jauan Jennings,WR,14,3,BAL,MIN,DeAndre Hopkins;Mark Andrews,TE,89,4,BAL;T.J. Hockenson,TE,87,4,MIN;Jake Ferguson,TE,87,3,DAL;David Njoku,TE,83,3,CLE,LAC;David Montgomery,RB,32,4,DET,HOU;Javonte Williams,RB,33,3,HOU,DAL,Joe Mixon;James Conner,RB,6,4,ARI;Isiah Pacheco,RB,10,3,KC,DET;Travis Etienne Jr.,RB,3,3,JAX,NO;D'Andre Swift,RB,4,3,CHI;Penei Sewell,OT,58,4,DET;Lane Johnson,OT,65,4,PHI;Tristan Wirfs,OT,78,4,TB;Trent Williams,OT,71,4,SF;Tyler Smith,OT,73,4,DAL,DAL,Zack Martin;Danielle Hunter,DE,55,4,HOU;Fred Warner,LB,54,5,SF;Kyle Hamilton,S,14,4,BAL;Minkah Fitzpatrick,S,29,4,MIA,NYJ;Jalen Ramsey,CB,5,4,PIT;Marlon Humphrey,CB,44,4,BAL;Trent McDuffie,CB,22,4,KC,LAR;Kayvon Thibodeaux,DE,5,4,NYG;Rashan Gary,DE,7,4,GB,DAL;Foyesade Oluokun,LB,23,3,TB,JAX,Lavonte David;Patrick Queen,LB,6,3,PIT;Vita Vea,DT,50,4,TB;Leonard Williams,DT,99,3,SEA;Xavier McKinney,S,29,3,GB;Jonathan Greenard,DE,52,4,MIN,PHI;Nik Bonitto,DE,15,3,NYJ,DEN,Haason Reddick;Pat Freiermuth,TE,88,3,PIT;Evan Engram,TE,1,3,DEN;Jordan Mailata,OT,68,4,PHI;Keenan Allen,WR,3,4,LAC,SF;Derek Stingley Jr.,CB,24,5,HOU;Dallas Goedert,TE,88,4,PHI;Rhamondre Stevenson,RB,38,4,NE;Romeo Doubs,WR,87,4,GB,NE;Jessie Bates III,S,0,4,ATL,JAX;Jaelan Phillips,DE,5,4,MIA,CAR;Christian Darrisaw,OT,71,5,MIN;Alex Highsmith,DE,56,4,PIT;Nick Bolton,LB,32,4,KC;Wan'Dale Robinson,WR,4,3,NYG,TEN",
   legends: "Larry Fitzgerald,WR,11,5,ARI;Kurt Warner,QB,13,5,ARI;Julio Jones,WR,11,5,ATL;Michael Vick,QB,7,4,ATL;Ray Lewis,LB,52,5,BAL;Ed Reed,S,20,5,BAL;Jim Kelly,QB,12,5,BUF;Thurman Thomas,RB,34,5,BUF;Cam Newton,QB,1,5,CAR;Luke Kuechly,LB,59,5,CAR;Walter Payton,RB,34,5,CHI;Dick Butkus,LB,51,5,CHI;Anthony Muñoz,OT,78,5,CIN;Chad Johnson,WR,85,4,CIN;Jim Brown,RB,32,5,CLE;Joe Thomas,OT,73,5,CLE;Troy Aikman,QB,8,5,DAL;Emmitt Smith,RB,22,5,DAL;John Elway,QB,7,5,DEN;Terrell Davis,RB,30,5,DEN;Barry Sanders,RB,20,5,DET;Calvin Johnson,WR,81,5,DET;Brett Favre,QB,4,5,GB;Reggie White,DE,92,5,GB;Andre Johnson,WR,80,5,HOU;J.J. Watt,DE,99,5,HOU;Peyton Manning,QB,18,5,IND;Marvin Harrison,WR,88,5,IND;Maurice Jones-Drew,RB,32,4,JAX;Tony Boselli,OT,71,5,JAX;Tony Gonzalez,TE,88,5,KC;Derrick Thomas,LB,58,5,KC;Tim Brown,WR,81,5,LV;Marcus Allen,RB,32,5,LV;LaDainian Tomlinson,RB,21,5,LAC;Antonio Gates,TE,85,5,LAC;Eric Dickerson,RB,29,5,LAR;Aaron Donald,DT,99,5,LAR;Dan Marino,QB,13,5,MIA;Larry Csonka,RB,39,5,MIA;Randy Moss,WR,84,5,MIN;Cris Carter,WR,80,5,MIN;Tom Brady,QB,12,5,NE;Rob Gronkowski,TE,87,5,NE;Drew Brees,QB,9,5,NO;Rickey Jackson,LB,57,5,NO;Lawrence Taylor,LB,56,5,NYG;Eli Manning,QB,10,5,NYG;Joe Namath,QB,12,5,NYJ;Curtis Martin,RB,28,5,NYJ;Brian Dawkins,S,20,5,PHI;Donovan McNabb,QB,5,4,PHI;Joe Greene,DT,75,5,PIT;Troy Polamalu,S,43,5,PIT;Jerry Rice,WR,80,5,SF;Joe Montana,QB,16,5,SF;Steve Largent,WR,80,5,SEA;Marshawn Lynch,RB,24,5,SEA;Warren Sapp,DT,99,5,TB;Derrick Brooks,LB,55,5,TB;Eddie George,RB,27,5,TEN;Steve McNair,QB,9,5,TEN;Darrell Green,CB,28,5,WAS;John Riggins,RB,44,5,WAS;Aeneas Williams,CB,35,5,ARI;Deion Sanders,CB,21,5,ATL;Jonathan Ogden,OT,75,5,BAL;Bruce Smith,DE,78,5,BUF;Julius Peppers,DE,90,5,CAR;Brian Urlacher,LB,54,5,CHI;Boomer Esiason,QB,7,4,CIN;Ozzie Newsome,TE,82,5,CLE;Michael Irvin,WR,88,5,DAL;Shannon Sharpe,TE,84,5,DEN;Ndamukong Suh,DT,90,4,DET;Charles Woodson,CB,21,5,GB;Arian Foster,RB,23,4,HOU;Edgerrin James,RB,32,5,IND;Fred Taylor,RB,28,4,JAX;Len Dawson,QB,16,5,KC;Ken Stabler,QB,12,5,LV;Dan Fouts,QB,14,5,LAC;Marshall Faulk,RB,28,5,LAR;Zach Thomas,LB,54,4,MIA;Adrian Peterson,RB,28,5,MIN;Ty Law,CB,24,5,NE;Reggie Bush,RB,25,4,NO;Michael Strahan,DE,92,5,NYG;Darrelle Revis,CB,24,5,NYJ;Randall Cunningham,QB,12,4,PHI;Jerome Bettis,RB,36,5,PIT;Steve Young,QB,8,5,SF;Walter Jones,OT,71,5,SEA;Ronde Barber,CB,20,4,TB;Earl Campbell,RB,34,5,TEN;Art Monk,WR,81,5,WAS;Johnny Unitas,QB,19,5,IND;Terrell Owens,WR,81,5,SF;Ronnie Lott,S,42,5,SF;Roger Staubach,QB,12,5,DAL;Franco Harris,RB,32,5,PIT;Steve Smith Sr.,WR,89,5,CAR;Junior Seau,LB,55,5,LAC;Richard Sherman,CB,25,5,SEA;Warren Moon,QB,1,5,HOU",
 };
 
@@ -281,9 +281,9 @@ const PLAYERS: Player[] = ([] as Player[]).concat(...HOME.map((packId) => ROSTER
 // 2.61.00: lesser-known / young / mid-tier offensive linemen were removed from the game (packs and sets).
 // Their old rows stay here, registered in PBYID only, so cards of them already in a saved collection still load, show correctly and can be sold.
 const RETIRED_OL_ROWS: [HomeId, string][] = [
-  ["rookie", "Amarius Mims,OT,71,2,CIN"], ["rookie", "Tyler Guyton,OT,60,3,DAL"], ["rookie", "Will Campbell,OT,77,3,NE"], ["rookie", "Olu Fashanu,OT,74,3,NYJ"],
-  ["rookie", "Taliese Fuaga,OT,71,3,NO"], ["rookie", "Broderick Jones,OT,77,3,PIT,DAL"], ["rookie", "Armand Membou,OT,74,3,NYJ"], ["rookie", "Kelvin Banks Jr.,OT,72,3,NO"],
-  ["rookie", "Troy Fautanu,OT,76,3,PIT"], ["rookie", "JC Latham,OT,76,3,TEN"], ["rookie", "Spencer Fano,OT,67,3,CLE"], ["rookie", "Francis Mauigoa,OT,61,3,NYG"],
+  ["rookie", "Amarius Mims,OT,71,2,CIN"], ["rookie", "Tyler Guyton,OT,60,3,DAL"], ["rookie", "Will Campbell,OT,66,3,NE"], ["rookie", "Olu Fashanu,OT,74,3,NYJ"],
+  ["rookie", "Taliese Fuaga,OT,75,3,NO"], ["rookie", "Broderick Jones,OT,77,3,PIT,DAL"], ["rookie", "Armand Membou,OT,70,3,NYJ"], ["rookie", "Kelvin Banks Jr.,OT,71,3,NO"],
+  ["rookie", "Troy Fautanu,OT,76,3,PIT"], ["rookie", "JC Latham,OT,55,3,TEN"], ["rookie", "Spencer Fano,OT,55,3,CLE"], ["rookie", "Francis Mauigoa,OT,65,3,NYG"],
   ["rookie", "Kadyn Proctor,OT,74,3,MIA"], ["stars", "Darnell Wright,OT,58,4,CHI"],
 ];
 const RETIRED_OL: Player[] = RETIRED_OL_ROWS.map(([packId, row]) => {
@@ -455,7 +455,11 @@ const isChaseCard = (c: Card): boolean => c.rarity === "super" && (CHASE_IDS.has
 const isIns = (r: RarityId): boolean => r === "kings" || r === "walls" || r === "phenom";
 // 2.67.00: Rookie Auto replaces a share of Autograph pulls, but only when the pulled player is a current 2026 rookie.
 const ROOKIE_AUTO_SHARE = 0.4;
-const rookieAutoOf = (player: Player, rarity: RarityId): RarityId => (rarity === "auto" && CLASS_2026_IDS.rookie.has(player.id) && Math.random() < ROOKIE_AUTO_SHARE ? "rauto" : rarity);
+// 2.68.00: Rookie Auto only drops in packs that contain 2026 rookies, and its chance rises with pack quality:
+// Free < Standard < Rising Stars < Boom or Bust. The share of a rookie Autograph that becomes a Rookie Auto is set per pack.
+const ROOKIE_AUTO_RATE: Partial<Record<PackId, number>> = { free: 0.3, standard: 0.5, rookie: 0.4, boom: 0.55 };
+const rookieAutoRate = (id: PackId): number => ROOKIE_AUTO_RATE[id] ?? ROOKIE_AUTO_SHARE;
+const rookieAutoOf = (player: Player, rarity: RarityId, pack: PackId): RarityId => (rarity === "auto" && CLASS_2026_IDS.rookie.has(player.id) && Math.random() < rookieAutoRate(pack) ? "rauto" : rarity);
 // Pull chance (percent) of a card's rarity in the pack it came from; a named chase 1/1 gets its own, smaller chance.
 const pullChance = (c: Card): number => {
   const actual = c.packId === "free" ? "free" : sourceOf(c);
@@ -474,17 +478,17 @@ const rookieAutoShareOf = (id: PackId): number => {
   else pool = rpool(id, "auto");
   const total = pool.reduce((n, p) => n + potwWeight(p, id), 0);
   const rook = pool.filter((p) => CLASS_2026_IDS.rookie.has(p.id)).reduce((n, p) => n + potwWeight(p, id), 0);
-  return total > 0 ? ROOKIE_AUTO_SHARE * rook / total : 0;
+  return total > 0 ? rookieAutoRate(id) * rook / total : 0;
 };
 const rarityPct = (c: Card): number => {
-  if (c.rarity === "rauto") return (packTenths(originPack(c), "auto") / 10) * ROOKIE_AUTO_SHARE;
+  if (c.rarity === "rauto") return (packTenths(originPack(c), "auto") / 10) * rookieAutoRate(originPack(c));
   const pct = packTenths(originPack(c), c.rarity) / 10;
   return pct;
 };
 // Chance (percent) of pulling this exact card from one pack: its rarity chance split over the players that can fill it.
 const exactChance = (c: Card): number => {
-  if (c.rarity === "rauto") return exactChanceRaw({ ...c, rarity: "auto" }) * ROOKIE_AUTO_SHARE;
-  if (c.rarity === "auto" && CLASS_2026_IDS.rookie.has(c.playerId)) return exactChanceRaw({ ...c, rarity: "auto" }) * (1 - ROOKIE_AUTO_SHARE);
+  if (c.rarity === "rauto") return exactChanceRaw({ ...c, rarity: "auto" }) * rookieAutoRate(originPack(c));
+  if (c.rarity === "auto" && CLASS_2026_IDS.rookie.has(c.playerId)) return exactChanceRaw({ ...c, rarity: "auto" }) * (1 - rookieAutoRate(originPack(c)));
   return exactChanceRaw(c);
 };
 const exactChanceRaw = (c: Card): number => {
@@ -671,22 +675,21 @@ function VariantArt(p: { card: Card; compact: boolean }): ReactNode {
   return null;
 }
 
-// 2.67.00 variant values are anchored to the same player's existing tiers so the ladder stays in order in every pack:
-// Silver < Holo/Prizm < Gold < Mosaic < Autograph < Rookie Auto < Patch Auto < Downtown < Black Gold /10 < 1/1.
+// 2.68.00: the six new variants are priced above the existing tier just below them on the ladder, because they look cooler:
+// Holo/Prizm above Gold, Mosaic above Autograph, Patch Auto about 2.2x Autograph, Rookie Auto above Patch Auto,
+// Black Gold /10 clearly above Patch Auto but well below the 1/1, and Downtown just under Black Gold /10.
+// Each is a multiple of the same player's existing tiers, so values still move with the weekly market.
 const variantValue = (p: Player, r: RarityId, via: PackId): number => {
   const v = (x: RarityId): number => valueOf(p, x, via);
   const silver = v("silver"), gold = v("gold"), auto = v("auto"), one = v("super");
-  // Holo/Prizm sits between Silver and Gold when Gold is above Silver. In packs where Gold already sells for less than Silver
-  // (for example Stars Gold), it sits just above Silver instead.
-  const holo = gold >= silver + 2 ? Math.round((silver + gold) / 2) : silver + 1;
-  const mosaic = Math.max(gold, holo) + Math.max(1, Math.round((auto - Math.max(gold, holo)) * 0.5));
-  const rauto = Math.max(auto + 1, Math.round(auto * 1.2));
-  const patch = Math.max(rauto + 1, Math.round(auto * 1.5));
-  // Downtown and Black Gold /10 sit above Patch Auto and below the 1/1, spaced evenly when the 1/1 is close.
-  const top = Math.max(patch + 3, one);
-  const downtown = Math.max(patch + 1, Math.min(Math.round(auto * 2), patch + Math.round((top - patch) * 0.4)));
-  const black = Math.max(downtown + 1, Math.min(Math.round(auto * 2.6), patch + Math.round((top - patch) * 0.75)));
-  const out: Partial<Record<RarityId, number>> = { holo, mosaic, rauto, patch, downtown, black: Math.min(black, Math.max(downtown + 1, one - 1)) };
+  const holo = Math.max(Math.round(Math.max(gold, silver) * 1.3), silver + 1);
+  const mosaic = Math.max(Math.round(auto * 1.4), Math.max(gold, holo) + 1);
+  const patch = Math.max(Math.round(auto * 2.2), mosaic + 1);
+  const rauto = Math.max(Math.round(auto * 2.6), patch + 1);
+  const downtown = Math.max(Math.round(auto * 3.5), rauto + 1);
+  const black = Math.max(Math.round(auto * 3.9), downtown + 1);
+  const out: Partial<Record<RarityId, number>> = { holo, mosaic, patch, rauto, downtown, black };
+  void one;
   return out[r] ?? v("base");
 };
 const valueOf = (p: Player, r: RarityId, via: PackId = p.packId): number => {
@@ -748,32 +751,41 @@ function cardValAt(c: Card, m: number): number {
   return Math.max(1, Math.round(Math.min(cap, base * m * (DYN_VALUE_SCALE[t - 1] as number))));
 }
 // Market price: the card's base value times its player's live market multiplier.
-// 2.67.00: keep each new ladder tier strictly between its neighbors after pack scaling, Dynasty caps and the market.
-const LADDER_ORDER: RarityId[] = ["silver", "holo", "gold", "mosaic", "auto", "rauto", "patch", "downtown", "black", "super"];
+// 2.68.00: keep the new variant prices in their intended order after pack scaling, Dynasty caps and the market:
+// Holo/Prizm above Gold, Mosaic above Autograph, Patch Auto above Mosaic, Rookie Auto above Patch Auto,
+// Downtown above Rookie Auto, Black Gold /10 above Downtown, and Black Gold /10 below the 1/1 when there is room.
 function ladderValueAt(c: Card, m: number): number {
   const raw = cardValAt(c, m);
   if (!isVariant(c.rarity)) return raw;
   const at = (r: RarityId): number => cardValAt({ ...c, rarity: r }, m);
   const one = at("super");
-  const silver = at("silver"), gold = at("gold"), auto = at("auto");
-  const holo = gold > silver ? Math.max(silver + 1, Math.min(gold - 1, Math.round((silver + gold) / 2))) : silver + 1;
-  if (c.rarity === "holo") return holo;
-  const mosaicLo = Math.max(gold, holo) + 1;
-  const mosaic = Math.max(mosaicLo, Math.min(auto - 1, Math.max(mosaicLo, raw)));
-  if (c.rarity === "mosaic") return mosaic;
-  // Fit Rookie Auto, Patch Auto, Downtown and Black Gold /10 strictly between Autograph and the 1/1.
-  const seq = [Math.max(auto + 1, at("rauto")), 0, 0, 0];
-  seq[1] = Math.max((seq[0] as number) + 1, at("patch"));
-  seq[2] = Math.max((seq[1] as number) + 1, at("downtown"));
-  seq[3] = Math.max((seq[2] as number) + 1, at("black"));
-  if ((seq[3] as number) >= one && one - auto >= 5) {
-    // Not enough room above: spread the four tiers evenly between Autograph and the 1/1.
-    for (let i = 0; i < 4; i++) seq[i] = auto + Math.round(((one - auto) * (i + 1)) / 5);
-    for (let i = 1; i < 4; i++) seq[i] = Math.max(seq[i] as number, (seq[i - 1] as number) + 1);
-    for (let i = 3; i >= 0; i--) seq[i] = Math.min(seq[i] as number, one - (4 - i));
+  const gold = at("gold"), auto = at("auto");
+  // When the 1/1 is close to Autograph, the tiers above Autograph share the space between Autograph and the 1/1.
+  const tight = one <= Math.round(auto * 4.3) + 5 && one > auto + 6;
+  const slot = (k: number): number => auto + Math.round(((one - 1 - auto) * k) / 6);
+  let holo = Math.max(at("holo"), Math.round(gold * 1.2), gold + 1);
+  let mosaic = Math.max(at("mosaic"), Math.round(auto * 1.25), auto + 1);
+  let patch: number, rauto: number, downtown: number, black: number;
+  if (tight) {
+    mosaic = Math.max(auto + 1, Math.min(mosaic, slot(1)));
+    patch = Math.max(mosaic + 1, slot(2));
+    rauto = Math.max(patch + 1, slot(3));
+    downtown = Math.max(rauto + 1, slot(4));
+    black = Math.max(downtown + 1, slot(5));
+    if (black >= one) {
+      // Very little room: step down from just under the 1/1.
+      black = one - 1; downtown = black - 1; rauto = downtown - 1; patch = rauto - 1; mosaic = Math.max(auto + 1, patch - 1);
+    }
+  } else {
+    patch = Math.max(at("patch"), Math.round(auto * 2), mosaic + 1);
+    rauto = Math.max(at("rauto"), patch + Math.max(1, Math.round(auto * 0.3)));
+    downtown = Math.max(at("downtown"), rauto + Math.max(1, Math.round(auto * 0.5)));
+    black = Math.max(at("black"), downtown + Math.max(1, Math.round(auto * 0.3)));
   }
-  const idx = { rauto: 0, patch: 1, downtown: 2, black: 3 }[c.rarity] as number;
-  return Math.max(1, seq[idx] as number);
+  // Holo stays under the 1/1 too when Gold is already close to it.
+  if (holo >= one && one > gold + 2) holo = Math.max(gold + 1, one - 1);
+  const out: Partial<Record<RarityId, number>> = { holo, mosaic, patch, rauto, downtown, black };
+  return Math.max(1, out[c.rarity] ?? raw);
 }
 const cardVal = (c: Card): number => ladderValueAt(c, marketMult(playerOf(c.playerId).name));
 function sellVal(c: Card, boosts: Boosts = liveBoosts): number {
@@ -1723,7 +1735,7 @@ function drawCard(packId: PackId, takenSuper: Set<string>, boost?: { luck?: bool
     let pulls = drawsForFree(rarity);
     if (pulls.length === 0) { rarity = "base"; pulls = drawsForFree("base"); }
     const pull = weightedPick(pulls, (x) => potwWeight(x.player)) ?? { player: PLAYERS[0] as Player, via: "standard" as PackId };
-    return makeDrawn(pull.player, rookieAutoOf(pull.player, rarity), "free", pull.via);
+    return makeDrawn(pull.player, rookieAutoOf(pull.player, rarity, "free"), "free", pull.via);
   }
   const all = poolOf(packId);
   let pool = all;
@@ -1748,7 +1760,7 @@ function drawCard(packId: PackId, takenSuper: Set<string>, boost?: { luck?: bool
   }
   const player = (weightedPick(pool, (p) => greenWeighted || unweightedChase ? 1 : potwWeight(p, packId)) ?? all[0]) as Player;
   if (rarity === "super") takenSuper.add(player.id);
-  return makeDrawn(player, rookieAutoOf(player, rarity), packId);
+  return makeDrawn(player, rookieAutoOf(player, rarity, packId), packId);
 }
 
 // ---- persistence (localStorage with in-memory fallback) ----
@@ -4855,7 +4867,7 @@ export default function GridironLegends() {
                   <span style={{ fontWeight: 700 }}>{formatPct(r.id === "rauto" ? (packTenths(oddsFocus, "auto") / 10) * rookieAutoShareOf(oddsFocus) : r.id === "auto" ? (packTenths(oddsFocus, "auto") / 10) * (1 - rookieAutoShareOf(oddsFocus)) : packTenths(oddsFocus, r.id) / 10)}</span>
                 </div>
               ))}
-              {packTenths(oddsFocus, "auto") > 0 && rookieAutoShareOf(oddsFocus) > 0 ? <div style={{ fontSize: 11, opacity: 0.75, marginTop: 4 }}>Rookie Auto replaces {Math.round(ROOKIE_AUTO_SHARE * 100)}% of Autograph pulls when the player is a 2026 rookie. Black Gold /10 cards are numbered 01/10 to 10/10.{oddsFocus === "free" ? " Downtown inserts don't drop in the Free Pack." : ""}</div> : null}
+              {packTenths(oddsFocus, "auto") > 0 && rookieAutoShareOf(oddsFocus) > 0 ? <div style={{ fontSize: 11, opacity: 0.75, marginTop: 4 }}>Rookie Auto replaces {Math.round(rookieAutoRate(oddsFocus) * 100)}% of Autograph pulls when the player is a 2026 rookie. Black Gold /10 cards are numbered 01/10 to 10/10.{oddsFocus === "free" ? " Downtown inserts don't drop in the Free Pack." : ""}</div> : null}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "5px 0", borderTop: "1px solid rgba(0,0,0,0.08)", fontSize: 13 }}>
                 <span style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ width: 12, height: 12, borderRadius: 3, background: RAINBOW }} />★ Chase 1/1</span>
                 <span style={{ fontWeight: 700 }}>{chaseSlotPct(oddsFocus) === 0 ? (isRebirthPack(oddsFocus) && currentRebirth() < 3 ? "Unlocks at Rebirth 3" : "None") : formatPct(chaseSlotPct(oddsFocus))}</span>
