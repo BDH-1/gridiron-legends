@@ -10,7 +10,7 @@ const validTechnoStyle = (v: unknown): v is TechnoStyle => v === 0 || v === 1 ||
 type Stage = "idle" | "tearing" | "reveal" | "multi";
 interface Rarity { id: RarityId; name: string; short: string; tenths: Record<PackId, number>; rank: number; frame: string; ink: string; glow: string; bg: string }
 interface Team { abbr: string; name: string; primary: string; secondary: string }
-interface Player { id: string; name: string; team: Team; pos: string; num: number; tier: number; packId: HomeId | "season"; season?: SeasonId }
+interface Player { id: string; name: string; team: Team; pos: string; num: number; tier: number; packId: HomeId | "season"; season?: SeasonId; draft?: string }
 interface Card { uid: string; playerId: string; rarity: RarityId; packId: PackId; seq: number; via?: PackId; dyn?: number; sn?: number; ts?: TechnoStyle }
 interface RCard extends Card { flipped: boolean }
 interface Pack { id: PackId; name: string; hint: string; blurb: string; bg: string; trim: string; thumb: string; price: number }
@@ -49,7 +49,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.75.00"; // visible version label
+const VERSION = "2.76.00"; // visible version label
 const YEAR = "2027";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -338,6 +338,434 @@ const SEASON_CHASE: Record<SeasonId, Player[]> = Object.fromEntries(SEASON_IDS.m
 const ALL_SEASON_CHASE: Player[] = SEASON_IDS.flatMap((id) => SEASON_CHASE[id]);
 const SEASON_CHASE_IDS = new Set(ALL_SEASON_CHASE.map((p) => p.id));
 const currentSeasonPlayers = (): Player[] => SEASON_PLAYERS.filter((p) => p.season === seasonOf());
+// 2.76.00: verified draft information; seasonal copies share the player's record.
+// [year, round, overall pick, status]: 0 = NFL draft, 1 = undrafted (entry year), 2 = NFL supplemental draft.
+const DRAFT_ROSTER: Record<string, [number, number, number, number]> = {
+  "A.J. Brown": [2019, 2, 51, 0],
+  "A.J. Terrell": [2020, 1, 16, 0],
+  "AJ Barner": [2024, 4, 121, 0],
+  "Aaron Donald": [2014, 1, 13, 0],
+  "Aaron Jones": [2017, 5, 182, 0],
+  "Aaron Rodgers": [2005, 1, 24, 0],
+  "Abdul Carter": [2025, 1, 3, 0],
+  "Adonai Mitchell": [2024, 2, 52, 0],
+  "Adrian Peterson": [2007, 1, 7, 0],
+  "Aeneas Williams": [1991, 3, 59, 0],
+  "Aidan Hutchinson": [2022, 1, 2, 0],
+  "Alex Highsmith": [2020, 3, 102, 0],
+  "Alvin Kamara": [2017, 3, 67, 0],
+  "Amarius Mims": [2024, 1, 18, 0],
+  "Amon-Ra St. Brown": [2021, 4, 112, 0],
+  "Andre Johnson": [2003, 1, 3, 0],
+  "Andrei Iosivas": [2023, 6, 206, 0],
+  "Anthony Muñoz": [1980, 1, 3, 0],
+  "Anthony Richardson": [2023, 1, 4, 0],
+  "Antoine Winfield Jr.": [2020, 2, 45, 0],
+  "Antonio Gates": [2003, 0, 0, 1],
+  "Arian Foster": [2009, 0, 0, 1],
+  "Armand Membou": [2025, 1, 7, 0],
+  "Art Monk": [1980, 1, 18, 0],
+  "Arvell Reese": [2026, 1, 5, 0],
+  "Ashton Jeanty": [2025, 1, 6, 0],
+  "Baker Mayfield": [2018, 1, 1, 0],
+  "Barry Sanders": [1989, 1, 3, 0],
+  "Ben Sinnott": [2024, 2, 53, 0],
+  "Bijan Robinson": [2023, 1, 8, 0],
+  "Blake Corum": [2024, 3, 83, 0],
+  "Bo Nix": [2024, 1, 12, 0],
+  "Boomer Esiason": [1984, 2, 38, 0],
+  "Braelon Allen": [2024, 4, 134, 0],
+  "Brandon Aiyuk": [2020, 1, 25, 0],
+  "Breece Hall": [2022, 2, 36, 0],
+  "Brenton Strange": [2023, 2, 61, 0],
+  "Brett Favre": [1991, 2, 33, 0],
+  "Brian Branch": [2023, 2, 45, 0],
+  "Brian Burns": [2019, 1, 16, 0],
+  "Brian Dawkins": [1996, 2, 61, 0],
+  "Brian Robinson Jr.": [2022, 3, 98, 0],
+  "Brian Thomas Jr.": [2024, 1, 23, 0],
+  "Brian Urlacher": [2000, 1, 9, 0],
+  "Brock Bowers": [2024, 1, 13, 0],
+  "Brock Purdy": [2022, 7, 262, 0],
+  "Broderick Jones": [2023, 1, 14, 0],
+  "Bruce Smith": [1985, 1, 1, 0],
+  "Bryce Young": [2023, 1, 1, 0],
+  "Bucky Irving": [2024, 4, 125, 0],
+  "Budda Baker": [2017, 2, 36, 0],
+  "Byron Murphy II": [2024, 1, 16, 0],
+  "C.J. Stroud": [2023, 1, 2, 0],
+  "Caleb Downs": [2026, 1, 11, 0],
+  "Caleb Williams": [2024, 1, 1, 0],
+  "Calen Bullock": [2024, 3, 78, 0],
+  "Calvin Johnson": [2007, 1, 2, 0],
+  "Calvin Ridley": [2018, 1, 26, 0],
+  "Cam Newton": [2011, 1, 1, 0],
+  "Cam Skattebo": [2025, 4, 105, 0],
+  "Cam Ward": [2025, 1, 1, 0],
+  "Cameron Heyward": [2011, 1, 31, 0],
+  "Carnell Tate": [2026, 1, 4, 0],
+  "Carson Schwesinger": [2025, 2, 33, 0],
+  "CeeDee Lamb": [2020, 1, 17, 0],
+  "Chad Johnson": [2001, 2, 36, 0],
+  "Charles Woodson": [1998, 1, 4, 0],
+  "Chase Brown": [2023, 5, 163, 0],
+  "Chop Robinson": [2024, 1, 21, 0],
+  "Chris Godwin": [2017, 3, 84, 0],
+  "Chris Jones": [2016, 2, 37, 0],
+  "Chris Olave": [2022, 1, 11, 0],
+  "Christian Darrisaw": [2021, 1, 23, 0],
+  "Christian Gonzalez": [2023, 1, 17, 0],
+  "Christian McCaffrey": [2017, 1, 8, 0],
+  "Christian Watson": [2022, 2, 34, 0],
+  "Chuba Hubbard": [2021, 4, 126, 0],
+  "Cole Bishop": [2024, 2, 60, 0],
+  "Colston Loveland": [2025, 1, 10, 0],
+  "Cooper DeJean": [2024, 2, 40, 0],
+  "Cooper Kupp": [2017, 3, 69, 0],
+  "Courtland Sutton": [2018, 2, 40, 0],
+  "Cris Carter": [1987, 4, 0, 2],
+  "Curtis Martin": [1995, 3, 74, 0],
+  "D'Andre Swift": [2020, 2, 35, 0],
+  "DJ Moore": [2018, 1, 24, 0],
+  "DK Metcalf": [2019, 2, 64, 0],
+  "Dak Prescott": [2016, 4, 135, 0],
+  "Dallas Goedert": [2018, 2, 49, 0],
+  "Dallas Turner": [2024, 1, 17, 0],
+  "Dalton Kincaid": [2023, 1, 25, 0],
+  "Dan Fouts": [1973, 3, 64, 0],
+  "Dan Marino": [1983, 1, 27, 0],
+  "Daniel Jones": [2019, 1, 6, 0],
+  "Danielle Hunter": [2015, 3, 88, 0],
+  "Darnell Wright": [2023, 1, 10, 0],
+  "Darrell Green": [1983, 1, 28, 0],
+  "Darrelle Revis": [2007, 1, 14, 0],
+  "Davante Adams": [2014, 2, 53, 0],
+  "David Bailey": [2026, 1, 2, 0],
+  "David Montgomery": [2019, 3, 73, 0],
+  "David Njoku": [2017, 1, 29, 0],
+  "De'Von Achane": [2023, 3, 84, 0],
+  "DeForest Buckner": [2016, 1, 7, 0],
+  "DeVonta Smith": [2021, 1, 10, 0],
+  "Deebo Samuel": [2019, 2, 36, 0],
+  "Deion Sanders": [1989, 1, 5, 0],
+  "Demario Davis": [2012, 3, 77, 0],
+  "Denzel Ward": [2018, 1, 4, 0],
+  "Derek Stingley Jr.": [2022, 1, 3, 0],
+  "Derrick Brooks": [1995, 1, 28, 0],
+  "Derrick Brown": [2020, 1, 7, 0],
+  "Derrick Henry": [2016, 2, 45, 0],
+  "Derrick Thomas": [1989, 1, 4, 0],
+  "Derwin James": [2018, 1, 17, 0],
+  "Devon Witherspoon": [2023, 1, 5, 0],
+  "Dexter Lawrence": [2019, 1, 17, 0],
+  "Dick Butkus": [1965, 1, 3, 0],
+  "Dillon Gabriel": [2025, 3, 94, 0],
+  "Donovan McNabb": [1999, 1, 2, 0],
+  "Dontayvion Wicks": [2023, 5, 159, 0],
+  "Drake London": [2022, 1, 8, 0],
+  "Drake Maye": [2024, 1, 3, 0],
+  "Drew Brees": [2001, 2, 32, 0],
+  "Earl Campbell": [1978, 1, 1, 0],
+  "Ed Reed": [2002, 1, 24, 0],
+  "Eddie George": [1996, 1, 14, 0],
+  "Edgerrin Cooper": [2024, 2, 45, 0],
+  "Edgerrin James": [1999, 1, 4, 0],
+  "Eli Manning": [2004, 1, 1, 0],
+  "Emeka Egbuka": [2025, 1, 19, 0],
+  "Emmitt Smith": [1990, 1, 17, 0],
+  "Ennis Rakestraw Jr.": [2024, 2, 61, 0],
+  "Eric Dickerson": [1983, 1, 2, 0],
+  "Evan Engram": [2017, 1, 23, 0],
+  "Fernando Mendoza": [2026, 1, 1, 0],
+  "Foyesade Oluokun": [2018, 6, 200, 0],
+  "Francis Mauigoa": [2026, 1, 10, 0],
+  "Franco Harris": [1972, 1, 13, 0],
+  "Fred Taylor": [1998, 1, 9, 0],
+  "Fred Warner": [2018, 3, 70, 0],
+  "Garrett Wilson": [2022, 1, 10, 0],
+  "Geno Smith": [2013, 2, 39, 0],
+  "George Kittle": [2017, 5, 146, 0],
+  "George Pickens": [2022, 2, 52, 0],
+  "Gervon Dexter": [2023, 2, 53, 0],
+  "Harold Fannin Jr.": [2025, 3, 67, 0],
+  "Harrison Smith": [2012, 1, 29, 0],
+  "Hunter Henry": [2016, 2, 35, 0],
+  "Isaac Guerendo": [2024, 4, 129, 0],
+  "Isaiah Likely": [2022, 4, 139, 0],
+  "Isiah Pacheco": [2022, 7, 251, 0],
+  "J.J. McCarthy": [2024, 1, 10, 0],
+  "J.J. Watt": [2011, 1, 11, 0],
+  "JC Latham": [2024, 1, 7, 0],
+  "Ja'Marr Chase": [2021, 1, 5, 0],
+  "Jack Bech": [2025, 2, 58, 0],
+  "Jack Campbell": [2023, 1, 18, 0],
+  "Jadarian Price": [2026, 1, 32, 0],
+  "Jaelan Phillips": [2021, 1, 18, 0],
+  "Jahdae Barron": [2025, 1, 20, 0],
+  "Jahmyr Gibbs": [2023, 1, 12, 0],
+  "Jake Ferguson": [2022, 4, 129, 0],
+  "Jakobi Meyers": [2019, 0, 0, 1],
+  "Jalen Carter": [2023, 1, 9, 0],
+  "Jalen Hurts": [2020, 2, 53, 0],
+  "Jalen McMillan": [2024, 3, 92, 0],
+  "Jalen Milroe": [2025, 3, 92, 0],
+  "Jalen Nailor": [2022, 6, 191, 0],
+  "Jalen Ramsey": [2016, 1, 5, 0],
+  "Jalon Walker": [2025, 1, 15, 0],
+  "Jameis Winston": [2015, 1, 1, 0],
+  "James Conner": [2017, 3, 105, 0],
+  "James Cook": [2022, 2, 63, 0],
+  "James Pearce Jr.": [2025, 1, 26, 0],
+  "Jameson Williams": [2022, 1, 12, 0],
+  "Jared Goff": [2016, 1, 1, 0],
+  "Jared Verse": [2024, 1, 19, 0],
+  "Jauan Jennings": [2020, 7, 217, 0],
+  "Javonte Williams": [2021, 2, 35, 0],
+  "Jaxon Smith-Njigba": [2023, 1, 20, 0],
+  "Jaxson Dart": [2025, 1, 25, 0],
+  "Jaycee Horn": [2021, 1, 8, 0],
+  "Jayden Daniels": [2024, 1, 2, 0],
+  "Jayden Higgins": [2025, 2, 34, 0],
+  "Jayden Reed": [2023, 2, 50, 0],
+  "Jaylen Waddle": [2021, 1, 6, 0],
+  "Jaylen Warren": [2022, 0, 0, 1],
+  "Jaylen Wright": [2024, 4, 120, 0],
+  "Jeffery Simmons": [2019, 1, 19, 0],
+  "Jer'Zhan Newton": [2024, 2, 36, 0],
+  "Jeremiyah Love": [2026, 1, 3, 0],
+  "Jerome Bettis": [1993, 1, 10, 0],
+  "Jerry Jeudy": [2020, 1, 15, 0],
+  "Jerry Rice": [1985, 1, 16, 0],
+  "Jessie Bates III": [2018, 2, 54, 0],
+  "Jim Brown": [1957, 1, 6, 0],
+  "Jim Kelly": [1983, 1, 14, 0],
+  "Joe Alt": [2024, 1, 5, 0],
+  "Joe Burrow": [2020, 1, 1, 0],
+  "Joe Greene": [1969, 1, 4, 0],
+  "Joe Montana": [1979, 3, 82, 0],
+  "Joe Namath": [1965, 1, 12, 0],
+  "Joe Thomas": [2007, 1, 3, 0],
+  "John Elway": [1983, 1, 1, 0],
+  "John Riggins": [1971, 1, 6, 0],
+  "Johnny Unitas": [1955, 9, 102, 0],
+  "Jonah Elliss": [2024, 3, 76, 0],
+  "Jonathan Greenard": [2020, 3, 90, 0],
+  "Jonathan Ogden": [1996, 1, 4, 0],
+  "Jonathan Taylor": [2020, 2, 41, 0],
+  "Jordan Addison": [2023, 1, 23, 0],
+  "Jordan Love": [2020, 1, 26, 0],
+  "Jordan Mailata": [2018, 7, 233, 0],
+  "Jordyn Tyson": [2026, 1, 8, 0],
+  "Josh Allen": [2018, 1, 7, 0],
+  "Josh Downs": [2023, 3, 79, 0],
+  "Josh Hines-Allen": [2019, 1, 7, 0],
+  "Josh Jacobs": [2019, 1, 24, 0],
+  "Julio Jones": [2011, 1, 6, 0],
+  "Julius Peppers": [2002, 1, 2, 0],
+  "Junior Seau": [1990, 1, 5, 0],
+  "Justin Fields": [2021, 1, 11, 0],
+  "Justin Herbert": [2020, 1, 6, 0],
+  "Justin Jefferson": [2020, 1, 22, 0],
+  "Kadyn Proctor": [2026, 1, 12, 0],
+  "Kaleb Johnson": [2025, 3, 83, 0],
+  "Kamari Lassiter": [2024, 2, 42, 0],
+  "Kayvon Thibodeaux": [2022, 1, 5, 0],
+  "Keenan Allen": [2013, 3, 76, 0],
+  "Keldric Faulk": [2026, 1, 31, 0],
+  "Kelvin Banks Jr.": [2025, 1, 9, 0],
+  "Ken Stabler": [1968, 2, 52, 0],
+  "Kenneth Walker III": [2022, 2, 41, 0],
+  "Kenyon Sadiq": [2026, 1, 16, 0],
+  "Keon Coleman": [2024, 2, 33, 0],
+  "Khalil Shakir": [2022, 5, 148, 0],
+  "Kirk Cousins": [2012, 4, 102, 0],
+  "Kool-Aid McKinstry": [2024, 2, 41, 0],
+  "Kurt Warner": [1994, 0, 0, 1],
+  "Kyle Hamilton": [2022, 1, 14, 0],
+  "Kyle Pitts": [2021, 1, 4, 0],
+  "Kyler Murray": [2019, 1, 1, 0],
+  "Kyren Williams": [2022, 5, 164, 0],
+  "LaDainian Tomlinson": [2001, 1, 5, 0],
+  "Ladd McConkey": [2024, 2, 34, 0],
+  "Laiatu Latu": [2024, 1, 15, 0],
+  "Lamar Jackson": [2018, 1, 32, 0],
+  "Lane Johnson": [2013, 1, 4, 0],
+  "Larry Csonka": [1968, 1, 8, 0],
+  "Larry Fitzgerald": [2004, 1, 3, 0],
+  "Lawrence Taylor": [1981, 1, 2, 0],
+  "Len Dawson": [1957, 1, 5, 0],
+  "Leo Chenal": [2022, 3, 103, 0],
+  "Leonard Williams": [2015, 1, 6, 0],
+  "Luke Kuechly": [2012, 1, 9, 0],
+  "Luke McCaffrey": [2024, 3, 100, 0],
+  "Luke Musgrave": [2023, 2, 42, 0],
+  "Luke Schoonmaker": [2023, 2, 58, 0],
+  "Luther Burden III": [2025, 2, 39, 0],
+  "Makai Lemon": [2026, 1, 20, 0],
+  "Malaki Starks": [2025, 1, 27, 0],
+  "Malik Nabers": [2024, 1, 6, 0],
+  "Mansoor Delane": [2026, 1, 6, 0],
+  "Marcus Allen": [1982, 1, 10, 0],
+  "Mark Andrews": [2018, 3, 86, 0],
+  "Marlon Humphrey": [2017, 1, 16, 0],
+  "Marshall Faulk": [1994, 1, 2, 0],
+  "Marshawn Lynch": [2007, 1, 12, 0],
+  "Marvin Harrison": [1996, 1, 19, 0],
+  "Marvin Harrison Jr.": [2024, 1, 4, 0],
+  "Marvin Mims Jr.": [2023, 2, 63, 0],
+  "Mason Graham": [2025, 1, 5, 0],
+  "Mason Taylor": [2025, 2, 42, 0],
+  "Matthew Golden": [2025, 1, 23, 0],
+  "Matthew Stafford": [2009, 1, 1, 0],
+  "Maurice Jones-Drew": [2006, 2, 60, 0],
+  "Maxx Crosby": [2019, 4, 106, 0],
+  "Micah Parsons": [2021, 1, 12, 0],
+  "Michael Irvin": [1988, 1, 11, 0],
+  "Michael Mayer": [2023, 2, 35, 0],
+  "Michael Penix Jr.": [2024, 1, 8, 0],
+  "Michael Pittman Jr.": [2020, 2, 34, 0],
+  "Michael Strahan": [1993, 2, 40, 0],
+  "Michael Vick": [2001, 1, 1, 0],
+  "Michael Wilson": [2023, 3, 94, 0],
+  "Mike Evans": [2014, 1, 7, 0],
+  "Mike Sainristil": [2024, 2, 50, 0],
+  "Minkah Fitzpatrick": [2018, 1, 11, 0],
+  "Montez Sweat": [2019, 1, 26, 0],
+  "Mykel Williams": [2025, 1, 11, 0],
+  "Myles Garrett": [2017, 1, 1, 0],
+  "Nate Wiggins": [2024, 1, 30, 0],
+  "Ndamukong Suh": [2010, 1, 2, 0],
+  "Nick Bolton": [2021, 2, 58, 0],
+  "Nick Bosa": [2019, 1, 2, 0],
+  "Nick Emmanwori": [2025, 2, 35, 0],
+  "Nico Collins": [2021, 3, 89, 0],
+  "Nik Bonitto": [2022, 2, 64, 0],
+  "Olu Fashanu": [2024, 1, 11, 0],
+  "Omarion Hampton": [2025, 1, 22, 0],
+  "Ozzie Newsome": [1978, 1, 23, 0],
+  "Pat Freiermuth": [2021, 2, 55, 0],
+  "Patrick Mahomes": [2017, 1, 10, 0],
+  "Patrick Queen": [2020, 1, 28, 0],
+  "Patrick Surtain II": [2021, 1, 9, 0],
+  "Payton Wilson": [2024, 3, 98, 0],
+  "Penei Sewell": [2021, 1, 7, 0],
+  "Peter Woods": [2026, 1, 29, 0],
+  "Peyton Manning": [1998, 1, 1, 0],
+  "Puka Nacua": [2023, 5, 177, 0],
+  "Quinnen Williams": [2019, 1, 3, 0],
+  "Quinshon Judkins": [2025, 2, 36, 0],
+  "Quinyon Mitchell": [2024, 1, 22, 0],
+  "RJ Harvey": [2025, 2, 60, 0],
+  "Rachaad White": [2022, 3, 91, 0],
+  "Randall Cunningham": [1985, 2, 37, 0],
+  "Randy Moss": [1998, 1, 21, 0],
+  "Rashan Gary": [2019, 1, 12, 0],
+  "Rashawn Slater": [2021, 1, 13, 0],
+  "Rashee Rice": [2023, 2, 55, 0],
+  "Ray Davis": [2024, 4, 128, 0],
+  "Ray Lewis": [1996, 1, 26, 0],
+  "Reggie Bush": [2006, 1, 2, 0],
+  "Reggie White": [1984, 1, 4, 2],
+  "Rhamondre Stevenson": [2021, 4, 120, 0],
+  "Richard Sherman": [2011, 5, 154, 0],
+  "Rickey Jackson": [1981, 2, 51, 0],
+  "Ricky Pearsall": [2024, 1, 31, 0],
+  "Rob Gronkowski": [2010, 2, 42, 0],
+  "Roger Staubach": [1964, 10, 129, 0],
+  "Rome Odunze": [2024, 1, 9, 0],
+  "Romeo Doubs": [2022, 4, 132, 0],
+  "Ronde Barber": [1997, 3, 66, 0],
+  "Ronnie Lott": [1981, 1, 8, 0],
+  "Roquan Smith": [2018, 1, 8, 0],
+  "Rueben Bain Jr.": [2026, 1, 15, 0],
+  "Sam Darnold": [2018, 1, 3, 0],
+  "Sam LaPorta": [2023, 2, 34, 0],
+  "Saquon Barkley": [2018, 1, 2, 0],
+  "Sauce Gardner": [2022, 1, 4, 0],
+  "Shannon Sharpe": [1990, 7, 192, 0],
+  "Shedeur Sanders": [2025, 5, 144, 0],
+  "Shemar Stewart": [2025, 1, 17, 0],
+  "Sonny Styles": [2026, 1, 7, 0],
+  "Spencer Fano": [2026, 1, 9, 0],
+  "Spencer Rattler": [2024, 5, 150, 0],
+  "Stefon Diggs": [2015, 5, 146, 0],
+  "Steve Largent": [1976, 4, 117, 0],
+  "Steve McNair": [1995, 1, 3, 0],
+  "Steve Smith Sr.": [2001, 3, 74, 0],
+  "Steve Young": [1984, 1, 1, 2],
+  "T.J. Hockenson": [2019, 1, 8, 0],
+  "T.J. Watt": [2017, 1, 30, 0],
+  "Taliese Fuaga": [2024, 1, 14, 0],
+  "Tank Bigsby": [2023, 3, 88, 0],
+  "Tank Dell": [2023, 3, 69, 0],
+  "Tee Higgins": [2020, 2, 33, 0],
+  "Terrell Davis": [1995, 6, 196, 0],
+  "Terrell Owens": [1996, 3, 89, 0],
+  "Terrion Arnold": [2024, 1, 24, 0],
+  "Terry McLaurin": [2019, 3, 76, 0],
+  "Tetairoa McMillan": [2025, 1, 8, 0],
+  "Theo Johnson": [2024, 4, 107, 0],
+  "Thurman Thomas": [1988, 2, 40, 0],
+  "Tim Brown": [1988, 1, 6, 0],
+  "Tom Brady": [2000, 6, 199, 0],
+  "Tony Boselli": [1995, 1, 2, 0],
+  "Tony Gonzalez": [1997, 1, 13, 0],
+  "Tony Pollard": [2019, 4, 128, 0],
+  "Travis Etienne Jr.": [2021, 1, 25, 0],
+  "Travis Hunter": [2025, 1, 2, 0],
+  "Travis Kelce": [2013, 3, 63, 0],
+  "Travon Walker": [2022, 1, 1, 0],
+  "Tre Harris": [2025, 2, 55, 0],
+  "TreVeyon Henderson": [2025, 2, 38, 0],
+  "Tremaine Edmunds": [2018, 1, 16, 0],
+  "Trent McDuffie": [2022, 1, 21, 0],
+  "Trent Williams": [2010, 1, 4, 0],
+  "Trevon Diggs": [2020, 2, 51, 0],
+  "Trevor Lawrence": [2021, 1, 1, 0],
+  "Trey Benson": [2024, 3, 66, 0],
+  "Trey Hendrickson": [2017, 3, 103, 0],
+  "Trey McBride": [2022, 2, 55, 0],
+  "Tristan Wirfs": [2020, 1, 13, 0],
+  "Troy Aikman": [1989, 1, 1, 0],
+  "Troy Fautanu": [2024, 1, 20, 0],
+  "Troy Franklin": [2024, 4, 102, 0],
+  "Troy Polamalu": [2003, 1, 16, 0],
+  "Tua Tagovailoa": [2020, 1, 5, 0],
+  "Ty Law": [1995, 1, 23, 0],
+  "Ty Simpson": [2026, 1, 13, 0],
+  "Tyjae Spears": [2023, 3, 81, 0],
+  "Tyler Guyton": [2024, 1, 29, 0],
+  "Tyler Nubin": [2024, 2, 47, 0],
+  "Tyler Shough": [2025, 2, 40, 0],
+  "Tyler Smith": [2022, 1, 24, 0],
+  "Tyler Warren": [2025, 1, 14, 0],
+  "Tyrone Tracy Jr.": [2024, 5, 166, 0],
+  "Vita Vea": [2018, 1, 12, 0],
+  "Walter Jones": [1997, 1, 6, 0],
+  "Walter Nolen": [2025, 1, 16, 0],
+  "Walter Payton": [1975, 1, 4, 0],
+  "Wan'Dale Robinson": [2022, 2, 43, 0],
+  "Warren Moon": [1978, 0, 0, 1],
+  "Warren Sapp": [1995, 1, 12, 0],
+  "Will Anderson Jr.": [2023, 1, 3, 0],
+  "Will Campbell": [2025, 1, 4, 0],
+  "Will Johnson": [2025, 2, 47, 0],
+  "Will Levis": [2023, 2, 33, 0],
+  "Xavier Legette": [2024, 1, 32, 0],
+  "Xavier McKinney": [2020, 2, 36, 0],
+  "Xavier Worthy": [2024, 1, 28, 0],
+  "Zach Charbonnet": [2023, 2, 52, 0],
+  "Zach Sieler": [2018, 7, 238, 0],
+  "Zach Thomas": [1996, 5, 154, 0],
+  "Zaire Franklin": [2018, 7, 235, 0],
+  "Zay Flowers": [2023, 1, 22, 0],
+};
+for (const p of Object.values(PBYID)) {
+  const d = DRAFT_ROSTER[p.name];
+  if (!d) continue;
+  const [year, round, pick, status] = d;
+  p.draft = status === 1 ? "Undrafted · " + year : "Drafted " + year + (status === 2 ? " (supplemental)" : "") + (round ? " · Rd " + round + (pick ? ", Pick " + pick : "") : "");
+}
 // Players of the Week: standout performers named weekly award winners in the 2026 season (NFL.com / Pro-Football-Reference). Any pack can pull one at a very rare rate; the POTW pack draws from this list too.
 const POTW_NAMES = ["Kenneth Walker III", "D'Andre Swift", "Josh Allen", "Brock Purdy", "Brock Bowers", "Bijan Robinson", "Drake Maye", "Tetairoa McMillan", "Jaylen Warren", "Jahmyr Gibbs", "C.J. Stroud", "Caleb Williams", "Joe Burrow", "Michael Penix Jr.", "Tee Higgins", "Jordan Love", "T.J. Watt", "Foyesade Oluokun", "Jalen Ramsey", "Chris Jones"];
 const POTW_PLAYERS: Player[] = POTW_NAMES.map((n) => PLAYERS.find((p) => p.name === n)).filter((p): p is Player => p !== undefined);
@@ -3159,6 +3587,30 @@ h1[data-gl-title]::after{content:"LEGENDS 26";display:block;margin-top:6px;font-
 .glt-compact.glt-card.glt-t3 .glt-name{color:#fff;text-shadow:-.7px 0 #00cfe8,.7px 0 #ff209f,0 0 2px #160b30,0 1px 2px #160b30}
 .glt-card:not(.glt-compact).glt-t3 .glt-t-name{background:linear-gradient(180deg,#fff 0%,#dce2ee 20%,#b7c0d0 35%,#929db2 78%,#e6eaf5 90%,#fff 100%)}
 
+/* 2.76.00: fit draft information and ratings on compact card backs */
+[data-gl-card-stats]{min-width:0;max-width:100%}
+[data-gl-card-stats]>div{box-sizing:border-box;min-width:0}
+[data-gl-card-stats]>div>*{flex-shrink:0;min-width:0}
+[data-gl-card-stats]>div>div:nth-child(5){flex:1 1 0;min-height:0}
+.gl-stats-compact,.gl-stats-compact *{box-sizing:border-box}
+.gl-stats-compact>div{padding:4px 5px!important;line-height:1.1}
+.gl-stats-compact>div>div:nth-child(1){font-size:5.5px!important;letter-spacing:0!important;white-space:nowrap}
+.gl-stats-compact>div>div:nth-child(2){margin-top:3px!important;gap:3px!important}
+.gl-stats-compact>div>div:nth-child(2)>div:first-child{min-width:22px!important;height:22px!important;font-size:11px!important;border-radius:5px!important}
+.gl-stats-compact>div>div:nth-child(2)>div:nth-child(2)>div:first-child{font-size:8.5px!important;line-height:1.05!important;overflow-wrap:anywhere}
+.gl-stats-compact>div>div:nth-child(2)>div:nth-child(2)>div:last-child{gap:3px!important;margin-top:1px!important;font-size:6px;line-height:1}
+.gl-stats-compact>div>div:nth-child(2)>div:nth-child(2)>div:last-child>*{font-size:6px!important}
+.gl-stats-compact>div>div:nth-child(3){font-size:6.5px!important;line-height:1.15!important;margin-top:3px!important;overflow-wrap:anywhere}
+.gl-stats-compact>div>div:nth-child(3)>div:first-child{display:inline;margin-right:3px}
+.gl-stats-compact [data-gl-draft]{font-size:6.5px!important;margin:1px 0!important}
+.gl-stats-compact>div>div:nth-child(4){font-size:6.5px!important;margin-top:3px!important;letter-spacing:0!important}
+.gl-stats-compact>div>div:nth-child(5){gap:1px!important;margin-top:2px!important}
+.gl-stats-compact>div>div:nth-child(5)>div{gap:2px!important;min-height:0}
+.gl-stats-compact>div>div:nth-child(5)>div>div:first-child{width:0!important;flex:1 1 0;font-size:6.5px!important;line-height:1!important;overflow-wrap:anywhere}
+.gl-stats-compact>div>div:nth-child(5)>div>div:nth-child(2){flex:0 1 16px!important;min-width:4px;height:4px!important}
+.gl-stats-compact>div>div:nth-child(5)>div>div:last-child{width:12px!important;font-size:6.5px!important;text-align:right;flex:none}
+.gl-stats-compact>div>div:nth-child(6){font-size:5.5px!important;margin-top:2px!important;line-height:1!important}
+
 `;
 
 // ---- cards ----
@@ -3501,21 +3953,22 @@ function CardStats(p: { card: Card; compact?: boolean }): ReactNode {
   const c = p.compact === true, card = p.card, player = playerOf(card.playerId), r = skin(card);
   const { wrap, inner } = chrome(card, c, theme.font.family);
   return (
-    <div className={card.rarity === "patch" ? "glj-stats" : undefined} style={wrap}>
+    <div className={(card.rarity === "patch" ? "glj-stats" : "") + (c ? " gl-stats-compact" : " gl-stats-full")} data-gl-card-stats="1" style={wrap}>
       <div style={{ ...inner, padding: c ? "5px 6px 6px" : "7px 8px 8px", color: card.rarity === "techno" ? "#ffffff" : card.rarity === "patch" ? jerseyColors(player.team).ink : r.ink }}>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: c ? 8 : 9, fontWeight: theme.weight.semibold, letterSpacing: 0.4, textTransform: "uppercase", opacity: 0.85 }}><span>{SET}</span><span>{YEAR}</span></div>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: c ? 8 : 9, fontWeight: theme.weight.semibold, letterSpacing: 0.4, textTransform: "uppercase", opacity: 0.85 }}><span>{c ? "GRIDIRON" : SET}</span><span>{YEAR}</span></div>
         <div style={{ display: "flex", alignItems: "center", gap: c ? 6 : 8, marginTop: c ? 4 : 6 }}>
           <div style={{ minWidth: c ? 32 : 40, height: c ? 32 : 40, borderRadius: 8, background: "rgba(0,0,0,0.78)", border: "1px solid rgba(255,220,80,0.85)", color: "#ffe27a", fontWeight: 800, fontSize: c ? 14 : 18, display: "flex", alignItems: "center", justifyContent: "center" }}>{overallOf(player, card.rarity)}</div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: c ? 11 : 13, fontWeight: 800, lineHeight: 1.15 }}>{player.name}</div>
             <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 3, flexWrap: "wrap" }}><PosBadge pos={player.pos} compact={c} /><span style={{ fontSize: c ? 9 : 11, fontWeight: 800 }}>#{player.num}</span></div>
           </div>
-          <TeamBadge team={player.team} size={c ? 30 : 38} />
+          <TeamBadge team={player.team} size={c ? 20 : 38} />
         </div>
         <div style={{ fontSize: c ? 8 : 10, marginTop: c ? 4 : 6, opacity: 0.85, lineHeight: 1.35 }}>
-          <div>{player.team.name}</div>
-          <div><span style={badgeStyle(card.rarity, c)}>{RB[card.rarity].short}</span> {r.name} · {PB[originPack(card)].name} · {overallOf(player, card.rarity)} OVR</div>
-          <div>Value {money(sellVal(card))}<MarketTag card={card} /> · Pull chance {chanceText(card)}</div>
+          <div>{c ? player.team.abbr : player.team.name}</div>
+          {player.draft ? <div data-gl-draft="1" style={{ fontWeight: 800, lineHeight: 1.25, fontSize: c ? 7 : 10, marginTop: c ? 1 : 2, overflowWrap: "anywhere" }}>{player.draft}</div> : null}
+          <div>{c ? <>{RB[card.rarity].short} · {PB[originPack(card)].name.replace(" Pack", "")}</> : <><span style={badgeStyle(card.rarity, c)}>{RB[card.rarity].short}</span> {r.name} · {PB[originPack(card)].name} · {overallOf(player, card.rarity)} OVR</>}</div>
+          <div>{c ? <>Value {money(sellVal(card))}<MarketTag card={card} /></> : <>Value {money(sellVal(card))}<MarketTag card={card} /> · Pull chance {chanceText(card)}</>}</div>
         </div>
         <div style={{ marginTop: c ? 6 : 8, fontSize: c ? 8 : 9, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase" }}>Game ratings</div>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: c ? 3 : 5, marginTop: 4 }}>
@@ -3527,7 +3980,7 @@ function CardStats(p: { card: Card; compact?: boolean }): ReactNode {
             </div>
           ))}
         </div>
-        <div style={{ marginTop: c ? 4 : 6, fontSize: c ? 7 : 8, lineHeight: 1.3, opacity: 0.75, fontWeight: 600 }}>Simulated video-game ratings, not official or career stats.</div>
+        <div style={{ marginTop: c ? 4 : 6, fontSize: c ? 7 : 8, lineHeight: 1.3, opacity: 0.75, fontWeight: 600 }}>{c ? "Simulated game ratings" : "Simulated video-game ratings, not official or career stats."}</div>
       </div>
     </div>
   );
