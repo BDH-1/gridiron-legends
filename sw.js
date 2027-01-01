@@ -1,5 +1,5 @@
-const CACHE = "gl-2026-v2.69.00";
-const PRECACHE = ["./", "./index.html", "./app.js?v=269", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./apple-touch-icon.png", "./favicon.png", "./icon-192-maskable.png", "./icon-512-maskable.png"];
+const CACHE = "gl-2026-v2.70.00";
+const PRECACHE = ["./", "./index.html", "./app.js?v=270", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./apple-touch-icon.png", "./favicon.png", "./icon-192-maskable.png", "./icon-512-maskable.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {

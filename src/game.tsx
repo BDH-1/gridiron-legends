@@ -47,7 +47,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.69.00"; // visible version label
+const VERSION = "2.70.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -754,6 +754,66 @@ function cardValAt(c: Card, m: number): number {
 // 2.68.00: keep the new variant prices in their intended order after pack scaling, Dynasty caps and the market:
 // Holo/Prizm above Gold, Mosaic above Autograph, Patch Auto above Mosaic, Rookie Auto above Patch Auto,
 // Downtown above Rookie Auto, Black Gold /10 above Downtown, and Black Gold /10 below the 1/1 when there is room.
+// 2.70.00: Holos under 200 are spread across 100–199 by the player's underlying market value within that pack and Dynasty tier.
+const holoSpreads = new Map<string, number[]>();
+let holoSpreadMarket: MarketData | null = null;
+let holoSpreadDay = -1;
+function holoUnderlying(c: Card, m: number): number {
+  const base = Math.max(baseCardVal({ ...c, rarity: "gold" }), baseCardVal({ ...c, rarity: "silver" }));
+  const dyn = validDynTier(c.dyn) && isRebirthPack(sourceOf(c));
+  return base * m * (dyn ? DYN_VALUE_SCALE[(c.dyn as number) - 1] as number : 1);
+}
+function holoSpreadOf(c: Card, m: number): number {
+  const player = playerOf(c.playerId);
+  const src = sourceOf(c);
+  const via: PackId = src === "free" ? player.packId : src;
+  const dyn = validDynTier(c.dyn) && isRebirthPack(via) ? c.dyn as number : undefined;
+  const poolRebirth = dyn ?? Math.max(1, liveRebirth);
+  const key = via + "|" + (dyn ?? "") + "|" + (isRebirthPack(via) ? dynastyMinOvr(poolRebirth) : "");
+  const day = marketDay();
+  if (holoSpreadMarket !== liveMarket || holoSpreadDay !== day) {
+    holoSpreads.clear();
+    holoSpreadMarket = liveMarket;
+    holoSpreadDay = day;
+  }
+  let dist = holoSpreads.get(key);
+  if (!dist) {
+    const pool = isRebirthPack(via) ? PLAYERS.filter((p) => ratingOf(p) >= dynastyMinOvr(poolRebirth)) : valuePoolOf(via);
+    dist = [];
+    for (const p of pool) {
+      const peer: Card = { uid: "", playerId: p.id, rarity: "holo", packId: via, seq: 0, ...(dyn ? { dyn } : {}) };
+      const pm = marketMult(p.name);
+      if (previousHoloAt(peer, pm) < 200) dist.push(holoUnderlying(peer, pm));
+    }
+    dist.sort((a, b) => a - b);
+    holoSpreads.set(key, dist);
+  }
+  const x = holoUnderlying(c, m), n = dist.length;
+  if (n <= 1) return 150;
+  if (x <= (dist[0] as number)) return 100;
+  if (x >= (dist[n - 1] as number)) return 199;
+  let lo = 0, hi = n;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if ((dist[mid] as number) < x) lo = mid + 1; else hi = mid;
+  }
+  let first = lo, last = lo;
+  if (dist[lo] === x) {
+    while (last + 1 < n && dist[last + 1] === x) last++;
+    return Math.round(100 + 99 * ((first + last) / 2) / (n - 1));
+  }
+  const a = dist[lo - 1] as number, b = dist[lo] as number;
+  const pos = lo - 1 + (x - a) / (b - a);
+  return Math.max(100, Math.min(199, Math.round(100 + 99 * pos / (n - 1))));
+}
+function previousHoloAt(c: Card, m: number): number {
+  const at = (r: RarityId): number => cardValAt({ ...c, rarity: r }, m);
+  const one = at("super"), gold = at("gold");
+  let holo = Math.max(at("holo"), Math.round(gold * 1.2), gold + 1);
+  if (holo >= one && one > gold + 2) holo = Math.max(gold + 1, one - 1);
+  return Math.max(100, holo, gold + 1);
+}
+
 function ladderValueAt(c: Card, m: number): number {
   const raw = cardValAt(c, m);
   if (!isVariant(c.rarity)) return raw;
@@ -800,6 +860,11 @@ function ladderValueAt(c: Card, m: number): number {
     for (let i = 4; i >= 0; i--) boosted[i] = Math.min(boosted[i] as number, (i === 4 ? one : boosted[i + 1] as number) - 1);
   }
   [mosaic, patch, rauto, downtown, black] = boosted as [number, number, number, number, number];
+  if (c.rarity === "holo" && holo < 200) {
+    // Other rarities keep their existing values. Holo stays above Gold and below Mosaic and the 1/1.
+    holo = Math.max(100, holoSpreadOf(c, m), gold + 1);
+    holo = Math.min(holo, mosaic - 1, one - 1);
+  }
   const out: Partial<Record<RarityId, number>> = { holo, mosaic, patch, rauto, downtown, black };
   return Math.max(1, out[c.rarity] ?? raw);
 }
