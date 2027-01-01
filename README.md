@@ -39,3 +39,14 @@ git push origin main
 A minute or two later, open [the live app](https://bdh-1.github.io/gridiron-legends/) again. The service worker loads `index.html` from the network first so a new version shows on the next open. If you installed it on your iPhone home screen, close the app completely (swipe it away from the app switcher) and tap the icon again.
 
 The title at the top of the game is **Gridiron Legends 27**.
+
+## Weekly Players of the Week
+
+After each week's Monday night game, the Players of the Week can change by updating only `potw.json`:
+
+```bash
+python3 scripts/update-potw.py --dry-run   # preview the latest completed week
+python3 scripts/update-potw.py             # write potw.json
+```
+
+Publish only `potw.json` for a weekly rotation; no build or app release is needed. Run `python3 scripts/update-potw.py --help` for choosing a specific week or season. Keep every existing id in `pastChase` when editing the file by hand.

@@ -11,7 +11,7 @@ type Stage = "idle" | "tearing" | "reveal" | "multi";
 interface Rarity { id: RarityId; name: string; short: string; tenths: Record<PackId, number>; rank: number; frame: string; ink: string; glow: string; bg: string }
 interface Team { abbr: string; name: string; primary: string; secondary: string }
 interface Player { id: string; name: string; team: Team; pos: string; num: number; tier: number; packId: HomeId | "season"; season?: SeasonId; draft?: string }
-interface Card { uid: string; playerId: string; rarity: RarityId; packId: PackId; seq: number; via?: PackId; dyn?: number; sn?: number; ts?: TechnoStyle }
+interface Card { uid: string; playerId: string; rarity: RarityId; packId: PackId; seq: number; via?: PackId; dyn?: number; sn?: number; ts?: TechnoStyle; pc?: 0 | 1; pa?: number }
 interface RCard extends Card { flipped: boolean }
 interface Pack { id: PackId; name: string; hint: string; blurb: string; bg: string; trim: string; thumb: string; price: number }
 // Legacy player shares from 2.60.00–2.61.00, read only to refund them in 2.62.00. Keyed by player name.
@@ -49,7 +49,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.81.00"; // visible version label
+const VERSION = "2.82.00"; // visible version label
 const YEAR = "2027";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -794,9 +794,40 @@ for (const p of Object.values(PBYID)) {
   const [year, round, pick, status] = d;
   p.draft = status === 1 ? "Undrafted · " + year : "Drafted " + year + (status === 2 ? " (supplemental)" : "") + (round ? " · Rd " + round + (pick ? ", Pick " + pick : "") : "");
 }
+interface PotwData { retainedLineup?: boolean; source?: string; season?: number; seasonType?: number; nflWeek?: number; week: string | number; asOf: string; players: string[]; chase: string[]; pastChase: string[]; reasons?: Record<string, string>; chaseAnchors?: Record<string, number> }
+// POTW-DATA-BEGIN
+const POTW_BUNDLED: PotwData = {"week":"2026 Week 17","season":2026,"seasonType":2,"nflWeek":17,"asOf":"2027-01-01","players":["SEA-Kenneth Walker III","CHI-D'Andre Swift","BUF-Josh Allen","SF-Brock Purdy","LV-Brock Bowers","ATL-Bijan Robinson","NE-Drake Maye","CAR-Tetairoa McMillan","PIT-Jaylen Warren","DET-Jahmyr Gibbs","HOU-C.J. Stroud","CHI-Caleb Williams","CIN-Joe Burrow","ATL-Michael Penix Jr.","CIN-Tee Higgins","GB-Jordan Love","PIT-T.J. Watt","TB-Lavonte David","PIT-Jalen Ramsey","KC-Chris Jones"],"chase":["BAL-Derrick Henry","WAS-Jayden Daniels","LAR-Puka Nacua"],"pastChase":["BAL-Derrick Henry","WAS-Jayden Daniels","LAR-Puka Nacua"],"reasons":{},"retainedLineup":true};
+// POTW-DATA-END
+let livePotw: PotwData = POTW_BUNDLED;
+const potwAnchors = new Map<string, number>();
+const validPotwAnchor = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v > 0;
+let potwRevisionGlobal = 0;
+let potwFixedValues = false;
+function withFixedPotwValues<T>(fn: () => T): T {
+  if (potwFixedValues) return fn();
+  potwFixedValues = true;
+  try { return fn(); } finally { potwFixedValues = false; }
+}
+function resolvePotwEntry(x: unknown): Player | undefined {
+  let key: unknown = x;
+  if (x && typeof x === "object" && !Array.isArray(x)) {
+    const o = x as Record<string, unknown>;
+    key = typeof o.id === "string" ? o.id : o.name;
+  }
+  if (typeof key !== "string") return undefined;
+  return PLAYERS.find((p) => p.id === key) ?? PLAYERS.find((p) => p.name === key);
+}
+function resolvePotwList(list: unknown[]): Player[] {
+  const out: Player[] = [];
+  for (const x of list) {
+    const p = resolvePotwEntry(x);
+    if (p && !out.some((q) => q.id === p.id)) out.push(p);
+  }
+  return out;
+}
 // Players of the Week: standout performers named weekly award winners in the 2026 season (NFL.com / Pro-Football-Reference). Any pack can pull one at a very rare rate; the POTW pack draws from this list too.
-const POTW_NAMES = ["Kenneth Walker III", "D'Andre Swift", "Josh Allen", "Brock Purdy", "Brock Bowers", "Bijan Robinson", "Drake Maye", "Tetairoa McMillan", "Jaylen Warren", "Jahmyr Gibbs", "C.J. Stroud", "Caleb Williams", "Joe Burrow", "Michael Penix Jr.", "Tee Higgins", "Jordan Love", "T.J. Watt", "Foyesade Oluokun", "Jalen Ramsey", "Chris Jones"];
-const POTW_PLAYERS: Player[] = POTW_NAMES.map((n) => PLAYERS.find((p) => p.name === n)).filter((p): p is Player => p !== undefined);
+const POTW_NAMES = POTW_BUNDLED.players.slice();
+const POTW_PLAYERS: Player[] = resolvePotwList(POTW_NAMES);
 // Regular cards of current Players of the Week share a boosted weight. Chase cards are not boosted.
 const POTW_WEIGHT = 2.5;
 const potwWeight = (p: Player, id?: PackId): number =>
@@ -874,7 +905,7 @@ const playerDrawWeight = (p: Player, id: PackId | undefined, r: RarityId): numbe
   }
   return weight * factor;
 };
-const POTW_BOOST_NAMES = new Set(POTW_NAMES);
+const POTW_BOOST_NAMES = new Set(POTW_PLAYERS.map((p) => p.name));
 function weightedPick<T>(list: T[], weight: (x: T) => number): T | undefined {
   let total = 0;
   let weighted = false;
@@ -963,9 +994,12 @@ const HOME_CHASE_IDS = new Set(([] as Player[]).concat(...HOME.map((h) => CHASE[
 const LEGACY_HOME_CHASE: Player[] = ([] as Player[]).concat(...HOME.map((h) => PLAYERS.filter((p) => p.packId === h && LEGACY_CHASE_NAMES[h].includes(p.name))));
 const LEGACY_HOME_CHASE_IDS = new Set(LEGACY_HOME_CHASE.map((p) => p.id));
 // POTW pack chase 1/1s: current NFL players known for big Player of the Week-style seasons, and not already a chase card in another pack.
-const POTW_CHASE_NAMES = ["Derrick Henry", "Jayden Daniels", "Puka Nacua"];
-const POTW_CHASE: Player[] = POTW_CHASE_NAMES.map((n) => PLAYERS.find((p) => p.name === n)).filter((p): p is Player => p !== undefined);
-const POTW_CHASE_IDS = new Set(POTW_CHASE.map((p) => p.id));
+const POTW_CHASE_NAMES = POTW_BUNDLED.chase.slice();
+const POTW_CHASE: Player[] = resolvePotwList(POTW_CHASE_NAMES);
+// Current and historical POTW chase players. Only POTW_CHASE is used for new chase draws.
+const POTW_CHASE_IDS = new Set(POTW_CHASE.concat(resolvePotwList(POTW_BUNDLED.pastChase)).map((p) => p.id));
+const ORIGINAL_POTW_CHASE: Player[] = POTW_CHASE.slice();
+const ORIGINAL_POTW_CHASE_IDS = new Set(POTW_CHASE_IDS);
 const CHASE_IDS = new Set(([] as string[]).concat(Array.from(HOME_CHASE_IDS), Array.from(SEASON_CHASE_IDS), Array.from(POTW_CHASE_IDS)));
 const ALL_CHASE: Player[] = ([] as Player[]).concat(...HOME.map((h) => CHASE[h]));
 // Exclusive Rebirth chase 1/1s. Milestone 3 and 5 unlock a set of current NFL stars who are not already chases elsewhere. They only drop in Rebirth packs.
@@ -1014,7 +1048,33 @@ function addPotwChases(id: PackId, base: Player[]): Player[] {
 }
 const chaseDraw = (id: PackId): Player[] => addPotwChases(id, baseChaseDraw(id));
 const isRebirthChaseCard = (c: Card): boolean => c.rarity === "super" && (RB_CHASE_IDS.has(c.playerId) || LEGACY_RB_CHASE_IDS.has(c.playerId)) && (isRebirthPack(c.packId) || (c.via != null && isRebirthPack(c.via)));
-const isChaseCard = (c: Card): boolean => c.rarity === "super" && (CHASE_IDS.has(c.playerId) || LEGACY_HOME_CHASE_IDS.has(c.playerId) || isRebirthChaseCard(c));
+function otherFixedChase(id: string): boolean {
+  return HOME_CHASE_IDS.has(id) || LEGACY_HOME_CHASE_IDS.has(id) || SEASON_CHASE_IDS.has(id) || RB_CHASE_IDS.has(id) || LEGACY_RB_CHASE_IDS.has(id);
+}
+function rememberPotwChase(id: string): void {
+  if (otherFixedChase(id)) return;
+  POTW_CHASE_IDS.add(id);
+  CHASE_IDS.add(id);
+}
+function activePotwChaseIds(): Set<string> { return potwFixedValues ? ORIGINAL_POTW_CHASE_IDS : POTW_CHASE_IDS; }
+function activeChaseIds(id: string): boolean {
+  if (!potwFixedValues) return CHASE_IDS.has(id);
+  return HOME_CHASE_IDS.has(id) || SEASON_CHASE_IDS.has(id) || ORIGINAL_POTW_CHASE_IDS.has(id);
+}
+const isPotwChaseCard = (c: Card): boolean => {
+  if (c.rarity !== "super") return false;
+  if (potwFixedValues) return ORIGINAL_POTW_CHASE_IDS.has(c.playerId);
+  if (c.pc === 1 && !otherFixedChase(c.playerId)) return true;
+  if (c.pc === 0) return false;
+  return POTW_CHASE_IDS.has(c.playerId);
+};
+const isChaseCard = (c: Card): boolean => {
+  if (c.rarity !== "super") return false;
+  if (c.pc === 0 && !potwFixedValues) {
+    return HOME_CHASE_IDS.has(c.playerId) || SEASON_CHASE_IDS.has(c.playerId) || ORIGINAL_POTW_CHASE_IDS.has(c.playerId) || LEGACY_HOME_CHASE_IDS.has(c.playerId) || isRebirthChaseCard(c);
+  }
+  return HOME_CHASE_IDS.has(c.playerId) || SEASON_CHASE_IDS.has(c.playerId) || isPotwChaseCard(c) || LEGACY_HOME_CHASE_IDS.has(c.playerId) || isRebirthChaseCard(c);
+};
 const isIns = (r: RarityId): boolean => r === "kings" || r === "walls" || r === "phenom";
 // 2.67.00: Rookie Auto replaces a share of Autograph pulls, but only when the pulled player is a current 2026 rookie.
 const ROOKIE_AUTO_SHARE = 0.4;
@@ -1026,11 +1086,11 @@ const rookieAutoOf = (player: Player, rarity: RarityId, pack: PackId): RarityId 
 // Pull chance (percent) of a card's rarity in the pack it came from; a named chase 1/1 gets its own, smaller chance.
 const pullChance = (c: Card): number => {
   const actual = c.packId === "free" ? "free" : sourceOf(c);
-  const id = isChaseCard(c) && POTW_CHASE_IDS.has(c.playerId) && actual !== "potw" && actual !== "free" ? actual : originPack(c);
-  const base = packTenths(isChaseCard(c) && POTW_CHASE_IDS.has(c.playerId) && actual === "free" ? "free" : id, c.rarity) / 10;
+  const id = isChaseCard(c) && isPotwChaseCard(c) && actual !== "potw" && actual !== "free" ? actual : originPack(c);
+  const base = packTenths(isChaseCard(c) && isPotwChaseCard(c) && actual === "free" ? "free" : id, c.rarity) / 10;
   if (isChaseCard(c)) {
-    const list = actual === "free" && POTW_CHASE_IDS.has(c.playerId) ? freeSuperPools(new Set()).chase.map((x) => x.player) : chaseDraw(id);
-    return (base * chaseShareOf(actual === "free" && POTW_CHASE_IDS.has(c.playerId) ? "free" : id)) / Math.max(1, list.length);
+    const list = actual === "free" && isPotwChaseCard(c) ? freeSuperPools(new Set()).chase.map((x) => x.player) : chaseDraw(id);
+    return (base * chaseShareOf(actual === "free" && isPotwChaseCard(c) ? "free" : id)) / Math.max(1, list.length);
   }
   return base;
 };
@@ -1154,12 +1214,12 @@ type ChaseFamily = "rookie" | "stars" | "legends" | "season" | "potw" | "rebirth
 const chaseFamilyOf = (p: Player): ChaseFamily => {
   if (RB_CHASE_IDS.has(p.id) || LEGACY_RB_CHASE_IDS.has(p.id)) return "rebirth";
   if ((HOME_CHASE_IDS.has(p.id) || LEGACY_HOME_CHASE_IDS.has(p.id)) && (p.packId === "rookie" || p.packId === "stars" || p.packId === "legends")) return p.packId;
-  if (POTW_CHASE_IDS.has(p.id)) return "potw";
+  if (activePotwChaseIds().has(p.id)) return "potw";
   if (SEASON_CHASE_IDS.has(p.id)) return "season";
   return "stars";
 };
 const CHASE_BAND: Record<ChaseFamily, [number, number]> = { rookie: [3000, 4000], potw: [3400, 4300], season: [3600, 4600], stars: [4200, 5200], legends: [19000, 21000], rebirth: [5500, 6000] };
-const chasePeersOf = (fam: ChaseFamily): Player[] => (fam === "rebirth" ? RB_CHASE : fam === "potw" ? POTW_CHASE : fam === "season" ? ALL_SEASON_CHASE : CHASE[fam]);
+const chasePeersOf = (fam: ChaseFamily): Player[] => (fam === "rebirth" ? RB_CHASE : fam === "potw" ? ORIGINAL_POTW_CHASE : fam === "season" ? ALL_SEASON_CHASE : CHASE[fam]);
 const chasePrestige = (p: Player): number => (POS_HYPE[p.pos] ?? 1) * ratingHype(ratingOf(p)) * (ELITE[p.name] ?? 1);
 // Named chase 1/1s sell in a prestige band of 3,000-6,000, except Legends chases (about 20,000), the Ray Lewis chase (exactly 21,000), and the Tom Brady chase (exactly 50,000).
 const chaseValueOf = (p: Player): number => {
@@ -1320,7 +1380,7 @@ const variantValue = (p: Player, r: RarityId, via: PackId): number => {
 const valueOf = (p: Player, r: RarityId, via: PackId = p.packId): number => {
   if (r === "techno") return technoValue(p, marketMult(p.name));
   if (isVariant(r)) return variantValue(p, r, via);
-  if (r === "super" && (CHASE_IDS.has(p.id) || LEGACY_HOME_CHASE_IDS.has(p.id) || ((RB_CHASE_IDS.has(p.id) || LEGACY_RB_CHASE_IDS.has(p.id)) && isRebirthPack(via)))) return chaseValueOf(p);
+  if (r === "super" && (activeChaseIds(p.id) || LEGACY_HOME_CHASE_IDS.has(p.id) || ((RB_CHASE_IDS.has(p.id) || LEGACY_RB_CHASE_IDS.has(p.id)) && isRebirthPack(via)))) return chaseValueOf(p);
   // Gridiron Kings, Defensive Walls and Rookie Phenoms sell in a tight band around 200, the same in every pack they drop in.
   if (r === "kings" || r === "walls") return 350 + Math.round(((hashStr(p.id + "|" + r + "|v") % 1000) / 1000) * 100);
   if (r === "phenom") return 1000 + Math.round(((hashStr(p.id + "|" + r + "|v") % 1000) / 1000) * 500);
@@ -1342,12 +1402,13 @@ const sourceOf = (c: Card): PackId => (c.via && c.via !== "free" ? c.via : c.pac
 const originPack = (c: Card): PackId => {
   if (!isChaseCard(c)) return c.packId;
   if (isRebirthChaseCard(c)) return isRebirthPack(c.packId) ? c.packId : (c.via && isRebirthPack(c.via) ? c.via : "rb1");
-  if (POTW_CHASE_IDS.has(c.playerId)) return "potw";
+  if (isPotwChaseCard(c)) return "potw";
   const p = playerOf(c.playerId);
   return (p.packId === "season" || p.season) ? "season" : p.packId;
 };
 
 const baseCardVal = (c: Card): number => {
+  if (c.rarity === "super" && !potwFixedValues && !isChaseCard(c)) return withFixedPotwValues(() => baseCardVal(c));
   if (isChaseCard(c)) return valueOf(playerOf(c.playerId), c.rarity, originPack(c));
   const via = sourceOf(c);
   return valueOf(playerOf(c.playerId), c.rarity, via === "free" ? playerOf(c.playerId).packId : via);
@@ -1401,7 +1462,7 @@ function technoValue(p: Player, m: number): number {
 function cardValAt(c: Card, m: number): number {
   if (c.rarity === "techno") return technoValue(playerOf(c.playerId), m);
   const base = baseCardVal(c);
-  if (!validDynTier(c.dyn) || !isRebirthPack(isChaseCard(c) && !(POTW_CHASE_IDS.has(c.playerId) && isRebirthPack(sourceOf(c))) ? originPack(c) : sourceOf(c))) return Math.max(1, Math.round(base * m));
+  if (!validDynTier(c.dyn) || !isRebirthPack(isChaseCard(c) && !(isPotwChaseCard(c) && isRebirthPack(sourceOf(c))) ? originPack(c) : sourceOf(c))) return Math.max(1, Math.round(base * m));
   const t = c.dyn;
   if (c.rarity === "super") {
     // Dynasty 1/1 target value for the tier pulled.
@@ -1473,6 +1534,9 @@ function holoSpreadOf(c: Card, m: number): number {
   return Math.max(100, Math.min(199, Math.round(100 + 99 * pos / (n - 1))));
 }
 function previousHoloAt(c: Card, m: number): number {
+  return withFixedPotwValues(() => previousHoloAtNow(c, m));
+}
+function previousHoloAtNow(c: Card, m: number): number {
   const at = (r: RarityId): number => cardValAt({ ...c, rarity: r }, m);
   const one = at("super"), gold = at("gold");
   let holo = Math.max(at("holo"), Math.round(gold * 1.2), gold + 1);
@@ -1487,7 +1551,7 @@ const CHASE_MARKET_ANCHOR: Record<string, number> = {"ARI-Marvin Harrison Jr.":1
 function chaseMarketValue(c: Card, m: number): number {
   const p = playerOf(c.playerId);
   if (!chaseQualityValues) {
-    const ids = new Set<string>(Array.from(CHASE_IDS).concat(Array.from(LEGACY_HOME_CHASE_IDS), Array.from(RB_CHASE_IDS), Array.from(LEGACY_RB_CHASE_IDS)));
+    const ids = new Set<string>(Array.from(HOME_CHASE_IDS).concat(Array.from(SEASON_CHASE_IDS), Array.from(ORIGINAL_POTW_CHASE_IDS), Array.from(LEGACY_HOME_CHASE_IDS), Array.from(RB_CHASE_IDS), Array.from(LEGACY_RB_CHASE_IDS)));
     const players = Array.from(ids).map((id) => PBYID[id]).filter((x): x is Player => !!x);
     chaseQualityValues = new Map<string, number>();
     for (const legends of [false, true]) {
@@ -1517,12 +1581,19 @@ function chaseMarketValue(c: Card, m: number): number {
   }
   const legends = chaseFamilyOf(p) === "legends";
   const low = legends ? 20000 : 7000, high = legends ? 75000 : 20000;
-  const base = chaseQualityValues.get(p.id) ?? low;
-  const anchor = CHASE_MARKET_ANCHOR[p.id] ?? 1;
+  let base = chaseQualityValues.get(p.id) ?? low;
+  if (!chaseQualityValues.has(p.id) && (c.pc === 1 || POTW_CHASE_IDS.has(c.playerId))) {
+    // New POTW chases use a fixed rating scale, similar to the original POTW chase values.
+    const q = Math.max(0, Math.min(1, (ratingOf(p) - 70) / 25));
+    base = legends ? low : Math.round((8000 + 3400 * q) / 100) * 100;
+  }
+  const anchor = CHASE_MARKET_ANCHOR[p.id] ?? c.pa ?? potwAnchors.get(p.id) ?? MARKET_BUNDLED.players[p.name]?.[0] ?? 1;
   return Math.max(low, Math.min(high, Math.round(base * m / anchor)));
 }
 
 function ladderValueAt(c: Card, m: number): number {
+  // Rotating POTW chases must not change the value of ordinary cards or their variants.
+  if (!potwFixedValues && !isChaseCard(c)) return withFixedPotwValues(() => ladderValueAt(c, m));
   const raw = cardValAt(c, m);
   // 2.79.00: chase values follow player quality and weekly market changes.
   // Owned cards, current values and historical price trends share this calculation.
@@ -1792,7 +1863,7 @@ function cardMarketChange(card: Card): number {
   if (cardChangeState !== state || cardChangeBoost !== boost || cardChangeRebirth !== liveRebirth) {
     cardChanges = new Map(); cardChangeState = state; cardChangeBoost = boost; cardChangeRebirth = liveRebirth;
   }
-  const key = [card.playerId, card.rarity, card.packId, card.via ?? "", card.dyn ?? ""].join("|");
+  const key = [card.playerId, card.rarity, card.packId, card.via ?? "", card.dyn ?? "", card.pc ?? ""].join("|");
   const hit = cardChanges.get(key);
   if (hit !== undefined) return hit;
   const markets = LEGEND_NAMES.has(playerOf(card.playerId).name) ? legendTrendMarkets(card) : state.weekly;
@@ -2432,6 +2503,54 @@ const SETS: SetDef[] = (() => {
   return out;
 })();
 
+function applyPotwData(d: unknown): boolean {
+  if (!d || typeof d !== "object" || Array.isArray(d)) return false;
+  const o = d as Record<string, unknown>;
+  if (!Array.isArray(o.players) || !Array.isArray(o.chase)) return false;
+  const players = resolvePotwList(o.players);
+  const chase = resolvePotwList(o.chase).filter((p) => !otherFixedChase(p.id)).slice(0, 3);
+  const past = Array.isArray(o.pastChase) ? resolvePotwList(o.pastChase) : [];
+  if (players.length === 0) return false;
+  for (const p of past.concat(chase)) rememberPotwChase(p.id);
+  POTW_PLAYERS.splice(0, POTW_PLAYERS.length, ...players);
+  POTW_BOOST_NAMES.clear();
+  for (const p of players) POTW_BOOST_NAMES.add(p.name);
+  if (chase.length > 0) POTW_CHASE.splice(0, POTW_CHASE.length, ...chase);
+  if (o.chaseAnchors && typeof o.chaseAnchors === "object" && !Array.isArray(o.chaseAnchors)) {
+    for (const k of Object.keys(o.chaseAnchors)) {
+      const p = resolvePotwEntry(k), v = (o.chaseAnchors as Record<string, unknown>)[k];
+      if (p && validPotwAnchor(v) && POTW_CHASE_IDS.has(p.id)) potwAnchors.set(p.id, v);
+    }
+  }
+  const reasons: Record<string, string> = Object.create(null) as Record<string, string>;
+  if (o.reasons && typeof o.reasons === "object" && !Array.isArray(o.reasons)) {
+    for (const k of Object.keys(o.reasons)) {
+      const v = (o.reasons as Record<string, unknown>)[k];
+      const p = resolvePotwEntry(k);
+      if (p && typeof v === "string") reasons[p.id] = v;
+    }
+  }
+  livePotw = {
+    week: typeof o.week === "string" || typeof o.week === "number" ? o.week : "",
+    asOf: typeof o.asOf === "string" ? o.asOf : "",
+    players: players.map((p) => p.id),
+    chase: POTW_CHASE.map((p) => p.id),
+    pastChase: Array.from(POTW_CHASE_IDS),
+    reasons
+  };
+  for (const s of SETS) {
+    if (s.id === "potw") { s.players = players.map((p) => p.id); s.reward = players.length * 125; }
+    if (s.id === "potw-chase") s.players = POTW_CHASE.map((p) => p.id);
+  }
+  playerWeightCache.clear();
+  eligiblePotwCache.clear();
+  cumulativePlayerCache.clear();
+  packSellCache.clear();
+  cardChanges.clear();
+  potwRevisionGlobal += 1;
+  return true;
+}
+
 // ---- achievements ----
 const CLASS_2026: Record<HomeId, string[]> = {
   rookie: ["Fernando Mendoza", "David Bailey", "Jeremiyah Love", "Carnell Tate", "Arvell Reese", "Mansoor Delane", "Sonny Styles", "Jordyn Tyson", "Caleb Downs", "Ty Simpson", "Rueben Bain Jr.", "Kenyon Sadiq", "Makai Lemon", "Peter Woods", "Keldric Faulk", "Jadarian Price"],
@@ -2613,6 +2732,14 @@ function makeDrawn(player: Player, rarity: RarityId, packId: PackId, via?: PackI
   if (isRebirthPack(sourceOf(c))) c.dyn = Math.min(10, dynastyTier());
   if (rarity === "black") c.sn = 1 + Math.floor(Math.random() * 10);
   if (rarity === "techno") c.ts = Math.floor(Math.random() * 3) as TechnoStyle;
+  if (rarity === "super") {
+    c.pc = isPotwChaseCard(c) ? 1 : 0;
+    if (c.pc === 1 && !ORIGINAL_POTW_CHASE_IDS.has(c.playerId)) {
+      let anchor = potwAnchors.get(c.playerId);
+      if (anchor === undefined) { anchor = marketMult(player.name); potwAnchors.set(c.playerId, anchor); }
+      c.pa = anchor;
+    }
+  }
   return c;
 }
 let cumulativePlayerCache = new Map<string, { pool: Player[]; cumulative: number[] }>();
@@ -2833,8 +2960,35 @@ function saveScore(s: Save): number {
   for (const k of Object.keys(s.pulls)) pullN += s.pulls[k] ?? 0;
   return packs * 1e7 + s.collection.length * 1e4 + pullN * 100 + s.cardSeq + s.meta.sets.length * 20 + s.meta.ach.length + s.meta.dailyN;
 }
+function markSavedCard(c: Card, stored?: unknown, anchor?: unknown): Card {
+  if (c.rarity !== "super") { delete c.pc; return c; }
+  if (stored === 1 && !otherFixedChase(c.playerId)) {
+    c.pc = 1;
+    rememberPotwChase(c.playerId);
+    if (validPotwAnchor(anchor)) {
+      c.pa = anchor;
+      if (!potwAnchors.has(c.playerId)) potwAnchors.set(c.playerId, anchor);
+    }
+  } else if (stored === 0) {
+    c.pc = ORIGINAL_POTW_CHASE_IDS.has(c.playerId) ? 1 : 0;
+  } else {
+    // Saves from before 2.82.00 used only the original POTW chase trio.
+    c.pc = ORIGINAL_POTW_CHASE_IDS.has(c.playerId) ? 1 : 0;
+  }
+  return c;
+}
 function compactOf(s: Save): Record<string, unknown> {
-  return { v: 2, c: s.collection.map((x) => [x.uid, x.playerId, x.rarity, x.packId, x.seq, x.via ?? null, ...(x.rarity === "techno" && validTechnoStyle(x.ts) ? [x.dyn ?? null, null, x.ts] : x.sn !== undefined ? [x.dyn ?? null, x.sn] : x.dyn !== undefined ? [x.dyn] : [])]), o: s.openedCounts, s: s.soundOn ? 1 : 0, q: s.cardSeq, b: s.balance, p: s.pulls, u: s.supers, l: s.locked ? 1 : 0, m: s.meta, rb: s.rebirth, bp: s.bestPull, bc: s.bestCollection, bo: s.boosts, st: s.stats, pf: s.portfolio ?? {}, ...(s.stockRefund !== undefined ? { sr: s.stockRefund } : {}) };
+  return { v: 2, c: s.collection.map((x) => {
+    const extra: unknown[] = x.rarity === "techno" && validTechnoStyle(x.ts) ? [x.dyn ?? null, null, x.ts] : x.sn !== undefined ? [x.dyn ?? null, x.sn] : x.dyn !== undefined ? [x.dyn] : [];
+    if (x.rarity === "super") {
+      const marked = x.pc !== undefined ? x : { ...x };
+      if (marked.pc === undefined) markSavedCard(marked);
+      while (extra.length < 3) extra.push(null);
+      extra.push(marked.pc);
+      if (marked.pc === 1 && validPotwAnchor(marked.pa)) extra.push(marked.pa);
+    }
+    return [x.uid, x.playerId, x.rarity, x.packId, x.seq, x.via ?? null, ...extra];
+  }), o: s.openedCounts, s: s.soundOn ? 1 : 0, q: s.cardSeq, b: s.balance, p: s.pulls, u: s.supers, l: s.locked ? 1 : 0, m: s.meta, rb: s.rebirth, bp: s.bestPull, bc: s.bestCollection, bo: s.boosts, st: s.stats, pf: s.portfolio ?? {}, ...(s.stockRefund !== undefined ? { sr: s.stockRefund } : {}) };
 }
 function inflateRow(raw: string): Record<string, unknown> | null {
   try {
@@ -2870,7 +3024,7 @@ function loadSave(override?: string): Save {
         const packId = asPackId(it.packId, PBYID[it.playerId]?.packId === "season" ? "season" : PBYID[it.playerId]?.packId);
         if (!packId) continue;
         const via = asPackId(it.via);
-        collection.push(remapRetiredChaseCard({ uid: it.uid, playerId: it.playerId, rarity: it.rarity, packId, seq: typeof it.seq === "number" ? it.seq : collection.length + 1, ...(via && via !== packId ? { via } : {}), ...(validDynTier(it.dyn) ? { dyn: it.dyn } : {}), ...(typeof it.sn === "number" && it.sn >= 1 && it.sn <= 10 ? { sn: Math.floor(it.sn) } : {}), ...(it.rarity === "techno" && validTechnoStyle(it.ts) ? { ts: it.ts } : {}) }));
+        collection.push(markSavedCard(remapRetiredChaseCard({ uid: it.uid, playerId: it.playerId, rarity: it.rarity, packId, seq: typeof it.seq === "number" ? it.seq : collection.length + 1, ...(via && via !== packId ? { via } : {}), ...(validDynTier(it.dyn) ? { dyn: it.dyn } : {}), ...(typeof it.sn === "number" && it.sn >= 1 && it.sn <= 10 ? { sn: Math.floor(it.sn) } : {}), ...(it.rarity === "techno" && validTechnoStyle(it.ts) ? { ts: it.ts } : {}) }), it.pc, it.pa));
       }
     }
     const oc = zeroCounts();
@@ -3136,7 +3290,7 @@ function fromB64(s: string): string | null {
 function fullFromRow(c: Record<string, unknown>): string | null {
   if (!c || typeof c !== "object") return null;
   if ((c.v === 2 || c.v === 1) && Array.isArray(c.c) && !Array.isArray(c.collection)) {
-    const rows = (c.c as unknown[][]).map((a) => ({ uid: a[0], playerId: a[1], rarity: a[2], packId: a[3], seq: a[4], via: a[5], ...(a[6] !== undefined && a[6] !== null ? { dyn: a[6] } : {}), ...(typeof a[7] === "number" ? { sn: a[7] } : {}), ...(a[2] === "techno" && validTechnoStyle(a[8]) ? { ts: a[8] } : {}) }));
+    const rows = (c.c as unknown[][]).map((a) => ({ uid: a[0], playerId: a[1], rarity: a[2], packId: a[3], seq: a[4], via: a[5], ...(a[6] !== undefined && a[6] !== null ? { dyn: a[6] } : {}), ...(typeof a[7] === "number" ? { sn: a[7] } : {}), ...(a[2] === "techno" && validTechnoStyle(a[8]) ? { ts: a[8] } : {}), ...(a[2] === "super" && (a[9] === 0 || a[9] === 1) ? { pc: a[9] } : {}), ...(a[2] === "super" && validPotwAnchor(a[10]) ? { pa: a[10] } : {}) }));
     return JSON.stringify({ v: 2, collection: rows, openedCounts: c.o, soundOn: c.s !== 0, cardSeq: c.q, balance: c.b, pulls: c.p, supers: c.u, locked: c.l !== 0, readyPack: null, meta: c.m, rebirth: c.rb, bestPull: c.bp, bestCollection: c.bc, boosts: c.bo, stats: c.st, portfolio: c.pf, ...(c.sr !== undefined ? { stockRefund: c.sr } : {}) });
   }
   if (c.v === 2 || c.v === 1 || Array.isArray(c.collection)) return JSON.stringify(c);
@@ -4207,7 +4361,7 @@ function ChaseFace(p: { card: Card; compact: boolean }): ReactNode {
     const boosted = "#" + rgb.map((v) => Math.min(255, Math.round(v * 235 / Math.max(1, max))).toString(16).padStart(2, "0")).join("");
     return lum(boosted) < 0.38 ? mixHex(boosted, "#ffffff", 0.32) : boosted;
   };
-  const potwChase = POTW_CHASE_IDS.has(card.playerId);
+  const potwChase = isPotwChaseCard(card);
   const dark = potwChase ? "#03251d" : mixHex(team.primary, "#070b24", 0.72);
   const dark2 = mixHex(team.secondary, "#090c2c", 0.7);
   const badge = lum(team.primary) > 0.4 ? mixHex(team.primary, "#070b24", 0.58) : team.primary;
@@ -4998,6 +5152,17 @@ export default function GridironLegends() {
   const [notice, setNotice] = useState("");
   const [marketAsOf, setMarketAsOf] = useState(liveMarket.asOf);
   const [marketSettled, setMarketSettled] = useState(false);
+  const [potwRevision, setPotwRevision] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    try {
+      if (typeof fetch !== "function") return;
+      fetch("./potw.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d: unknown) => {
+        if (alive && applyPotwData(d)) setPotwRevision(potwRevisionGlobal);
+      }).catch(() => { /* offline: keep the bundled Players of the Week */ });
+    } catch { /* ignore */ }
+    return () => { alive = false; };
+  }, []);
   useEffect(() => {
     let alive = true;
     try {
@@ -5175,10 +5340,10 @@ export default function GridironLegends() {
   const heldSupers = useMemo(() => collection.filter((c) => c.rarity === "super").map((c) => c.playerId), [collection]);
   // Chase lists and counters show "Pulled" only for ★ chase copies currently in the collection. Rebirth chase players can also drop as
   // regular 1/1s from other packs, and owning one of those regular 1/1s must not mark the Rebirth chase as pulled (2.51.00).
-  const heldChaseSupers = useMemo(() => collection.filter((c) => isChaseCard(c)).map((c) => c.playerId), [collection]);
+  const heldChaseSupers = useMemo(() => collection.filter((c) => isChaseCard(c)).map((c) => c.playerId), [collection, potwRevision]);
   // 2.56.00: the Chase Binder shows only ★ chase copies currently in the collection (isChaseCard keeps the 2.51.00 rule,
   // so an ordinary 1/1 of a Rebirth chase player is not a chase). Grouped like the old Chase Cards tab; past seasons included.
-  const ownedChaseCards = useMemo(() => collection.filter((c) => isChaseCard(c)), [collection]);
+  const ownedChaseCards = useMemo(() => collection.filter((c) => isChaseCard(c)), [collection, potwRevision]);
   const ownedChaseGroups = useMemo(() => {
     type G = { key: string; title: string; label: string; detail: string; cards: Card[]; stacks: { card: Card; count: number }[] };
     const seasonIdOf = (c: Card): SeasonId | null => { for (const id of SEASON_IDS) if (SEASON_CHASE[id].some((pl) => pl.id === c.playerId)) return id; return null; };
@@ -5191,7 +5356,7 @@ export default function GridironLegends() {
     };
     const cur = seasonOf();
     add("season", "Season Pack · " + SEASON_THEME[cur].name, "Season chase 1/1s", SEASON_THEME[cur].name + " · owned", ownedChaseCards.filter((c) => seasonIdOf(c) === cur));
-    add("potw", "Players of the Week", "POTW chase 1/1s", "Owned", ownedChaseCards.filter((c) => POTW_CHASE_IDS.has(c.playerId)));
+    add("potw", "Players of the Week", "POTW chase 1/1s", "Owned", ownedChaseCards.filter((c) => isPotwChaseCard(c)));
     for (const h of HOME) add(h, packOf(h).name, packOf(h).name.replace(" Pack", "") + " chase 1/1s", "Owned", ownedChaseCards.filter((c) => HOME_CHASE_IDS.has(c.playerId) && playerOf(c.playerId).packId === h));
     add("legacy", "Earlier chase 1/1s", "Earlier chase 1/1s", "Owned", ownedChaseCards.filter((c) => LEGACY_HOME_CHASE_IDS.has(c.playerId)));
     add("rb", "Rebirth Packs", "Rebirth chase 1/1s", "Owned", ownedChaseCards.filter((c) => isRebirthChaseCard(c)));
@@ -5205,7 +5370,7 @@ export default function GridironLegends() {
     for (const id of supers) if (!CHASE_IDS.has(id)) s.add(id);
     for (const id of heldSupers) s.add(id);
     return s;
-  }, [supers, heldSupers]);
+  }, [supers, heldSupers, potwRevision]);
 
   const triggerFx = useCallback((rarity: RarityId, uid?: string, boom = false, bust = false, chase = false) => {
     const token = Date.now();
@@ -6914,4 +7079,4 @@ export default function GridironLegends() {
     </Page>
   );
 }
-export { encodeBackup, decodeBackup, loadSave, compactOf, defaultSave, PLAYERS, PBYID, evOf, valueOf, seasonOf, SEASON_ROSTER, SEASON_CHASE, SEASON_PRICE, packOf, PACKS, PIDS, VERSION, POTW_PLAYERS, POTW_CHASE, parsePackFilter, asPackId, FREE_TENTHS, SEASON_TENTHS, FREE_PACK, RARITIES, drawCard, isChaseCard, originPack, CHASE_IDS, chaseOf, CHASE_SHARE, FREE_COOLDOWN, FREE_AT_KEY, lastFreeAt, peekFreeAt, isFreeReady, armFreeClaim, consumeFreeClaim, mergeFreeMeta, resetFreeClaimForTests, persistFreeAt, setLiveRebirth, currentRebirth, inferRebirth, rebirthReq, packUnlockAt, isPackUnlocked, UNLOCK_AT, RB_CHASE, RB_CHASE_IDS, isRebirthChaseCard, SEASON_DAILY_LIMIT, SEASON_DAY_KEY, peekSeasonUsed, seasonLeftToday, armSeasonClaim, consumeSeasonClaim, mergeSeasonMeta, resetSeasonClaimForTests, persistSeasonStamp, writeSave, wipeAllProgress, clearProgressStores, forgetMemorySaves, SAVE_KEY, START_BAL, saveScore, cookieRead };
+export { applyPotwData, markSavedCard, isPotwChaseCard, encodeBackup, decodeBackup, loadSave, compactOf, defaultSave, PLAYERS, PBYID, evOf, valueOf, seasonOf, SEASON_ROSTER, SEASON_CHASE, SEASON_PRICE, packOf, PACKS, PIDS, VERSION, POTW_PLAYERS, POTW_CHASE, parsePackFilter, asPackId, FREE_TENTHS, SEASON_TENTHS, FREE_PACK, RARITIES, drawCard, isChaseCard, originPack, CHASE_IDS, chaseOf, CHASE_SHARE, FREE_COOLDOWN, FREE_AT_KEY, lastFreeAt, peekFreeAt, isFreeReady, armFreeClaim, consumeFreeClaim, mergeFreeMeta, resetFreeClaimForTests, persistFreeAt, setLiveRebirth, currentRebirth, inferRebirth, rebirthReq, packUnlockAt, isPackUnlocked, UNLOCK_AT, RB_CHASE, RB_CHASE_IDS, isRebirthChaseCard, SEASON_DAILY_LIMIT, SEASON_DAY_KEY, peekSeasonUsed, seasonLeftToday, armSeasonClaim, consumeSeasonClaim, mergeSeasonMeta, resetSeasonClaimForTests, persistSeasonStamp, writeSave, wipeAllProgress, clearProgressStores, forgetMemorySaves, SAVE_KEY, START_BAL, saveScore, cookieRead };

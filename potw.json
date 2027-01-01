@@ -1,0 +1,41 @@
+{
+  "week": "2026 Week 17",
+  "season": 2026,
+  "seasonType": 2,
+  "nflWeek": 17,
+  "asOf": "2027-01-01",
+  "players": [
+    "SEA-Kenneth Walker III",
+    "CHI-D'Andre Swift",
+    "BUF-Josh Allen",
+    "SF-Brock Purdy",
+    "LV-Brock Bowers",
+    "ATL-Bijan Robinson",
+    "NE-Drake Maye",
+    "CAR-Tetairoa McMillan",
+    "PIT-Jaylen Warren",
+    "DET-Jahmyr Gibbs",
+    "HOU-C.J. Stroud",
+    "CHI-Caleb Williams",
+    "CIN-Joe Burrow",
+    "ATL-Michael Penix Jr.",
+    "CIN-Tee Higgins",
+    "GB-Jordan Love",
+    "PIT-T.J. Watt",
+    "TB-Lavonte David",
+    "PIT-Jalen Ramsey",
+    "KC-Chris Jones"
+  ],
+  "chase": [
+    "BAL-Derrick Henry",
+    "WAS-Jayden Daniels",
+    "LAR-Puka Nacua"
+  ],
+  "pastChase": [
+    "BAL-Derrick Henry",
+    "WAS-Jayden Daniels",
+    "LAR-Puka Nacua"
+  ],
+  "reasons": {},
+  "retainedLineup": true
+}

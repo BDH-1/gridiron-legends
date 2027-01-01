@@ -1,5 +1,5 @@
-const CACHE = "gl-2026-v2.81.00";
-const PRECACHE = ["./", "./index.html", "./app.js?v=281", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./apple-touch-icon.png", "./favicon.png", "./icon-192-maskable.png", "./icon-512-maskable.png"];
+const CACHE = "gl-2026-v2.82.00";
+const PRECACHE = ["./", "./index.html", "./app.js?v=282", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./apple-touch-icon.png", "./favicon.png", "./icon-192-maskable.png", "./icon-512-maskable.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
@@ -28,6 +28,22 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  if (url.pathname === new URL("./potw.json", self.registration.scope).pathname) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const fresh = await fetch(req, { cache: "no-store" });
+        if (fresh && fresh.ok) await cache.put("./potw.json", fresh.clone());
+        return fresh;
+      } catch {
+        const hit = await cache.match("./potw.json");
+        if (hit) return hit;
+        throw new Error("offline");
+      }
+    })());
+    return;
+  }
 
   if (isDocument(req)) {
     event.respondWith((async () => {
