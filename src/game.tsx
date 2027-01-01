@@ -47,7 +47,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.71.00"; // visible version label
+const VERSION = "2.72.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -3531,14 +3531,34 @@ function PulledRarities(p: { count: (r: RarityId) => number; chases: number }): 
     color: r.frame,
   }));
   const sum = rows.reduce((n, r) => n + r.value, 0);
+  // Chase 1/1s are already part of the 1/1 Superfractal count, so only the rarity rows go into the wheel.
+  // Paint from the last slice backward: each cumulative sector covers the area before the next slice, leaving no gaps.
   let acc = 0;
-  const stops: string[] = [];
-  for (const r of rows) {
-    if (r.value <= 0) continue;
-    const a = (acc / (sum || 1)) * 360;
+  const slices = rows.filter((r) => r.value > 0).map((r) => {
+    const start = (acc / (sum || 1)) * 360;
     acc += r.value;
-    stops.push(`${r.color} ${a}deg ${(acc / (sum || 1)) * 360}deg`);
-  }
+    const end = Math.min(360, (acc / (sum || 1)) * 360);
+    // Fit the fill to this slice's own bounds so the whole gradient is visible in the slice.
+    const xs = [60], ys = [60];
+    const steps = Math.max(1, Math.ceil((end - start) / 2));
+    for (let i = 0; i <= steps; i++) {
+      const a = (start + (end - start) * i / steps) * Math.PI / 180;
+      xs.push(60 + 60 * Math.sin(a));
+      ys.push(60 - 60 * Math.cos(a));
+    }
+    const x = Math.min(...xs), y = Math.min(...ys);
+    const w = Math.max(1, Math.max(...xs) - x), h = Math.max(1, Math.max(...ys) - y);
+    return { id: r.id, swatch: r.swatch, end, x, y, w, h };
+  });
+  const sector = (end: number): string => {
+    const points = ["50% 50%"];
+    const steps = Math.max(1, Math.ceil(end / 4));
+    for (let i = 0; i <= steps; i++) {
+      const a = (end * i / steps) * Math.PI / 180;
+      points.push(`${(50 + 72 * Math.sin(a)).toFixed(3)}% ${(50 - 72 * Math.cos(a)).toFixed(3)}%`);
+    }
+    return `polygon(${points.join(", ")})`;
+  };
   const display: (typeof rows[number] | { id: string; label: string; value: number; swatch: string; color: string })[] = [];
   for (const r of rows) {
     display.push(r);
@@ -3546,7 +3566,11 @@ function PulledRarities(p: { count: (r: RarityId) => number; chases: number }): 
   }
   return (
     <div data-gl-pulled-rarities="1" style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", margin: "8px 0 14px", minWidth: 0 }}>
-      <div style={{ width: 120, height: 120, borderRadius: "50%", background: stops.length > 0 ? `conic-gradient(${stops.join(", ")})` : theme.border.default, flexShrink: 0 }} aria-label="Pulled rarities" />
+      <div data-gl-pulled-wheel="1" style={{ position: "relative", overflow: "hidden", width: 120, height: 120, borderRadius: "50%", background: slices.length > 0 ? undefined : theme.border.default, flexShrink: 0 }} aria-label="Pulled rarities">
+        {slices.map((slice, i) => (
+          <div key={slice.id} data-gl-pulled-slice={slice.id} style={{ position: "absolute", inset: 0, background: slice.swatch, backgroundSize: `${slice.w}px ${slice.h}px`, backgroundPosition: `${slice.x}px ${slice.y}px`, backgroundRepeat: "no-repeat", clipPath: i === slices.length - 1 ? undefined : sector(slice.end) }} />
+        )).reverse()}
+      </div>
       <div style={{ flex: "1 1 220px", minWidth: 0, fontSize: 12, lineHeight: 1.6 }}>
         <div style={{ fontWeight: 800, marginBottom: 4 }}>Pulled rarities</div>
         {display.map((r) => (
