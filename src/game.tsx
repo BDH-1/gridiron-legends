@@ -1,4 +1,4 @@
-import { BackToTop, Button, Floating, Callout, Divider, Metrics, Page, Pie, Section, Select, Table, Text, Toggle, Input, useCallback, useEffect, useMemo, useRef, useState, useGrokTheme } from "grok/canvas";
+import { BackToTop, Button, Floating, Callout, Divider, Metrics, Page, Section, Select, Table, Text, Toggle, Input, useCallback, useEffect, useMemo, useRef, useState, useGrokTheme } from "grok/canvas";
 import type { CSSProperties, ReactNode } from "grok/canvas";
 
 type HomeId = "rookie" | "stars" | "legends";
@@ -47,7 +47,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.70.00"; // visible version label
+const VERSION = "2.71.00"; // visible version label
 const YEAR = "2026";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -3518,6 +3518,52 @@ function readTab(): TabId {
 }
 
 // ---- page ----
+const PULLED_RARITY_ORDER: RarityId[] = ["base", "silver", "holo", "gold", "mosaic", "auto", "rauto", "patch", "downtown", "black", "super", "potw", "kings", "walls", "phenom"];
+
+function PulledRarities(p: { count: (r: RarityId) => number; chases: number }): ReactNode {
+  const theme = useGrokTheme();
+  const rarities = PULLED_RARITY_ORDER.map((id) => RB[id]).concat(RARITIES.filter((r) => !PULLED_RARITY_ORDER.includes(r.id)));
+  const rows = rarities.map((r) => ({
+    id: r.id as string,
+    label: r.name,
+    value: p.count(r.id),
+    swatch: r.id === "super" ? RAINBOW : (VARIANT[r.id]?.frame ?? r.frame),
+    color: r.frame,
+  }));
+  const sum = rows.reduce((n, r) => n + r.value, 0);
+  let acc = 0;
+  const stops: string[] = [];
+  for (const r of rows) {
+    if (r.value <= 0) continue;
+    const a = (acc / (sum || 1)) * 360;
+    acc += r.value;
+    stops.push(`${r.color} ${a}deg ${(acc / (sum || 1)) * 360}deg`);
+  }
+  const display: (typeof rows[number] | { id: string; label: string; value: number; swatch: string; color: string })[] = [];
+  for (const r of rows) {
+    display.push(r);
+    if (r.id === "super") display.push({ id: "chase", label: "★ Chase 1/1", value: p.chases, swatch: RAINBOW, color: r.color });
+  }
+  return (
+    <div data-gl-pulled-rarities="1" style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", margin: "8px 0 14px", minWidth: 0 }}>
+      <div style={{ width: 120, height: 120, borderRadius: "50%", background: stops.length > 0 ? `conic-gradient(${stops.join(", ")})` : theme.border.default, flexShrink: 0 }} aria-label="Pulled rarities" />
+      <div style={{ flex: "1 1 220px", minWidth: 0, fontSize: 12, lineHeight: 1.6 }}>
+        <div style={{ fontWeight: 800, marginBottom: 4 }}>Pulled rarities</div>
+        {display.map((r) => (
+          <div key={r.id} data-gl-pulled-rarity={r.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "2px 0", borderTop: `1px solid ${theme.border.default}` }}>
+            <span style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+              <span aria-hidden="true" style={{ width: 12, height: 12, borderRadius: 3, background: r.swatch, flexShrink: 0 }} />
+              {r.label}
+            </span>
+            <span style={{ fontWeight: 700 }}>{r.value}</span>
+          </div>
+        ))}
+        <div style={{ marginTop: 4, color: theme.text.secondary }}>★ Chase 1/1s are the chase cards currently in your Chase Binder. They are also included in the 1/1 Superfractal pulls.</div>
+      </div>
+    </div>
+  );
+}
+
 export default function GridironLegends() {
   const theme = useGrokTheme();
   const bootRef = useRef<Save | null>(null);
@@ -4540,7 +4586,6 @@ export default function GridironLegends() {
     const pulled = pulledOf(r.id);
     return [r.name, statsCards === 0 ? "—" : formatPct((expected / statsCards) * 100), expected === 0 ? "—" : expected.toFixed(1), String(pulled), statsCards === 0 ? "—" : formatPct((pulled / statsCards) * 100)];
   });
-  const pieParts = RARITIES.map((r) => ({ label: r.short, value: pulledOf(r.id) })).filter((x) => x.value > 0).map((x) => ({ ...x, display: String(x.value) }));
 
   const setProg = useMemo(() => {
     const any = new Set(collection.map((c) => c.playerId));
@@ -5212,9 +5257,9 @@ export default function GridironLegends() {
             <Select label="Stats pack" options={packOptions} value={packOptions.some((o) => o.value === packFilter) ? packFilter : "ALL"} onChange={(v: string) => setPackFilter(parsePackFilter(v))} />
             <Text>Observed rarity rates versus what the odds predicted for {packFilter === "ALL" ? "the mix of packs you opened" : "the " + PB[packFilter as PackId].name + " packs you opened"}.</Text>
             <Table columns={["Rarity", "Expected %", "Expected count", "Pulled", "Observed %"]} rows={rateRows} align={["start", "end", "end", "end", "end"]} />
-            {pieParts.length > 0 ? <Pie parts={pieParts} total={statsCards} label="Pulled rarities" /> : null}
           </>
         ) : <Text>Open a pack in the Store to start tracking your stats.</Text>}
+        <PulledRarities count={pulledOf} chases={ownedChaseCards.filter((c) => packFilter === "ALL" || c.packId === packFilter).length} />
         </>
         ) : null}
         {tab === "collection" ? (
