@@ -3714,7 +3714,7 @@ export default function GridironLegends() {
     const token = Date.now();
     setFx({ token, rarity, boom, bust, chase });
     if (uid) setBurstUid(uid);
-    const wait = { base: 1300, silver: 1700, kings: 1800, walls: 1800, phenom: 2800, gold: 2000, potw: 2400, auto: 2600, super: 3200 }[rarity] + (boom ? 700 : 0);
+    const wait = { base: 1300, silver: 1700, kings: 1800, walls: 1800, phenom: 2800, gold: 2000, potw: 2400, auto: 2600, super: 3200, holo: 1800, mosaic: 2100, rauto: 2600, patch: 2700, downtown: 2700, black: 3000 }[rarity] + (boom ? 700 : 0);
     window.setTimeout(() => {
       setFx((prev) => (prev && prev.token === token ? null : prev));
       if (uid) setBurstUid((cur) => (cur === uid ? null : cur));
@@ -3922,7 +3922,7 @@ export default function GridironLegends() {
     const gen = genRef.current;
     const r = reveal.rarity;
     setChargeUid(r === "gold" || isIns(r) || r === "potw" || r === "auto" || r === "super" ? reveal.uid : null);
-    const delay = rm() ? (r === "super" || r === "phenom" ? 700 : 280) : { base: 620, silver: 700, kings: 820, walls: 820, phenom: 1400, gold: 800, potw: 900, auto: 950, super: 2000 }[r] + (sourceOf(reveal) === "boom" && (r === "auto" || r === "super") ? 500 : 0);
+    const delay = rm() ? (r === "super" || r === "phenom" ? 700 : 280) : { base: 620, silver: 700, kings: 820, walls: 820, phenom: 1400, gold: 800, potw: 900, auto: 950, super: 2000, holo: 750, mosaic: 820, rauto: 950, patch: 1000, downtown: 1000, black: 1200 }[r] + (sourceOf(reveal) === "boom" && (r === "auto" || r === "super") ? 500 : 0);
     const t = window.setTimeout(() => { if (genRef.current === gen) flipNow(); }, delay);
     return () => window.clearTimeout(t);
   }, [stage, reveal, flipNow]);
