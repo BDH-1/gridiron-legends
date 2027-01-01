@@ -4,12 +4,14 @@ import type { CSSProperties, ReactNode } from "grok/canvas";
 type HomeId = "rookie" | "stars" | "legends";
 type SeasonId = "superbowl" | "rookies" | "halloween" | "thanksgiving" | "christmas";
 type PackId = HomeId | "standard" | "potw" | "boom" | "season" | "free" | "rb1" | "rb2" | "rb3";
-type RarityId = "base" | "silver" | "kings" | "walls" | "phenom" | "gold" | "potw" | "auto" | "super" | "holo" | "mosaic" | "patch" | "black" | "downtown" | "rauto";
+type RarityId = "base" | "silver" | "kings" | "walls" | "phenom" | "gold" | "potw" | "auto" | "super" | "holo" | "mosaic" | "patch" | "black" | "downtown" | "rauto" | "techno";
+type TechnoStyle = 0 | 1 | 2;
+const validTechnoStyle = (v: unknown): v is TechnoStyle => v === 0 || v === 1 || v === 2;
 type Stage = "idle" | "tearing" | "reveal" | "multi";
 interface Rarity { id: RarityId; name: string; short: string; tenths: Record<PackId, number>; rank: number; frame: string; ink: string; glow: string; bg: string }
 interface Team { abbr: string; name: string; primary: string; secondary: string }
 interface Player { id: string; name: string; team: Team; pos: string; num: number; tier: number; packId: HomeId | "season"; season?: SeasonId }
-interface Card { uid: string; playerId: string; rarity: RarityId; packId: PackId; seq: number; via?: PackId; dyn?: number; sn?: number }
+interface Card { uid: string; playerId: string; rarity: RarityId; packId: PackId; seq: number; via?: PackId; dyn?: number; sn?: number; ts?: TechnoStyle }
 interface RCard extends Card { flipped: boolean }
 interface Pack { id: PackId; name: string; hint: string; blurb: string; bg: string; trim: string; thumb: string; price: number }
 // Legacy player shares from 2.60.00–2.61.00, read only to refund them in 2.62.00. Keyed by player name.
@@ -47,8 +49,8 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.74.00"; // visible version label
-const YEAR = "2026";
+const VERSION = "2.75.00"; // visible version label
+const YEAR = "2027";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
 const seasonOf = (d: Date = new Date()): SeasonId => {
@@ -90,16 +92,16 @@ const RAINBOW = "linear-gradient(120deg, #ff4d6d, #ffb000, #3dff8a, #3dc6ff, #c4
 // Boom or Bust pack odds in tenths of a percent: Base is the bust, Auto and 1/1 are the booms, plus the usual 0.4 percent POTW. Nothing else drops.
 const BOOM_TENTHS: Partial<Record<RarityId, number>> = {base: 705, auto: 110, potw: 4, phenom: 0.1, super: 66, holo: 58, mosaic: 36, patch: 12, black: 6.5, downtown: 2.4, rauto: 0};
 // Free Pack odds in tenths of a percent: mostly Base and Silver, with small shots at inserts, Gold, POTW, Auto and 1/1. Rookie Phenoms are a 0.01% sliver here; they are mainly in Rising Stars.
-const FREE_TENTHS: Record<RarityId, number> = {base: 616.8, silver: 225, kings: 10, walls: 10, phenom: 0.1, gold: 63, potw: 10, auto: 13, super: 5, holo: 30, mosaic: 14, patch: 2, black: 0.8, downtown: 0.3, rauto: 0};
+const FREE_TENTHS: Record<RarityId, number> = {base: 616.8, silver: 225, kings: 10, walls: 10, phenom: 0.1, gold: 63, potw: 10, auto: 13, super: 5, holo: 30, mosaic: 14, patch: 2, black: 0.8, downtown: 0.3, rauto: 0, techno: 0 };
 // Season pack: Base is 34%. Other tiers are the previous Stars-identical table scaled so everything still sums to 100. The 3 seasonal chase 1/1s stay a CHASE_SHARE of the 1/1 slot. Rookie Phenoms are 0.01%.
-const SEASON_TENTHS: Record<RarityId, number> = {base: 269.7, silver: 284, kings: 14, walls: 14, phenom: 0.1, gold: 191, potw: 5, auto: 82, super: 31, holo: 56, mosaic: 34, patch: 11, black: 6, downtown: 2.2, rauto: 0};
+const SEASON_TENTHS: Record<RarityId, number> = {base: 269.7, silver: 284, kings: 14, walls: 14, phenom: 0.1, gold: 191, potw: 5, auto: 82, super: 31, holo: 56, mosaic: 34, patch: 11, black: 6, downtown: 2.2, rauto: 0, techno: 0 };
 // Exclusive Rebirth-tier packs (tenths of a percent, sum to 1000). Rookie Phenoms stay a 0.01% sliver.
-const RB1_TENTHS: Record<RarityId, number> = {base: 449.5, silver: 260.9, kings: 15, walls: 15, phenom: 0.1, gold: 91, potw: 4, auto: 24, super: 20, holo: 60, mosaic: 38, patch: 13, black: 7, downtown: 2.6, rauto: 0};
-const RB2_TENTHS: Record<RarityId, number> = {base: 353.8, silver: 278.9, kings: 18, walls: 18, phenom: 0.1, gold: 104, potw: 4, auto: 48, super: 36, holo: 68, mosaic: 42, patch: 16, black: 9, downtown: 3.2, rauto: 0};
-const RB3_TENTHS: Record<RarityId, number> = {base: 213.4, silver: 210.9, kings: 30, walls: 30, phenom: 0.1, gold: 165, potw: 4, auto: 120, super: 80, holo: 72, mosaic: 46, patch: 19, black: 11, downtown: 3.6, rauto: 0};
+const RB1_TENTHS: Record<RarityId, number> = {base: 449.5, silver: 260.9, kings: 15, walls: 15, phenom: 0.1, gold: 91, potw: 4, auto: 24, super: 20, holo: 60, mosaic: 38, patch: 13, black: 7, downtown: 2.6, rauto: 0, techno: 0 };
+const RB2_TENTHS: Record<RarityId, number> = {base: 353.8, silver: 278.9, kings: 18, walls: 18, phenom: 0.1, gold: 104, potw: 4, auto: 48, super: 36, holo: 68, mosaic: 42, patch: 16, black: 9, downtown: 3.2, rauto: 0, techno: 0 };
+const RB3_TENTHS: Record<RarityId, number> = {base: 213.4, silver: 210.9, kings: 30, walls: 30, phenom: 0.1, gold: 165, potw: 4, auto: 120, super: 80, holo: 72, mosaic: 46, patch: 19, black: 11, downtown: 3.6, rauto: 0, techno: 0 };
 // Boom or Bust value floors: the cheapest Auto, 1/1 and POTW in this pack.
 const BOOM_FLOOR = { potw: 100, auto: 300, super: 540 };
-const VARIANT_RANK: Partial<Record<RarityId, number>> = { base: 1, silver: 2, holo: 3, kings: 4, walls: 5, phenom: 6, gold: 7, mosaic: 8, potw: 9, auto: 10, rauto: 11, patch: 12, downtown: 13, black: 14, super: 15 };
+const VARIANT_RANK: Partial<Record<RarityId, number>> = { base: 1, silver: 2, holo: 3, kings: 4, walls: 5, phenom: 6, gold: 7, mosaic: 8, potw: 9, auto: 10, rauto: 11, patch: 12, downtown: 13, techno: 13.5, black: 14, super: 15 };
 const RARITIES: Rarity[] = ([
   ["base", "Base", "Base", 458.8, 442.7, 249.1, 647.4, 0, "#c8c2b4", "#2a2a28", "transparent", "linear-gradient(180deg, #fbf8f1, #e7e1d4)"],
   ["silver", "Silver Parallel", "Silver", 210, 196, 345, 130, 674.1, "#b8c0c8", "#1c242c", "rgba(192,206,220,0.85)", "linear-gradient(180deg, #f4f7fb, #d5dce6)"],
@@ -115,6 +117,7 @@ const RARITIES: Rarity[] = ([
   ["patch", "Patch Auto", "Patch Auto", 7, 7, 25, 3, 5, "#e8c979", "#ffffff", "rgba(255,211,105,0.65)", "linear-gradient(145deg, #123f91, #061638)"],
   ["downtown", "Downtown", "Downtown", 1.2, 1.2, 4.8, 0.5, 0.8, "#ff8a45", "#ffffff", "rgba(255,112,77,0.65)", "linear-gradient(160deg, #381b60, #15102d)"],
   ["black", "Black Gold /10", "/10", 3, 3, 15, 1, 2, "#d9b45e", "#ffe7a8", "rgba(255,194,65,0.8)", "linear-gradient(180deg, #302919, #050505)"],
+  ["techno", "Techno", "Techno", 0, 0, 0, 0, 0, "linear-gradient(135deg,#19f4ff 0%,#303849 22%,#0b1020 40%,#ff2bd6 62%,#b6ff3b 82%,#19f4ff 100%)", "#ffffff", "rgba(25,244,255,0.65)", "linear-gradient(160deg, #0c1932, #050917)"],
   ["super", "1/1 Superfractal", "1/1", 15, 15, 25, 1, 4, "#d46cff", "#fbeaff", "rgba(210,120,255,1)", "linear-gradient(135deg, #3b0a4a 0%, #1a1040 35%, #0d2a3a 70%, #3a0a2a 100%)"],
 ] as [RarityId, string, string, number, number, number, number, number, string, string, string, string][]).map(([id, name, short, r, s, l, t, w, frame, ink, glow, bg], i) => ({ id, name, short, tenths: { rookie: r, stars: s, legends: l, standard: t, potw: w, boom: BOOM_TENTHS[id] ?? 0, season: SEASON_TENTHS[id] ?? 0, free: FREE_TENTHS[id] ?? 0, rb1: RB1_TENTHS[id] ?? 0, rb2: RB2_TENTHS[id] ?? 0, rb3: RB3_TENTHS[id] ?? 0 }, rank: VARIANT_RANK[id] ?? i + 1, frame, ink, glow, bg }));
 // Display / sort rank follows the 2.67.00 ladder: Base, Silver, Holo/Prizm, inserts, Gold, Mosaic, POTW, Autograph, Rookie Auto, Patch Auto, Downtown, Black Gold /10, 1/1.
@@ -220,7 +223,7 @@ const dynastyPrice = (rebirth = liveRebirth): number => { const t = dynastyTier(
 // Rarity odds for a pack: every Rebirth pack id uses the current Dynasty tier odds.
 const originalPackTenths = (id: PackId, r: RarityId): number => (isRebirthPack(id) ? dynastyTenths()[r] : RB[r].tenths[id]);
 // 2.65.00: extra green POTW chances come from the most common rarity; 1/1 and chase odds stay the same.
-const packTenths = (id: PackId, r: RarityId): number => {
+const packTenthsBeforeTechno = (id: PackId, r: RarityId): number => {
   const base = originalPackTenths(id, r);
   if (id === "potw" || (r !== "potw" && r !== "base" && r !== "silver")) return base;
   const initial = originalPackTenths(id, "potw");
@@ -230,6 +233,24 @@ const packTenths = (id: PackId, r: RarityId): number => {
   if (eligiblePotwPlayers(id).length === 0) return base;
   const extra = Math.min(initial * (POTW_WEIGHT - 1), originalPackTenths(id, common));
   return r === "potw" ? base + extra : base - extra;
+};
+// 2.75.00: Techno is a rare insert in every pack. Its chance comes from Base
+// (or Silver in the Player of the Week pack, which has no Base cards).
+const TECHNO_TENTHS: Record<PackId, number> = {
+  free: 0.5, standard: 0.8, potw: 1.2, rookie: 1.5, stars: 1.5, season: 1.6, boom: 1.8,
+  rb1: 0.4, rb2: 0.4, rb3: 1, legends: 5,
+};
+const technoCommon = (id: PackId): RarityId => packTenthsBeforeTechno(id, "base") > 0 ? "base" : "silver";
+const technoTenths = (id: PackId): number => {
+  if (!isRebirthPack(id)) return TECHNO_TENTHS[id];
+  const t = dynastyTier();
+  return t <= 2 ? 0.4 : t <= 5 ? 0.7 : 1;
+};
+const packTenths = (id: PackId, r: RarityId): number => {
+  if (r === "techno") return technoTenths(id);
+  const old = packTenthsBeforeTechno(id, r);
+  if (r !== "base" && r !== "silver") return old;
+  return r === technoCommon(id) ? Math.max(0, old - technoTenths(id)) : old;
 };
 
 // Rebirth perks (permanent, derived from the current Rebirth level, so existing Rebirth players get them too).
@@ -543,7 +564,7 @@ const sp = (fast: string, slow: string): string => (rm() ? slow : fast);
 // Ratings: current-season Madden-style overalls plus the four position attributes shown on the card back (Name|overall,attr1..attr4). Retired Legends use an all-time rating from their tier instead.
 const RATINGS: Record<string, number[]> = Object.fromEntries("Marvin Harrison Jr.|79,93,84,80,76;Trey Benson|77,93,94,85,95;Michael Penix Jr.|75,92,84,75,84;Jalon Walker|79,81,41,86,76;Zay Flowers|87,93,88,87,79;Nate Wiggins|82,80,96,85,75;Dalton Kincaid|81,92,60,86,84;Keon Coleman|77,87,86,76,79;Bryce Young|74,87,83,73,87;Tetairoa McMillan|80,89,87,81,82;Caleb Williams|76,93,82,66,89;Rome Odunze|83,91,87,84,78;Chase Brown|80,93,95,86,86;Amarius Mims|74,78,75,91,74;Mason Graham|80,90,85,78,78;Quinshon Judkins|80,90,91,85,96;Tyler Guyton|72,76,77,85,81;James Pearce Jr.|75,72,70,76,90;Troy Franklin|76,92,85,77,74;Jonah Elliss|73,77,44,81,76;Terrion Arnold|75,74,90,72,69;Ennis Rakestraw Jr.|72,72,89,74,69;Jayden Reed|80,94,81,82,73;Edgerrin Cooper|79,83,74,89,77;Kamari Lassiter|81,84,92,81,81;Calen Bullock|74,70,65,90,77;Adonai Mitchell|73,94,81,75,66;Laiatu Latu|77,78,79,77,84;Brian Thomas Jr.|81,97,81,83,77;Travis Hunter|82,93,85,81,80;Xavier Worthy|79,99,84,79,68;Rashee Rice|84,90,95,84,87;Ashton Jeanty|83,90,92,91,92;Jack Bech|73,89,83,75,79;Ladd McConkey|84,92,89,85,69;Omarion Hampton|80,90,93,82,91;Jared Verse|88,84,81,92,89;Blake Corum|75,88,91,89,87;Chop Robinson|75,77,48,88,74;Jaylen Wright|72,93,93,84,86;J.J. McCarthy|73,91,82,67,85;Jordan Addison|84,90,91,86,74;Drake Maye|85,94,90,84,89;Will Campbell|81,84,80,87,82;Spencer Rattler|71,90,81,67,83;Kool-Aid McKinstry|75,74,90,76,72;Jaxson Dart|73,88,83,72,84;Tyrone Tracy Jr.|79,90,91,90,90;Braelon Allen|72,88,89,83,87;Olu Fashanu|75,79,78,88,75;Cooper DeJean|84,85,92,78,86;Quinyon Mitchell|87,87,94,85,86;Payton Wilson|75,85,62,92,76;Kaleb Johnson|74,88,90,92,89;Ricky Pearsall|81,92,90,79,73;Isaac Guerendo|73,92,92,84,88;Byron Murphy II|79,86,82,83,79;AJ Barner|72,85,62,78,76;Bucky Irving|87,89,91,88,92;Emeka Egbuka|80,90,85,85,79;Cam Ward|72,91,81,64,82;Tyjae Spears|79,88,91,88,95;Jer'Zhan Newton|75,85,79,79,71;Ben Sinnott|69,79,59,83,64;Michael Wilson|78,89,88,77,75;Kyle Pitts|78,85,56,90,70;Isaiah Likely|77,89,64,83,70;Ray Davis|74,88,88,86,93;Xavier Legette|74,93,80,73,71;Gervon Dexter|79,85,81,82,85;Andrei Iosivas|71,92,82,72,64;Shedeur Sanders|66,88,80,53,78;Luke Schoonmaker|69,80,64,85,66;Marvin Mims Jr.|77,92,86,79,68;Sam LaPorta|87,93,62,86,90;Luke Musgrave|70,85,61,89,65;Tank Dell|81,92,86,82,77;Anthony Richardson|69,96,77,51,91;Tank Bigsby|78,92,92,84,88;Leo Chenal|84,86,66,88,83;Michael Mayer|73,82,64,82,63;Joe Alt|85,88,85,89,88;Kyren Williams|87,86,90,83,89;Jaylen Waddle|85,97,88,81,80;Jalen Nailor|75,91,82,76,75;TreVeyon Henderson|76,91,90,86,94;Taliese Fuaga|78,73,82,93,74;Abdul Carter|81,76,52,88,82;Breece Hall|86,93,92,90,84;Jalen Carter|90,94,82,85,90;Broderick Jones|71,74,74,86,74;Brock Purdy|82,86,89,81,78;Kenneth Walker III|88,94,94,92,94;Rachaad White|80,90,92,87,89;Will Levis|69,94,80,58,80;Brian Robinson Jr.|79,88,90,80,94;Colston Loveland|72,80,61,86,64;Luther Burden III|78,92,83,76,74;Tyler Warren|83,86,62,84,88;Matthew Golden|79,95,84,79,75;Armand Membou|80,82,81,89,79;Mason Taylor|75,84,62,83,70;Mykel Williams|77,74,80,86,81;Kelvin Banks Jr.|76,81,79,86,76;Tyler Shough|68,92,79,66,84;Dillon Gabriel|68,84,81,71,83;Jalen Milroe|65,92,76,49,93;Cam Skattebo|81,85,90,87,90;RJ Harvey|77,92,94,85,88;Jayden Higgins|74,89,86,73,77;Tre Harris|72,88,82,74,74;Harold Fannin Jr.|74,84,63,82,69;Carson Schwesinger|79,86,68,87,82;Malaki Starks|75,73,72,89,71;Jahdae Barron|77,77,93,73,78;Will Johnson|78,80,89,74,84;Walter Nolen|77,87,79,79,75;Shemar Stewart|77,76,80,87,86;Nick Emmanwori|76,70,72,93,76;Luke McCaffrey|72,90,83,74,65;Mike Sainristil|78,79,90,78,73;Dallas Turner|73,80,52,90,61;Troy Fautanu|77,80,79,87,78;JC Latham|76,76,80,94,72;Theo Johnson|76,80,62,87,80;Cole Bishop|74,70,66,91,70;Tyler Nubin|74,74,68,87,78;Jalen McMillan|74,90,82,77,71;Brenton Strange|77,86,64,83,79;Jack Campbell|86,92,68,85,87;Josh Downs|80,90,90,80,69;Christian Watson|78,96,85,78,69;Brian Branch|90,88,74,88,90;Jaylen Warren|81,90,94,80,92;Zach Charbonnet|78,88,89,82,95;Dontayvion Wicks|75,89,82,78,73;Kyler Murray|79,90,83,71,92;Trey McBride|94,98,62,87,97;Bijan Robinson|94,91,92,92,93;Drake London|91,88,97,84,91;Lamar Jackson|98,93,93,95,96;Derrick Henry|96,93,87,83,91;Josh Allen|99,98,92,96,88;James Cook|92,92,93,94,90;Derrick Brown|96,98,95,86,97;Chuba Hubbard|84,92,92,88,90;DJ Moore|85,91,91,81,85;Montez Sweat|82,79,84,80,88;Joe Burrow|96,88,97,98,84;Ja'Marr Chase|99,95,98,97,97;Myles Garrett|99,96,96,96,87;Denzel Ward|92,89,93,93,92;Dak Prescott|91,92,91,94,84;CeeDee Lamb|95,90,93,95,98;Bo Nix|80,93,86,80,88;Patrick Surtain II|97,96,94,97,98;Jahmyr Gibbs|97,96,95,93,97;Amon-Ra St. Brown|96,90,99,94,90;Jordan Love|86,92,89,87,84;Micah Parsons|98,94,81,89,90;C.J. Stroud|78,91,86,77,82;Nico Collins|88,94,96,87,92;Jonathan Taylor|95,94,94,86,95;DeForest Buckner|91,90,90,89,94;Trevor Lawrence|77,92,83,73,88;Josh Hines-Allen|89,86,81,83,88;Patrick Mahomes|97,97,92,97,85;Travis Kelce|92,93,65,82,96;Maxx Crosby|97,93,92,88,86;Brock Bowers|91,96,61,89,92;Justin Herbert|90,96,89,92,86;Derwin James|93,84,79,90,95;Matthew Stafford|92,95,92,95,78;Puka Nacua|94,93,96,91,86;Jameson Williams|82,98,84,79,73;De'Von Achane|86,96,96,91,92;Justin Jefferson|99,91,96,98,99;Aaron Jones|82,89,92,91,86;Stefon Diggs|89,91,92,88,88;Christian Gonzalez|96,89,96,97,97;Alvin Kamara|82,88,92,87,91;Chris Olave|85,93,94,85,83;Malik Nabers|88,96,87,86,78;Dexter Lawrence|97,99,96,91,96;Garrett Wilson|87,92,92,85,78;Sauce Gardner|93,93,93,94,91;Jalen Hurts|87,86,89,89,89;Saquon Barkley|99,95,94,95,97;T.J. Watt|96,96,62,83,98;DK Metcalf|86,95,89,83,89;Christian McCaffrey|91,90,93,94,92;Nick Bosa|95,96,91,94,80;Jaxon Smith-Njigba|91,91,97,92,84;Devon Witherspoon|88,84,91,89,85;Baker Mayfield|88,95,88,91,86;Mike Evans|92,90,93,87,94;Jeffery Simmons|94,97,92,91,96;Calvin Ridley|79,93,83,76,80;Jayden Daniels|83,92,87,75,90;Terry McLaurin|92,96,98,90,95;Budda Baker|90,80,80,90,91;A.J. Terrell|88,93,91,88,91;Roquan Smith|93,97,73,86,91;Khalil Shakir|82,90,94,82,74;Jaycee Horn|87,84,92,88,83;Tremaine Edmunds|82,89,68,86,88;Trey Hendrickson|92,90,78,83,84;Jerry Jeudy|83,91,82,83,80;Trevon Diggs|83,84,91,76,93;Courtland Sutton|86,90,86,80,88;Aidan Hutchinson|93,92,85,87,82;Josh Jacobs|89,90,90,86,88;Will Anderson Jr.|91,87,85,86,87;Michael Pittman Jr.|83,89,89,80,86;Travon Walker|80,76,82,88,88;Chris Jones|96,96,93,92,97;Jakobi Meyers|82,89,95,81,72;Rashawn Slater|93,95,84,93,88;Davante Adams|90,89,88,90,96;Zach Sieler|83,89,86,83,86;Harrison Smith|88,78,78,87,93;Hunter Henry|85,94,66,85,93;Demario Davis|90,90,71,88,96;Brian Burns|89,82,79,76,87;Quinnen Williams|89,92,91,88,87;A.J. Brown|89,91,94,85,89;Cameron Heyward|95,94,96,89,96;George Kittle|98,95,77,87,98;Sam Darnold|82,88,90,79,81;Antoine Winfield Jr.|92,84,77,90,95;Tony Pollard|83,92,94,85,91;Zaire Franklin|80,88,58,84,83;Aaron Rodgers|79,94,85,78,78;Tua Tagovailoa|75,87,86,70,83;Jared Goff|89,90,90,93,74;Kirk Cousins|71,85,83,71,69;Geno Smith|72,88,84,64,87;Jameis Winston|70,90,82,62,76;Daniel Jones|81,87,87,85,87;Justin Fields|74,91,82,57,92;Cooper Kupp|85,89,90,84,87;Brandon Aiyuk|86,91,90,85,85;George Pickens|86,91,87,84,78;Chris Godwin|83,88,93,84,84;Tee Higgins|87,91,97,82,90;DeVonta Smith|90,92,95,90,83;Deebo Samuel|84,91,86,82,82;Jauan Jennings|81,88,89,79,81;Mark Andrews|90,90,68,87,91;T.J. Hockenson|86,94,64,83,89;Jake Ferguson|84,91,66,81,85;David Njoku|87,87,62,86,82;David Montgomery|85,87,88,84,93;Javonte Williams|84,88,90,84,92;James Conner|84,89,87,81,89;Isiah Pacheco|81,93,95,86,95;Travis Etienne Jr.|85,93,93,89,93;D'Andre Swift|82,90,91,89,91;Penei Sewell|97,88,99,97,97;Lane Johnson|99,98,97,93,99;Tristan Wirfs|96,95,89,94,97;Trent Williams|97,92,98,95,98;Tyler Smith|88,86,88,97,85;Danielle Hunter|90,88,82,82,88;Fred Warner|97,91,82,88,99;Kyle Hamilton|91,84,80,88,89;Minkah Fitzpatrick|92,86,78,91,91;Jalen Ramsey|94,90,94,91,96;Marlon Humphrey|90,90,91,89,93;Trent McDuffie|95,92,92,95,95;Kayvon Thibodeaux|78,76,78,81,88;Rashan Gary|84,75,83,83,85;Foyesade Oluokun|86,92,70,87,92;Patrick Queen|81,86,60,88,87;Vita Vea|93,98,94,83,90;Leonard Williams|87,90,88,83,95;Xavier McKinney|93,85,83,88,94;Jonathan Greenard|85,82,83,81,86;Nik Bonitto|88,86,78,82,88;Pat Freiermuth|82,92,61,83,87;Evan Engram|80,87,62,84,77;Jordan Mailata|94,90,96,97,97;Fernando Mendoza|80,90,86,78,84;David Bailey|79,82,50,88,80;Jeremiyah Love|82,94,93,88,90;Carnell Tate|79,92,86,80,78;Arvell Reese|79,80,48,87,82;Mansoor Delane|80,86,94,82,78;Sonny Styles|78,84,70,88,80;Jordyn Tyson|77,93,85,78,74;Spencer Fano|76,80,82,88,78;Francis Mauigoa|76,78,84,90,76;Caleb Downs|81,86,78,90,84;Kadyn Proctor|75,79,81,89,76;Ty Simpson|74,90,82,70,84;Rueben Bain Jr.|80,84,82,86,84;Kenyon Sadiq|75,84,62,84,72;Makai Lemon|76,92,84,77,74;Peter Woods|78,88,90,82,80;Keldric Faulk|77,80,82,84,82;Jadarian Price|76,93,92,84,88;Keenan Allen|84,88,92,90,78;Derek Stingley Jr.|89,90,96,88,84;Dallas Goedert|85,90,64,86,84;Rhamondre Stevenson|84,88,90,86,92;Romeo Doubs|82,90,86,82,78;Jessie Bates III|88,86,78,92,90;Jaelan Phillips|84,86,80,84,88;Christian Darrisaw|92,90,94,96,90;Alex Highsmith|86,84,80,86,88;Nick Bolton|86,84,72,90,86;Wan'Dale Robinson|78,94,84,80,76;Darnell Wright|84,86,84,90,84".split(";").map((kv) => { const [n = "", v = ""] = kv.split("|"); return [n, v.split(",").map(Number)]; }));
 const ratingOf = (p: Player): number => RATINGS[p.name]?.[0] ?? (p.tier >= 5 ? 95 + (hashStr(p.id) % 5) : p.tier === 4 ? 89 + (hashStr(p.id) % 4) : 56 + p.tier * 5 + (hashStr(p.id) % 5));
-const RARITY_BUMP: Record<RarityId, number> = { base: 0, silver: 4, kings: 6, walls: 6, phenom: 6, gold: 8, potw: 10, auto: 12, super: 18, holo: 6, mosaic: 10, patch: 14, black: 16, downtown: 11, rauto: 13 };
+const RARITY_BUMP: Record<RarityId, number> = { base: 0, silver: 4, kings: 6, walls: 6, phenom: 6, gold: 8, potw: 10, auto: 12, super: 18, holo: 6, mosaic: 10, patch: 14, black: 16, downtown: 11, rauto: 13 , techno: 15 };
 // Higher rarities add to the player's real rating, with the bump shrinking near the 99 cap so elite players stay distinct.
 function overallOf(p: Player, r: RarityId): number {
   const base = ratingOf(p);
@@ -705,6 +726,24 @@ function PatchJerseyArt(p: { card: Card; compact: boolean }): ReactNode {
   return <div className="glj-artwork"><div className="glj-back" style={bg(JERSEY_BACK)} /><div className="glj-patch" role="img" aria-label={"Jersey patch " + num} style={bg(JERSEY_PATCH)} /></div>;
 }
 
+// 2.75.00: Techno — three persistent art styles sharing one rarity.
+let technoInstance = 0;
+const technoStyleOf = (card: Card): TechnoStyle => validTechnoStyle(card.ts) ? card.ts : (hashStr(card.uid) % 3) as TechnoStyle;
+const TECHNO_ART: string[] = ["<svg viewBox=\"0 0 268 150\" preserveAspectRatio=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><defs><radialGradient id=\"cbg\" cx=\".5\" cy=\".5\" r=\".7\"><stop stop-color=\"__TEAMGLOW__\" /><stop offset=\".45\" stop-color=\"#071a35\" /><stop offset=\"1\" stop-color=\"#030711\" /></radialGradient><linearGradient id=\"chip\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#64748b\" /><stop offset=\".15\" stop-color=\"#151e30\" /><stop offset=\".5\" stop-color=\"#030712\" /><stop offset=\".85\" stop-color=\"#25344c\" /><stop offset=\"1\" stop-color=\"#8b9bb0\" /></linearGradient><radialGradient id=\"core\"><stop stop-color=\"#0d5275\" /><stop offset=\".65\" stop-color=\"#071d38\" /><stop offset=\"1\" stop-color=\"#030b19\" /></radialGradient><pattern id=\"dots\" width=\"10\" height=\"10\" patternUnits=\"userSpaceOnUse\"><circle cx=\"1\" cy=\"1\" r=\".65\" fill=\"#8fa9c4\" opacity=\".22\" /></pattern><filter id=\"cf\" x=\"-30%\" y=\"-30%\" width=\"160%\" height=\"160%\"><feGaussianBlur stdDeviation=\"2.2\" /></filter></defs><rect width=\"268\" height=\"150\" fill=\"url(#cbg)\" /><rect width=\"268\" height=\"150\" fill=\"url(#dots)\" /><g><path d=\"M0 20H28L43 35H88L101 48\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 20H28L43 35H88L101 48\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"101.0\" cy=\"48.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#19f4ff\" stroke-width=\"1.4\" /><circle cx=\"101.0\" cy=\"48.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M0 31H22L38 47H70L88 65H96\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 31H22L38 47H70L88 65H96\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"65.0\" cy=\"96.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#19f4ff\" stroke-width=\"1.4\" /><circle cx=\"65.0\" cy=\"96.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M0 44H15L36 65H57L70 78H91\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 44H15L36 65H57L70 78H91\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"78.0\" cy=\"91.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#ff2bd6\" stroke-width=\"1.4\" /><circle cx=\"78.0\" cy=\"91.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M0 61H12L30 79H51L63 91H96\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 61H12L30 79H51L63 91H96\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"91.0\" cy=\"96.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#19f4ff\" stroke-width=\"1.4\" /><circle cx=\"91.0\" cy=\"96.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M0 80H20L39 99H80L91 108H111\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 80H20L39 99H80L91 108H111\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"108.0\" cy=\"111.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#ff2bd6\" stroke-width=\"1.4\" /><circle cx=\"108.0\" cy=\"111.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M0 94H13L36 117H72L84 127H112\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 94H13L36 117H72L84 127H112\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"127.0\" cy=\"112.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#19f4ff\" stroke-width=\"1.4\" /><circle cx=\"127.0\" cy=\"112.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M0 111H9L35 137H88\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 111H9L35 137H88\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"137.0\" cy=\"88.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#ff2bd6\" stroke-width=\"1.4\" /><circle cx=\"137.0\" cy=\"88.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M0 139H18L29 148H119\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 139H18L29 148H119\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"148.0\" cy=\"119.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#19f4ff\" stroke-width=\"1.4\" /><circle cx=\"148.0\" cy=\"119.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M58 0V16L73 31H101L111 21\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M58 0V16L73 31H101L111 21\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"111.0\" cy=\"21.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#19f4ff\" stroke-width=\"1.4\" /><circle cx=\"111.0\" cy=\"21.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M83 0V10L94 21H119L128 12V0\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M83 0V10L94 21H119L128 12V0\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"12.0\" cy=\"0.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#ff2bd6\" stroke-width=\"1.4\" /><circle cx=\"12.0\" cy=\"0.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M112 0V5\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M112 0V5\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"0.0\" cy=\"5.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#19f4ff\" stroke-width=\"1.4\" /><circle cx=\"0.0\" cy=\"5.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M0 7H43L57 21\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 7H43L57 21\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"57.0\" cy=\"21.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#ff2bd6\" stroke-width=\"1.4\" /><circle cx=\"57.0\" cy=\"21.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M44 149V132L53 123H64\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M44 149V132L53 123H64\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"123.0\" cy=\"64.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#ff2bd6\" stroke-width=\"1.4\" /><circle cx=\"123.0\" cy=\"64.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M119 149V132L128 123\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M119 149V132L128 123\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"128.0\" cy=\"123.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#19f4ff\" stroke-width=\"1.4\" /><circle cx=\"128.0\" cy=\"123.0\" r=\"1.3\" fill=\"#fff\" /><rect x=\"7\" y=\"120\" width=\"12\" height=\"6\" rx=\"1\" fill=\"#111827\" stroke=\"#708096\" stroke-width=\".7\" /><path d=\"M9 120v6M17 120v6\" stroke=\"#d5e2ed\" stroke-width=\"1.5\" /><rect x=\"49\" y=\"52\" width=\"12\" height=\"6\" rx=\"1\" fill=\"#111827\" stroke=\"#708096\" stroke-width=\".7\" /><path d=\"M51 52v6M59 52v6\" stroke=\"#d5e2ed\" stroke-width=\"1.5\" /><rect x=\"57\" y=\"105\" width=\"12\" height=\"6\" rx=\"1\" fill=\"#111827\" stroke=\"#708096\" stroke-width=\".7\" /><path d=\"M59 105v6M67 105v6\" stroke=\"#d5e2ed\" stroke-width=\"1.5\" /><rect x=\"25\" y=\"8\" width=\"12\" height=\"6\" rx=\"1\" fill=\"#111827\" stroke=\"#708096\" stroke-width=\".7\" /><path d=\"M27 8v6M35 8v6\" stroke=\"#d5e2ed\" stroke-width=\"1.5\" /></g><g transform=\"translate(268 0) scale(-1 1)\"><path d=\"M0 20H28L43 35H88L101 48\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 20H28L43 35H88L101 48\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"101.0\" cy=\"48.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#ff2bd6\" stroke-width=\"1.4\" /><circle cx=\"101.0\" cy=\"48.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M0 31H22L38 47H70L88 65H96\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 31H22L38 47H70L88 65H96\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"65.0\" cy=\"96.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#ff2bd6\" stroke-width=\"1.4\" /><circle cx=\"65.0\" cy=\"96.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M0 44H15L36 65H57L70 78H91\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 44H15L36 65H57L70 78H91\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"78.0\" cy=\"91.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#19f4ff\" stroke-width=\"1.4\" /><circle cx=\"78.0\" cy=\"91.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M0 61H12L30 79H51L63 91H96\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 61H12L30 79H51L63 91H96\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"91.0\" cy=\"96.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#ff2bd6\" stroke-width=\"1.4\" /><circle cx=\"91.0\" cy=\"96.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M0 80H20L39 99H80L91 108H111\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 80H20L39 99H80L91 108H111\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"108.0\" cy=\"111.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#19f4ff\" stroke-width=\"1.4\" /><circle cx=\"108.0\" cy=\"111.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M0 94H13L36 117H72L84 127H112\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 94H13L36 117H72L84 127H112\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"127.0\" cy=\"112.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#ff2bd6\" stroke-width=\"1.4\" /><circle cx=\"127.0\" cy=\"112.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M0 111H9L35 137H88\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 111H9L35 137H88\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"137.0\" cy=\"88.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#19f4ff\" stroke-width=\"1.4\" /><circle cx=\"137.0\" cy=\"88.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M0 139H18L29 148H119\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 139H18L29 148H119\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"148.0\" cy=\"119.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#ff2bd6\" stroke-width=\"1.4\" /><circle cx=\"148.0\" cy=\"119.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M58 0V16L73 31H101L111 21\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M58 0V16L73 31H101L111 21\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"111.0\" cy=\"21.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#ff2bd6\" stroke-width=\"1.4\" /><circle cx=\"111.0\" cy=\"21.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M83 0V10L94 21H119L128 12V0\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M83 0V10L94 21H119L128 12V0\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"12.0\" cy=\"0.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#19f4ff\" stroke-width=\"1.4\" /><circle cx=\"12.0\" cy=\"0.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M112 0V5\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M112 0V5\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"0.0\" cy=\"5.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#ff2bd6\" stroke-width=\"1.4\" /><circle cx=\"0.0\" cy=\"5.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M0 7H43L57 21\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M0 7H43L57 21\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"57.0\" cy=\"21.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#19f4ff\" stroke-width=\"1.4\" /><circle cx=\"57.0\" cy=\"21.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M44 149V132L53 123H64\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M44 149V132L53 123H64\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"123.0\" cy=\"64.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#19f4ff\" stroke-width=\"1.4\" /><circle cx=\"123.0\" cy=\"64.0\" r=\"1.3\" fill=\"#fff\" /><path d=\"M119 149V132L128 123\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"4\" opacity=\".48\" filter=\"url(#cf)\" /><path d=\"M119 149V132L128 123\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"1.25\" stroke-linejoin=\"round\" /><circle cx=\"128.0\" cy=\"123.0\" r=\"3.2\" fill=\"#030915\" stroke=\"#ff2bd6\" stroke-width=\"1.4\" /><circle cx=\"128.0\" cy=\"123.0\" r=\"1.3\" fill=\"#fff\" /><rect x=\"7\" y=\"120\" width=\"12\" height=\"6\" rx=\"1\" fill=\"#111827\" stroke=\"#708096\" stroke-width=\".7\" /><path d=\"M9 120v6M17 120v6\" stroke=\"#d5e2ed\" stroke-width=\"1.5\" /><rect x=\"49\" y=\"52\" width=\"12\" height=\"6\" rx=\"1\" fill=\"#111827\" stroke=\"#708096\" stroke-width=\".7\" /><path d=\"M51 52v6M59 52v6\" stroke=\"#d5e2ed\" stroke-width=\"1.5\" /><rect x=\"57\" y=\"105\" width=\"12\" height=\"6\" rx=\"1\" fill=\"#111827\" stroke=\"#708096\" stroke-width=\".7\" /><path d=\"M59 105v6M67 105v6\" stroke=\"#d5e2ed\" stroke-width=\"1.5\" /><rect x=\"25\" y=\"8\" width=\"12\" height=\"6\" rx=\"1\" fill=\"#111827\" stroke=\"#708096\" stroke-width=\".7\" /><path d=\"M27 8v6M35 8v6\" stroke=\"#d5e2ed\" stroke-width=\"1.5\" /></g><g stroke=\"#a8b8c9\" stroke-width=\"3\"><path d=\"M102 15v10M102 125v10M74 43h10M184 43h10\" /><path d=\"M110 15v10M110 125v10M74 51h10M184 51h10\" /><path d=\"M118 15v10M118 125v10M74 59h10M184 59h10\" /><path d=\"M126 15v10M126 125v10M74 67h10M184 67h10\" /><path d=\"M134 15v10M134 125v10M74 75h10M184 75h10\" /><path d=\"M142 15v10M142 125v10M74 83h10M184 83h10\" /><path d=\"M150 15v10M150 125v10M74 91h10M184 91h10\" /><path d=\"M158 15v10M158 125v10M74 99h10M184 99h10\" /><path d=\"M166 15v10M166 125v10M74 107h10M184 107h10\" /></g><path d=\"M101 22H167L187 42V108L167 128H101L81 108V42Z\" fill=\"url(#chip)\" stroke=\"#aab8c9\" stroke-width=\"1.5\" /><path d=\"M104 29H164L180 45V105L164 121H104L88 105V45Z\" fill=\"url(#core)\" stroke=\"__TEAMACCENT__\" stroke-width=\"1.5\" /><path d=\"M109 35H159L174 50V100L159 115H109L94 100V50Z\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\".8\" opacity=\".8\" /><path d=\"M101 22H167L187 42\" fill=\"none\" stroke=\"#19f4ff\" stroke-width=\"2\" /><path d=\"M81 108L101 128H167\" fill=\"none\" stroke=\"#ff2bd6\" stroke-width=\"2\" /></svg>", "<svg viewBox=\"0 0 268 150\" preserveAspectRatio=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><defs><radialGradient id=\"hbg\"><stop stop-color=\"#125c45\" /><stop offset=\".5\" stop-color=\"#06372e\" /><stop offset=\"1\" stop-color=\"#021b20\" /></radialGradient><linearGradient id=\"hsweep\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#caff55\" stop-opacity=\".4\" /><stop offset=\"1\" stop-color=\"#caff55\" stop-opacity=\"0\" /></linearGradient><pattern id=\"hgrid\" width=\"14\" height=\"14\" patternUnits=\"userSpaceOnUse\"><path d=\"M14 0H0V14\" fill=\"none\" stroke=\"#a5ff70\" stroke-opacity=\".12\" stroke-width=\".6\" /></pattern></defs><rect width=\"268\" height=\"150\" fill=\"url(#hbg)\" /><rect width=\"268\" height=\"150\" fill=\"url(#hgrid)\" /><g fill=\"none\" stroke=\"#b6ff3b\"><path d=\"M0 75H268M134 0V150\" opacity=\".25\" stroke-dasharray=\"3 3\" /><circle cx=\"134\" cy=\"75\" r=\"70\" opacity=\".25\" /><circle cx=\"134\" cy=\"75\" r=\"52\" opacity=\".65\" stroke=\"__TEAMACCENT__\" /><circle cx=\"134\" cy=\"75\" r=\"38\" opacity=\".3\" stroke-dasharray=\"2 4\" /><path d=\"M191.0 75.0L199.0 75.0M194.7 81.4L198.6 81.8M193.7 87.7L197.6 88.5M192.0 93.9L195.8 95.1M189.7 99.8L193.4 101.4M183.4 103.5L190.3 107.5M183.4 110.9L186.6 113.2M179.3 115.8L182.3 118.5M174.8 120.3L177.5 123.3M169.9 124.4L172.2 127.6M162.5 124.4L166.5 131.3M158.8 130.7L160.4 134.4M152.9 133.0L154.1 136.8M146.7 134.7L147.5 138.6M140.4 135.7L140.8 139.6M134.0 132.0L134.0 140.0M127.6 135.7L127.2 139.6M121.3 134.7L120.5 138.6M115.1 133.0L113.9 136.8M109.2 130.7L107.6 134.4M105.5 124.4L101.5 131.3M98.1 124.4L95.8 127.6M93.2 120.3L90.5 123.3M88.7 115.8L85.7 118.5M84.6 110.9L81.4 113.2M84.6 103.5L77.7 107.5M78.3 99.8L74.6 101.4M76.0 93.9L72.2 95.1M74.3 87.7L70.4 88.5M73.3 81.4L69.4 81.8M77.0 75.0L69.0 75.0M73.3 68.6L69.4 68.2M74.3 62.3L70.4 61.5M76.0 56.1L72.2 54.9M78.3 50.2L74.6 48.6M84.6 46.5L77.7 42.5M84.6 39.1L81.4 36.8M88.7 34.2L85.7 31.5M93.2 29.7L90.5 26.7M98.1 25.6L95.8 22.4M105.5 25.6L101.5 18.7M109.2 19.3L107.6 15.6M115.1 17.0L113.9 13.2M121.3 15.3L120.5 11.4M127.6 14.3L127.2 10.4M134.0 18.0L134.0 10.0M140.4 14.3L140.8 10.4M146.7 15.3L147.5 11.4M152.9 17.0L154.1 13.2M158.8 19.3L160.4 15.6M162.5 25.6L166.5 18.7M169.9 25.6L172.2 22.4M174.8 29.7L177.5 26.7M179.3 34.2L182.3 31.5M183.4 39.1L186.6 36.8M183.4 46.5L190.3 42.5M189.7 50.2L193.4 48.6M192.0 56.1L195.8 54.9M193.7 62.3L197.6 61.5M194.7 68.6L198.6 68.2\" opacity=\".7\" /><path d=\"M134 23A52 52 0 0 1 184 88\" stroke=\"#e5ffb0\" stroke-width=\"3\" /><path d=\"M134 127A52 52 0 0 1 84 62\" stroke=\"#b6ff3b\" stroke-width=\"3\" /><path d=\"M60 29V15H80M188 15H208V29M208 121V135H188M80 135H60V121\" stroke-width=\"2.5\" /><path d=\"M54 75H65M203 75H214M134 8V17M134 133V142\" stroke-width=\"1.5\" /><ellipse cx=\"134\" cy=\"75\" rx=\"98\" ry=\"25\" transform=\"rotate(-18 134 75)\" opacity=\".3\" stroke-dasharray=\"8 4 2 4\" /></g><path d=\"M134 75L134 23A52 52 0 0 1 179 49Z\" fill=\"url(#hsweep)\" /><rect x=\"12\" y=\"94.0\" width=\"2\" height=\"12\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"16\" y=\"92.0\" width=\"2\" height=\"16\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"20\" y=\"91.5\" width=\"2\" height=\"17\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"24\" y=\"95.5\" width=\"2\" height=\"9\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"28\" y=\"94.5\" width=\"2\" height=\"11\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"32\" y=\"97.0\" width=\"2\" height=\"6\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"36\" y=\"96.5\" width=\"2\" height=\"7\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"40\" y=\"95.5\" width=\"2\" height=\"9\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"44\" y=\"94.0\" width=\"2\" height=\"12\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"48\" y=\"89.5\" width=\"2\" height=\"21\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"52\" y=\"94.5\" width=\"2\" height=\"11\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"56\" y=\"91.5\" width=\"2\" height=\"17\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"60\" y=\"87.5\" width=\"2\" height=\"25\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"64\" y=\"97.5\" width=\"2\" height=\"5\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"68\" y=\"90.5\" width=\"2\" height=\"19\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"201\" y=\"90.0\" width=\"2\" height=\"20\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"205\" y=\"90.5\" width=\"2\" height=\"19\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"209\" y=\"91.5\" width=\"2\" height=\"17\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"213\" y=\"90.0\" width=\"2\" height=\"20\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"217\" y=\"88.5\" width=\"2\" height=\"23\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"221\" y=\"94.5\" width=\"2\" height=\"11\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"225\" y=\"91.5\" width=\"2\" height=\"17\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"229\" y=\"96.5\" width=\"2\" height=\"7\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"233\" y=\"90.0\" width=\"2\" height=\"20\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"237\" y=\"94.0\" width=\"2\" height=\"12\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"241\" y=\"97.5\" width=\"2\" height=\"5\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"245\" y=\"93.5\" width=\"2\" height=\"13\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"249\" y=\"89.5\" width=\"2\" height=\"21\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"253\" y=\"91.0\" width=\"2\" height=\"18\" fill=\"#b6ff3b\" opacity=\".65\" /><rect x=\"257\" y=\"90.0\" width=\"2\" height=\"20\" fill=\"#b6ff3b\" opacity=\".65\" /><g font-family=\"ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace\" fill=\"#c9ff79\" font-size=\"7\" font-weight=\"700\"><text x=\"8\" y=\"51\">TARGET</text><text x=\"8\" y=\"62\" fill=\"#fff\" font-size=\"11\">LOCKED</text><text x=\"260\" y=\"51\" text-anchor=\"end\">PLAYER ID</text><text x=\"260\" y=\"62\" text-anchor=\"end\" fill=\"#fff\" font-size=\"11\">__PLAYERID__</text></g><circle cx=\"30\" cy=\"76\" r=\"2\" fill=\"#b6ff3b\" /><circle cx=\"227\" cy=\"78\" r=\"2\" fill=\"#b6ff3b\" /></svg>", "<svg viewBox=\"0 0 268 150\" preserveAspectRatio=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"sky\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#10052f\" /><stop offset=\".48\" stop-color=\"#4b087c\" /><stop offset=\".72\" stop-color=\"#d41488\" /><stop offset=\"1\" stop-color=\"#ff7a45\" /></linearGradient><linearGradient id=\"sun\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#fff27a\" /><stop offset=\".45\" stop-color=\"#ffb52e\" /><stop offset=\".8\" stop-color=\"#ff496e\" /><stop offset=\"1\" stop-color=\"#ff168f\" /></linearGradient><linearGradient id=\"floor\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#45105f\" /><stop offset=\".3\" stop-color=\"#21083f\" /><stop offset=\"1\" stop-color=\"#09051e\" /></linearGradient><mask id=\"sunmask\"><rect width=\"268\" height=\"150\" fill=\"#fff\" /><rect x=\"65\" y=\"62\" width=\"140\" height=\"1.5\" fill=\"#000\" /><rect x=\"65\" y=\"70\" width=\"140\" height=\"2.2\" fill=\"#000\" /><rect x=\"65\" y=\"78\" width=\"140\" height=\"3\" fill=\"#000\" /><rect x=\"65\" y=\"86\" width=\"140\" height=\"4\" fill=\"#000\" /><rect x=\"65\" y=\"94\" width=\"140\" height=\"5\" fill=\"#000\" /></mask><filter id=\"sf\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\"6\" /></filter></defs><rect width=\"268\" height=\"150\" fill=\"url(#sky)\" /><circle cx=\"63.3\" cy=\"9.3\" r=\"1.2\" fill=\"#fff\" opacity=\"0.61\" /><circle cx=\"24.1\" cy=\"1.8\" r=\"1\" fill=\"#fff\" opacity=\"0.82\" /><circle cx=\"205.1\" cy=\"20.0\" r=\"1\" fill=\"#fff\" opacity=\"0.48\" /><circle cx=\"46.3\" cy=\"9.6\" r=\"0.7\" fill=\"#fff\" opacity=\"0.91\" /><circle cx=\"6.9\" cy=\"57.7\" r=\"1\" fill=\"#fff\" opacity=\"0.82\" /><circle cx=\"51.8\" cy=\"27.9\" r=\"1\" fill=\"#fff\" opacity=\"0.36\" /><circle cx=\"162.4\" cy=\"60.5\" r=\"0.7\" fill=\"#fff\" opacity=\"0.42\" /><circle cx=\"126.9\" cy=\"8.0\" r=\"1\" fill=\"#fff\" opacity=\"0.30\" /><circle cx=\"78.2\" cy=\"63.4\" r=\"1\" fill=\"#fff\" opacity=\"0.85\" /><circle cx=\"136.2\" cy=\"37.3\" r=\"1\" fill=\"#fff\" opacity=\"0.58\" /><circle cx=\"43.2\" cy=\"27.5\" r=\"0.5\" fill=\"#fff\" opacity=\"0.35\" /><circle cx=\"124.0\" cy=\"89.8\" r=\"1.2\" fill=\"#fff\" opacity=\"0.76\" /><circle cx=\"38.9\" cy=\"60.6\" r=\"0.5\" fill=\"#fff\" opacity=\"0.57\" /><circle cx=\"54.3\" cy=\"56.9\" r=\"1\" fill=\"#fff\" opacity=\"0.42\" /><circle cx=\"116.8\" cy=\"53.0\" r=\"0.7\" fill=\"#fff\" opacity=\"0.89\" /><circle cx=\"27.1\" cy=\"5.5\" r=\"0.7\" fill=\"#fff\" opacity=\"0.48\" /><circle cx=\"156.0\" cy=\"77.6\" r=\"0.5\" fill=\"#fff\" opacity=\"0.52\" /><circle cx=\"47.6\" cy=\"41.3\" r=\"0.5\" fill=\"#fff\" opacity=\"0.53\" /><circle cx=\"22.1\" cy=\"86.8\" r=\"1\" fill=\"#fff\" opacity=\"0.78\" /><circle cx=\"257.2\" cy=\"1.6\" r=\"1\" fill=\"#fff\" opacity=\"0.51\" /><circle cx=\"41.0\" cy=\"58.7\" r=\"0.5\" fill=\"#fff\" opacity=\"0.49\" /><circle cx=\"51.3\" cy=\"40.0\" r=\"0.7\" fill=\"#fff\" opacity=\"0.46\" /><circle cx=\"160.5\" cy=\"14.3\" r=\"0.5\" fill=\"#fff\" opacity=\"0.54\" /><circle cx=\"121.9\" cy=\"32.9\" r=\"1\" fill=\"#fff\" opacity=\"0.95\" /><circle cx=\"153.2\" cy=\"39.5\" r=\"0.7\" fill=\"#fff\" opacity=\"0.58\" /><circle cx=\"55.7\" cy=\"5.3\" r=\"0.5\" fill=\"#fff\" opacity=\"0.78\" /><circle cx=\"159.6\" cy=\"87.4\" r=\"0.5\" fill=\"#fff\" opacity=\"0.66\" /><circle cx=\"156.2\" cy=\"28.9\" r=\"0.5\" fill=\"#fff\" opacity=\"0.38\" /><circle cx=\"141.8\" cy=\"69.6\" r=\"1.2\" fill=\"#fff\" opacity=\"0.72\" /><circle cx=\"53.7\" cy=\"18.2\" r=\"1.2\" fill=\"#fff\" opacity=\"0.57\" /><circle cx=\"9.9\" cy=\"37.9\" r=\"0.7\" fill=\"#fff\" opacity=\"0.72\" /><circle cx=\"114.7\" cy=\"19.4\" r=\"0.7\" fill=\"#fff\" opacity=\"0.32\" /><circle cx=\"68.2\" cy=\"21.8\" r=\"0.7\" fill=\"#fff\" opacity=\"0.80\" /><circle cx=\"111.8\" cy=\"23.6\" r=\"1\" fill=\"#fff\" opacity=\"0.33\" /><circle cx=\"248.7\" cy=\"50.9\" r=\"1.2\" fill=\"#fff\" opacity=\"0.93\" /><circle cx=\"175.0\" cy=\"78.4\" r=\"0.5\" fill=\"#fff\" opacity=\"0.62\" /><circle cx=\"24.9\" cy=\"19.0\" r=\"0.7\" fill=\"#fff\" opacity=\"0.52\" /><circle cx=\"176.1\" cy=\"72.0\" r=\"1\" fill=\"#fff\" opacity=\"0.83\" /><circle cx=\"141.5\" cy=\"58.9\" r=\"1\" fill=\"#fff\" opacity=\"0.52\" /><circle cx=\"105.1\" cy=\"44.7\" r=\"1\" fill=\"#fff\" opacity=\"0.93\" /><circle cx=\"179.1\" cy=\"4.0\" r=\"0.7\" fill=\"#fff\" opacity=\"0.80\" /><circle cx=\"72.2\" cy=\"77.1\" r=\"0.7\" fill=\"#fff\" opacity=\"0.75\" /><circle cx=\"124.5\" cy=\"42.5\" r=\"1.2\" fill=\"#fff\" opacity=\"0.90\" /><circle cx=\"58.6\" cy=\"0.3\" r=\"0.7\" fill=\"#fff\" opacity=\"0.31\" /><circle cx=\"234.9\" cy=\"10.4\" r=\"1.2\" fill=\"#fff\" opacity=\"0.87\" /><circle cx=\"147.6\" cy=\"79.1\" r=\"0.7\" fill=\"#fff\" opacity=\"0.41\" /><circle cx=\"163.0\" cy=\"73.7\" r=\"1.2\" fill=\"#fff\" opacity=\"0.89\" /><circle cx=\"117.8\" cy=\"7.1\" r=\"0.5\" fill=\"#fff\" opacity=\"0.62\" /><circle cx=\"231.7\" cy=\"54.7\" r=\"0.7\" fill=\"#fff\" opacity=\"0.33\" /><circle cx=\"21.4\" cy=\"79.1\" r=\"0.5\" fill=\"#fff\" opacity=\"0.49\" /><circle cx=\"93.0\" cy=\"6.7\" r=\"1.2\" fill=\"#fff\" opacity=\"0.55\" /><circle cx=\"211.0\" cy=\"28.0\" r=\"0.7\" fill=\"#fff\" opacity=\"0.79\" /><circle cx=\"229.3\" cy=\"36.0\" r=\"0.5\" fill=\"#fff\" opacity=\"0.37\" /><circle cx=\"166.4\" cy=\"79.7\" r=\"1.2\" fill=\"#fff\" opacity=\"0.57\" /><circle cx=\"190.6\" cy=\"40.0\" r=\"0.7\" fill=\"#fff\" opacity=\"0.71\" /><circle cx=\"249.2\" cy=\"43.1\" r=\"0.5\" fill=\"#fff\" opacity=\"0.82\" /><circle cx=\"44.9\" cy=\"78.7\" r=\"0.7\" fill=\"#fff\" opacity=\"0.76\" /><circle cx=\"87.5\" cy=\"77.4\" r=\"1\" fill=\"#fff\" opacity=\"0.65\" /><circle cx=\"242.3\" cy=\"63.9\" r=\"0.5\" fill=\"#fff\" opacity=\"0.72\" /><circle cx=\"32.4\" cy=\"10.0\" r=\"1.2\" fill=\"#fff\" opacity=\"0.64\" /><circle cx=\"139.6\" cy=\"37.0\" r=\"1\" fill=\"#fff\" opacity=\"0.53\" /><circle cx=\"205.5\" cy=\"88.7\" r=\"0.5\" fill=\"#fff\" opacity=\"0.74\" /><circle cx=\"163.4\" cy=\"28.2\" r=\"1.2\" fill=\"#fff\" opacity=\"0.81\" /><circle cx=\"152.3\" cy=\"84.3\" r=\"1.2\" fill=\"#fff\" opacity=\"0.70\" /><circle cx=\"118.5\" cy=\"12.7\" r=\"1\" fill=\"#fff\" opacity=\"0.94\" /><circle cx=\"134\" cy=\"61\" r=\"51\" fill=\"#ff3d91\" opacity=\".55\" filter=\"url(#sf)\" /><circle cx=\"134\" cy=\"59\" r=\"49\" fill=\"url(#sun)\" mask=\"url(#sunmask)\" /><path d=\"M0 99L0 72L21 83L43 53L62 77L82 66L105 99M163 99L188 65L207 79L228 50L249 76L268 61V99Z\" fill=\"#28094f\" stroke=\"#ff4de1\" stroke-width=\"1.2\" /><path d=\"M43 53L48 78L38 99M43 53L62 77L82 66L80 99M228 50L224 76L239 99M228 50L207 79L188 65L192 99M0 72L21 83L17 99M268 61L249 76L252 99\" fill=\"none\" stroke=\"__TEAMACCENT2__\" stroke-width=\".8\" /><path d=\"M0 99L25 87L49 96L75 82L99 99M170 99L193 84L215 94L242 81L268 92V99Z\" fill=\"#16062f\" stroke=\"#26eaff\" stroke-width=\"1\" /><rect y=\"98\" width=\"268\" height=\"52\" fill=\"url(#floor)\" /><path d=\"M134 98L-420 150M134 98L-364 150M134 98L-308 150M134 98L-252 150M134 98L-196 150M134 98L-140 150M134 98L-84 150M134 98L-28 150M134 98L28 150M134 98L84 150M134 98L140 150M134 98L196 150M134 98L252 150M134 98L308 150M134 98L364 150M134 98L420 150M134 98L476 150M134 98L532 150M134 98L588 150M134 98L644 150M134 98L700 150M0 99H268M0 103H268M0 108H268M0 115H268M0 124H268M0 136H268M0 150H268\" stroke=\"#ff2bd6\" stroke-width=\"3\" opacity=\".25\" /><path d=\"M134 98L-420 150M134 98L-364 150M134 98L-308 150M134 98L-252 150M134 98L-196 150M134 98L-140 150M134 98L-84 150M134 98L-28 150M134 98L28 150M134 98L84 150M134 98L140 150M134 98L196 150M134 98L252 150M134 98L308 150M134 98L364 150M134 98L420 150M134 98L476 150M134 98L532 150M134 98L588 150M134 98L644 150M134 98L700 150M0 99H268M0 103H268M0 108H268M0 115H268M0 124H268M0 136H268M0 150H268\" stroke=\"#f14cff\" stroke-width=\".9\" /><path d=\"M0 98H268\" stroke=\"__TEAMACCENT__\" stroke-width=\"1.5\" /></svg>"];
+function TechnoArt(p: { card: Card }): ReactNode {
+  const player = playerOf(p.card.playerId), team = player.team;
+  const [instance] = useState(() => ++technoInstance);
+  const prefix = "glt-" + p.card.uid.replace(/[^a-zA-Z0-9_-]/g, "_") + "-" + instance;
+  const accent = lum(team.primary) < 0.25 ? mixHex(team.primary, team.secondary, 0.55) : team.primary;
+  const svg = (TECHNO_ART[technoStyleOf(p.card)] as string)
+    .replace(/__TEAMACCENT__/g, accent)
+    .replace(/__TEAMACCENT2__/g, team.secondary)
+    .replace(/__TEAMGLOW__/g, mixHex("#123b61", team.primary, 0.55))
+    .replace(/__PLAYERID__/g, team.abbr + "-" + String(player.num).padStart(3, "0"))
+    .replace(/id="/g, 'id="' + prefix + '-')
+    .replace(/url\(#/g, "url(#" + prefix + "-");
+  return <div className="glt-artwork" style={{ backgroundImage: 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")' }} />;
+}
 function VariantArt(p: { card: Card; compact: boolean }): ReactNode {
   const k = p.card.rarity, c = p.compact, player = playerOf(p.card.playerId), team = player.team;
   const svgStyle: CSSProperties = { position: "absolute", width: "100%", height: "100%", inset: 0 };
@@ -712,6 +751,7 @@ function VariantArt(p: { card: Card; compact: boolean }): ReactNode {
   if (k === "holo") return <div className="glv-art glv-art-holo" dangerouslySetInnerHTML={{ __html: HOLO_SVG }} />;
   if (k === "downtown") return <div className="glv-art glv-art-downtown" dangerouslySetInnerHTML={{ __html: downtownSvg(team, p.card.uid) }} />;
   if (k === "black") return <div className="glv-art glv-art-black"><svg viewBox="0 0 300 120" preserveAspectRatio="none" style={svgStyle}><g fill="none" stroke="#d9af54"><path d="M0 0L100 120M30 0L130 120M300 0L200 120M270 0L170 120M0 120L150 0L300 120M0 80L150-20L300 80" opacity=".24" /><path d="M45 5H255L270 20V100L255 115H45L30 100V20Z" opacity=".7" /><path d="M48 10H252L265 23V97L252 110H48L35 97V23Z" opacity=".35" /></g><g fill="#ffe49b"><path d="M22 53l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" /><path d="M278 53l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" /></g></svg></div>;
+  if (k === "techno") return <TechnoArt card={p.card} />;
   if (k === "patch") return <PatchJerseyArt card={p.card} compact={c} />;
   if (k === "rauto") return <div className="glv-art glv-art-rookie"><div className={"glv-rc" + (c ? " glv-rc-c" : "")}><b>RC</b><span>2026</span></div></div>;
   return null;
@@ -735,6 +775,7 @@ const variantValue = (p: Player, r: RarityId, via: PackId): number => {
   return out[r] ?? v("base");
 };
 const valueOf = (p: Player, r: RarityId, via: PackId = p.packId): number => {
+  if (r === "techno") return technoValue(p, marketMult(p.name));
   if (isVariant(r)) return variantValue(p, r, via);
   if (r === "super" && (CHASE_IDS.has(p.id) || LEGACY_HOME_CHASE_IDS.has(p.id) || ((RB_CHASE_IDS.has(p.id) || LEGACY_RB_CHASE_IDS.has(p.id)) && isRebirthPack(via)))) return chaseValueOf(p);
   // Gridiron Kings, Defensive Walls and Rookie Phenoms sell in a tight band around 200, the same in every pack they drop in.
@@ -775,7 +816,47 @@ const DYN_TOP_CAP: Partial<Record<RarityId, number[]>> = { rauto: [462, 718, 872
 const DYN_ONE_OF_ONE_DIVISOR = [1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.45, 1.5];
 const DYN_VALUE_SCALE = [0.541, 0.484, 0.706, 0.631, 0.573, 0.311, 0.259, 0.246, 0.211, 0.181];
 const validDynTier = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 10;
+// Techno values use the percentile of each player's underlying market value across all players.
+let technoDistribution: { id: string; value: number }[] = [];
+let technoRanks = new Map<string, number>();
+let technoMarket: MarketData | null = null;
+let technoDay = -1;
+const technoUnderlying = (p: Player, m: number): number => valueOf(p, "auto", "standard") * m;
+function technoValue(p: Player, m: number): number {
+  const day = marketDay();
+  if (technoMarket !== liveMarket || technoDay !== day || technoRanks.size === 0) {
+    technoMarket = liveMarket;
+    technoDay = day;
+    technoDistribution = Object.values(PBYID).map((x) => ({ id: x.id, value: technoUnderlying(x, marketMult(x.name)) }));
+    technoDistribution.sort((a, b) => a.value - b.value);
+    technoRanks = new Map();
+    const n = technoDistribution.length;
+    for (let i = 0; i < n;) {
+      let j = i;
+      while (j + 1 < n && (technoDistribution[j + 1] as { id: string; value: number }).value === (technoDistribution[i] as { id: string; value: number }).value) j++;
+      const q = n <= 1 ? 0.5 : ((i + j) / 2) / (n - 1);
+      for (let k = i; k <= j; k++) technoRanks.set((technoDistribution[k] as { id: string; value: number }).id, q);
+      i = j + 1;
+    }
+  }
+  const current = marketMult(p.name);
+  let q = technoRanks.get(p.id) ?? 0;
+  if (m !== current) {
+    const x = technoUnderlying(p, m), n = technoDistribution.length;
+    let lo = 0, hi = n;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if ((technoDistribution[mid] as { value: number }).value < x) lo = mid + 1; else hi = mid; }
+    if (lo <= 0) q = 0;
+    else if (lo >= n) q = 1;
+    else {
+      const a = (technoDistribution[lo - 1] as { value: number }).value, b = (technoDistribution[lo] as { value: number }).value;
+      q = (lo - 1 + (b > a ? (x - a) / (b - a) : 0)) / (n - 1);
+    }
+  }
+  const value = 1000 + 8999 * q;
+  return Math.max(1000, Math.min(9999, Math.round(value)));
+}
 function cardValAt(c: Card, m: number): number {
+  if (c.rarity === "techno") return technoValue(playerOf(c.playerId), m);
   const base = baseCardVal(c);
   if (!validDynTier(c.dyn) || !isRebirthPack(isChaseCard(c) && !(POTW_CHASE_IDS.has(c.playerId) && isRebirthPack(sourceOf(c))) ? originPack(c) : sourceOf(c))) return Math.max(1, Math.round(base * m));
   const t = c.dyn;
@@ -797,7 +878,7 @@ function cardValAt(c: Card, m: number): number {
 // Holo/Prizm above Gold, Mosaic above Autograph, Patch Auto above Mosaic, Rookie Auto above Patch Auto,
 // Downtown above Rookie Auto, Black Gold /10 above Downtown, and Black Gold /10 below the 1/1 when there is room.
 // 2.70.00: Holos under 200 are spread across 100–199 by the player's underlying market value within that pack and Dynasty tier.
-const holoSpreads = new Map<string, number[]>();
+let holoSpreads = new Map<string, number[]>();
 let holoSpreadMarket: MarketData | null = null;
 let holoSpreadDay = -1;
 function holoUnderlying(c: Card, m: number): number {
@@ -960,11 +1041,14 @@ const setLiveMarket = (m: MarketData): boolean => {
   return true;
 };
 const LEGEND_EPOCH = Math.floor(Date.UTC(2026, 11, 1) / 86400000);
-const marketDay = (now = Date.now()): number => Math.floor(now / 86400000);
-const legendCache: Record<string, { day: number; m: number; prev: number; moved: number }> = {};
+let historicalMarketDay: number | null = null;
+const marketDay = (now?: number): number => now === undefined && historicalMarketDay !== null ? historicalMarketDay : Math.floor((now ?? Date.now()) / 86400000);
+const legendCache = new Map<string, Map<number, { day: number; m: number; prev: number; moved: number }>>();
 function legendWalk(name: string, day: number = marketDay()): { m: number; prev: number; moved: number } {
-  const hit = legendCache[name];
-  if (hit && hit.day === day) return hit;
+  let byDay = legendCache.get(name);
+  if (!byDay) { byDay = new Map(); legendCache.set(name, byDay); }
+  const hit = byDay.get(day);
+  if (hit) return hit;
   let m = 1, prev = 1, moved = LEGEND_EPOCH;
   for (let d = LEGEND_EPOCH + 1; d <= day; d++) {
     const h = hashStr(name + "|mkt|" + d);
@@ -977,7 +1061,7 @@ function legendWalk(name: string, day: number = marketDay()): { m: number; prev:
     moved = d;
   }
   const out = { day, m, prev, moved };
-  legendCache[name] = out;
+  byDay.set(day, out);
   return out;
 }
 const LEGEND_NAMES = new Set(PLAYERS.filter((x) => x.packId === "legends").map((x) => x.name));
@@ -997,10 +1081,11 @@ const marketMult = (name: string): number => marketOf(name).m;
 const marketChange = (name: string): number => { const x = marketOf(name); return x.prev > 0 ? Math.round((x.m / x.prev - 1) * 100) : 0; };
 const marketTag = (name: string): string => { const ch = marketChange(name); return ch > 0 ? "▲" + ch + "%" : ch < 0 ? "▼" + Math.abs(ch) + "%" : ""; };
 const marketColor = (name: string): string => (marketChange(name) > 0 ? "#1f9d55" : "#d64545");
-function MarketTag(p: { name: string; size?: number }): ReactNode {
-  const tag = marketTag(p.name);
+function MarketTag(p: { card: Card; size?: number }): ReactNode {
+  const change = cardMarketChange(p.card);
+  const tag = cardMarketTag(p.card);
   if (!tag) return null;
-  return <span style={{ color: marketColor(p.name), fontWeight: 800, fontSize: p.size, whiteSpace: "nowrap" }}>{" " + tag}</span>;
+  return <span style={{ color: change > 0 ? "#1f9d55" : "#d64545", fontWeight: 800, fontSize: p.size, whiteSpace: "nowrap" }}>{" " + tag}</span>;
 }
 
 // ---- Price trend history (2.56.00) ----
@@ -1020,38 +1105,117 @@ function setLiveHistory(h: MarketHistory): boolean {
 interface TrendPoint { label: string; day: number; mult: number; value: number }
 const isoDay = (iso: string): number => Math.floor(Date.parse(iso + "T00:00:00Z") / 86400000);
 const dayLabel = (day: number): string => { const d = new Date(day * 86400000); return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
-// Trend of this card's market value: recorded weekly multipliers for current players, the date-based walk for Legends.
-function trendOf(card: Card): { points: TrendPoint[]; legend: boolean } {
-  const pl = playerOf(card.playerId);
-  const val = (m: number): number => sellAt(card, cardValAt(card, m));
-  if (LEGEND_NAMES.has(pl.name)) {
-    const today = marketDay();
-    const pts: TrendPoint[] = [];
-    let prev = -1;
-    for (let d = LEGEND_EPOCH; d <= today; d++) {
-      const m = legendWalk(pl.name, d).m;
-      if (m !== prev || d === today) pts.push({ label: dayLabel(d), day: d, mult: m, value: val(m) });
-      prev = m;
-    }
-    return { points: pts, legend: true };
-  }
-  const pts: TrendPoint[] = [];
-  for (const s of liveHistory.snapshots) {
-    const raw = s.players[pl.name];
-    const m = typeof raw === "number" && Number.isFinite(raw) && raw > 0 ? Math.max(0.5, Math.min(2, raw)) : 1;
-    pts.push({ label: fmtMarketDate(s.asOf), day: isoDay(s.asOf), mult: m, value: val(m) });
-  }
-  // Keep the latest point in step with the live market if market.json is newer than the history file.
-  const last = liveHistory.snapshots[liveHistory.snapshots.length - 1];
-  if (!last || liveMarket.asOf > last.asOf) {
-    const m = marketMult(pl.name);
-    pts.push({ label: fmtMarketDate(liveMarket.asOf), day: isoDay(liveMarket.asOf), mult: m, value: val(m) });
-  } else if (liveMarket.asOf === last.asOf && pts.length > 0) {
-    const m = marketMult(pl.name);
-    pts[pts.length - 1] = { ...(pts[pts.length - 1] as TrendPoint), mult: m, value: val(m) };
-  }
-  return { points: pts, legend: false };
+// Each historical market keeps its own distribution caches so viewing trends never changes current prices.
+interface ValuationCache {
+  technoDistribution: { id: string; value: number }[];
+  technoRanks: Map<string, number>;
+  technoMarket: MarketData | null;
+  technoDay: number;
+  holoSpreads: Map<string, number[]>;
+  holoSpreadMarket: MarketData | null;
+  holoSpreadDay: number;
 }
+interface TrendMarket { label: string; day: number; market: MarketData; cache: ValuationCache; current: boolean }
+const emptyValuationCache = (): ValuationCache => ({ technoDistribution: [], technoRanks: new Map(), technoMarket: null, technoDay: -1, holoSpreads: new Map(), holoSpreadMarket: null, holoSpreadDay: -1 });
+const captureValuationCache = (): ValuationCache => ({ technoDistribution, technoRanks, technoMarket, technoDay, holoSpreads, holoSpreadMarket, holoSpreadDay });
+const restoreValuationCache = (c: ValuationCache): void => {
+  technoDistribution = c.technoDistribution; technoRanks = c.technoRanks; technoMarket = c.technoMarket; technoDay = c.technoDay;
+  holoSpreads = c.holoSpreads; holoSpreadMarket = c.holoSpreadMarket; holoSpreadDay = c.holoSpreadDay;
+};
+interface TrendState { market: MarketData; history: MarketHistory; day: number; weekly: TrendMarket[]; legends: Map<number, TrendMarket> }
+let trendState: TrendState | null = null;
+function trendMarkets(): TrendState {
+  const day = marketDay();
+  if (trendState && trendState.market === liveMarket && trendState.history === liveHistory && trendState.day === day) return trendState;
+  const snaps = liveHistory.snapshots;
+  const weekly: TrendMarket[] = snaps.map((snap) => {
+    const players: Record<string, [number, number]> = {};
+    for (const [name, raw] of Object.entries(snap.players)) {
+      const m = typeof raw === "number" && Number.isFinite(raw) && raw > 0 ? Math.max(0.5, Math.min(2, raw)) : 1;
+      players[name] = [m, m];
+    }
+    return { label: fmtMarketDate(snap.asOf), day: isoDay(snap.asOf), market: { asOf: snap.asOf, week: snap.week, source: "", players }, cache: emptyValuationCache(), current: false };
+  });
+  const live: TrendMarket = { label: fmtMarketDate(liveMarket.asOf), day: isoDay(liveMarket.asOf), market: liveMarket, cache: emptyValuationCache(), current: true };
+  const last = snaps[snaps.length - 1];
+  if (last && liveMarket.asOf === last.asOf) weekly[weekly.length - 1] = live;
+  else weekly.push(live);
+  trendState = { market: liveMarket, history: liveHistory, day, weekly, legends: new Map() };
+  return trendState;
+}
+function sellInTrendMarket(card: Card, point: TrendMarket): number {
+  if (point.current) return sellVal(card);
+  const savedMarket = liveMarket, savedDay = historicalMarketDay, savedCache = captureValuationCache();
+  try {
+    liveMarket = point.market;
+    historicalMarketDay = point.day;
+    restoreValuationCache(point.cache);
+    return sellVal(card);
+  } finally {
+    point.cache = captureValuationCache();
+    liveMarket = savedMarket;
+    historicalMarketDay = savedDay;
+    restoreValuationCache(savedCache);
+  }
+}
+function legendTrendMarkets(card: Card): TrendMarket[] {
+  const pl = playerOf(card.playerId), state = trendMarkets(), today = marketDay();
+  const out: TrendMarket[] = [];
+  let prev = -1;
+  for (let d = LEGEND_EPOCH; d <= today; d++) {
+    const m = legendWalk(pl.name, d).m;
+    if (m !== prev || d === today) {
+      let point = state.legends.get(d);
+      if (!point) {
+        if (d === today) point = { label: dayLabel(d), day: d, market: liveMarket, current: true, cache: emptyValuationCache() };
+        else {
+          let chosen: TrendMarket | undefined;
+          for (const w of state.weekly) if (w.day <= d && (!chosen || w.day >= chosen.day)) chosen = w;
+          if (!chosen) chosen = state.weekly[0];
+          const iso = new Date(d * 86400000).toISOString().slice(0, 10);
+          point = { label: dayLabel(d), day: d, current: false, market: { asOf: iso, week: chosen?.market.week ?? 0, source: "", players: chosen?.market.players ?? {} }, cache: emptyValuationCache() };
+        }
+        state.legends.set(d, point);
+      }
+      out.push(point);
+    }
+    prev = m;
+  }
+  return out;
+}
+const trendChange = (previous: number | undefined, value: number): number => previous !== undefined && previous > 0 ? Math.round((value / previous - 1) * 100) : 0;
+// Trend of this card's actual selling value, using each recorded week's market.
+function trendOf(card: Card): { points: TrendPoint[]; legend: boolean } {
+  const pl = playerOf(card.playerId), legend = LEGEND_NAMES.has(pl.name);
+  const markets = legend ? legendTrendMarkets(card) : trendMarkets().weekly;
+  const points = markets.map((point) => {
+    const m = legend ? legendWalk(pl.name, point.day).m : point.current ? marketMult(pl.name) : (point.market.players[pl.name]?.[0] ?? 1);
+    return { label: point.label, day: point.day, mult: m, value: sellInTrendMarket(card, point) };
+  });
+  if (points.length) (points[points.length - 1] as TrendPoint).value = sellVal(card);
+  return { points, legend };
+}
+// Card labels show the change between the last two chart points.
+let cardChanges = new Map<string, number>();
+let cardChangeState: TrendState | null = null;
+let cardChangeBoost = false, cardChangeRebirth = -1;
+function cardMarketChange(card: Card): number {
+  const state = trendMarkets(), boost = liveBoosts.coinSells > 0;
+  if (cardChangeState !== state || cardChangeBoost !== boost || cardChangeRebirth !== liveRebirth) {
+    cardChanges = new Map(); cardChangeState = state; cardChangeBoost = boost; cardChangeRebirth = liveRebirth;
+  }
+  const key = [card.playerId, card.rarity, card.packId, card.via ?? "", card.dyn ?? ""].join("|");
+  const hit = cardChanges.get(key);
+  if (hit !== undefined) return hit;
+  const markets = LEGEND_NAMES.has(playerOf(card.playerId).name) ? legendTrendMarkets(card) : state.weekly;
+  const previous = markets.length >= 2 ? markets[markets.length - 2] : undefined;
+  const change = previous ? trendChange(sellInTrendMarket(card, previous), sellVal(card)) : 0;
+  if (cardChanges.size >= 20000) cardChanges.clear();
+  cardChanges.set(key, change);
+  return change;
+}
+const cardMarketTag = (card: Card): string => { const ch = cardMarketChange(card); return ch > 0 ? "▲" + ch + "%" : ch < 0 ? "▼" + Math.abs(ch) + "%" : ""; };
+
 type TrendPointer = {
   pointerId: number; pointerType: string; button: number; clientX: number;
   currentTarget: HTMLDivElement;
@@ -1063,9 +1227,9 @@ function PriceTrend(p: { card: Card }): ReactNode {
   const { points, legend } = trendOf(p.card);
   const cur = sellVal(p.card);
   const first = points[0], last = points[points.length - 1];
-  const up = points.length >= 2 && last && first ? last.value >= first.value : marketChange(playerOf(p.card.playerId).name) >= 0;
+  const up = points.length >= 2 && last ? last.value >= (points[points.length - 2] as TrendPoint).value : marketChange(playerOf(p.card.playerId).name) >= 0;
   const color = up ? "#34d27b" : "#f05a5a";
-  const chg = points.length >= 2 && first && last && first.value > 0 ? Math.round((last.value / first.value - 1) * 100) : 0;
+  const chg = points.length >= 2 && last ? trendChange((points[points.length - 2] as TrendPoint).value, last.value) : 0;
   const W = 300, H = 120, padL = 8, padR = 8, padT = 10, padB = 20;
   const vals = points.map((x) => x.value);
   let lo = Math.min(...vals, cur), hi = Math.max(...vals, cur);
@@ -1135,7 +1299,7 @@ function PriceTrend(p: { card: Card }): ReactNode {
       </div>
       <div data-gl-trend-detail="1" style={{ fontSize: 10, opacity: selected ? 1 : 0.75, lineHeight: 1.35, marginTop: 2 }}>
         {selected ? <span>{selected.label} · {money(selected.value)} · {selectedChg === null ? "First price" : (selectedChg > 0 ? "+" : "") + selectedChg + "% vs previous point"}</span> : <>
-          {legend ? "Legends move every few days. Points mark each change." : points.length + (points.length === 1 ? " recorded weekly update" : " recorded weekly updates") + (points.length >= 2 && first ? " · change since " + first.label : "")} {few ? " · The chart fills in as weekly updates happen." : ""} </>}
+          {legend ? "Legends move every few days. Points mark each change." : points.length + (points.length === 1 ? " recorded weekly update" : " recorded weekly updates") + (points.length >= 2 ? " · change vs previous point" : "")} {few ? " · The chart fills in as weekly updates happen." : ""} </>}
       </div>
     </div>
   );
@@ -1285,7 +1449,7 @@ function upgradeGroups(c: Card, cards: Card[], supers: readonly string[] = []): 
 function upgradeBlockedText(c: Card): string {
   if (isChaseCard(c)) return "Chase cards can't ascend.";
   if (c.rarity === "super") return "1/1 Superfractal is the highest Ascension rarity.";
-  return (c.rarity === "downtown" ? "Downtown inserts can't ascend. " : c.rarity === "rauto" ? "Rookie Autos can't ascend. " : "Special insert cards can't ascend. ") + "The Ascension path is " + ASCENSION_PATH + ".";
+  return (c.rarity === "techno" ? "Techno inserts can't ascend. " : c.rarity === "downtown" ? "Downtown inserts can't ascend. " : c.rarity === "rauto" ? "Rookie Autos can't ascend. " : "Special insert cards can't ascend. ") + "The Ascension path is " + ASCENSION_PATH + ".";
 }
 
 // ---- Trading with the Collector (2.54.00): fair market-value swaps, strictly value-capped to prevent exploits ----
@@ -1514,7 +1678,7 @@ const fmtMarketDate = (iso: string): string => {
 };
 // The Free Pack rolls its own odds, then picks a (player, source pack) among every pack that can actually produce that rarity except Boom or Bust, so values stay consistent with the source pack.
 type FreePull = { player: Player; via: PackId };
-const sourcePacksOf = (r: RarityId): PackId[] => SOURCE_PIDS.filter((id) => id !== "boom" && (RB[r].tenths[id] ?? 0) > 0);
+const sourcePacksOf = (r: RarityId): PackId[] => r === "techno" ? SOURCE_PIDS.filter((id) => id !== "boom") : SOURCE_PIDS.filter((id) => id !== "boom" && (RB[r].tenths[id] ?? 0) > 0);
 function drawsForFree(r: RarityId): FreePull[] {
   const pulls: FreePull[] = [];
   if (r === "potw") {
@@ -1838,6 +2002,7 @@ function makeDrawn(player: Player, rarity: RarityId, packId: PackId, via?: PackI
   if (via && via !== packId) c.via = via;
   if (isRebirthPack(sourceOf(c))) c.dyn = Math.min(10, dynastyTier());
   if (rarity === "black") c.sn = 1 + Math.floor(Math.random() * 10);
+  if (rarity === "techno") c.ts = Math.floor(Math.random() * 3) as TechnoStyle;
   return c;
 }
 function drawCard(packId: PackId, takenSuper: Set<string>, boost?: { luck?: boolean; chase?: boolean }): Card {
@@ -1845,7 +2010,16 @@ function drawCard(packId: PackId, takenSuper: Set<string>, boost?: { luck?: bool
   const chaseShare = boost?.chase ? CHASE_BOOST_SHARE : CHASE_SHARE;
   let acc = 0;
   let rarity: RarityId = "base";
-  for (const r of RARITIES) { acc += packTenths(packId, r.id); if (roll < acc) { rarity = r.id; break; } }
+  // Keep the original intervals so Luck Boost, 1/1 and chase odds remain unchanged.
+  const common = technoCommon(packId), techno = technoTenths(packId);
+  for (const r of RARITIES) {
+    if (r.id === "techno") continue;
+    acc += packTenthsBeforeTechno(packId, r.id);
+    if (roll < acc) {
+      rarity = r.id === common && roll >= acc - techno ? "techno" : r.id;
+      break;
+    }
+  }
   if (packId === "free") {
     if (rarity === "super") {
       const { chase, reg } = freeSuperPools(takenSuper);
@@ -2007,7 +2181,7 @@ function saveScore(s: Save): number {
   return packs * 1e7 + s.collection.length * 1e4 + pullN * 100 + s.cardSeq + s.meta.sets.length * 20 + s.meta.ach.length + s.meta.dailyN;
 }
 function compactOf(s: Save): Record<string, unknown> {
-  return { v: 2, c: s.collection.map((x) => [x.uid, x.playerId, x.rarity, x.packId, x.seq, x.via ?? null, ...(x.sn !== undefined ? [x.dyn ?? null, x.sn] : x.dyn !== undefined ? [x.dyn] : [])]), o: s.openedCounts, s: s.soundOn ? 1 : 0, q: s.cardSeq, b: s.balance, p: s.pulls, u: s.supers, l: s.locked ? 1 : 0, m: s.meta, rb: s.rebirth, bp: s.bestPull, bc: s.bestCollection, bo: s.boosts, st: s.stats, pf: s.portfolio ?? {}, ...(s.stockRefund !== undefined ? { sr: s.stockRefund } : {}) };
+  return { v: 2, c: s.collection.map((x) => [x.uid, x.playerId, x.rarity, x.packId, x.seq, x.via ?? null, ...(x.rarity === "techno" && validTechnoStyle(x.ts) ? [x.dyn ?? null, null, x.ts] : x.sn !== undefined ? [x.dyn ?? null, x.sn] : x.dyn !== undefined ? [x.dyn] : [])]), o: s.openedCounts, s: s.soundOn ? 1 : 0, q: s.cardSeq, b: s.balance, p: s.pulls, u: s.supers, l: s.locked ? 1 : 0, m: s.meta, rb: s.rebirth, bp: s.bestPull, bc: s.bestCollection, bo: s.boosts, st: s.stats, pf: s.portfolio ?? {}, ...(s.stockRefund !== undefined ? { sr: s.stockRefund } : {}) };
 }
 function inflateRow(raw: string): Record<string, unknown> | null {
   try {
@@ -2043,7 +2217,7 @@ function loadSave(override?: string): Save {
         const packId = asPackId(it.packId, PBYID[it.playerId]?.packId === "season" ? "season" : PBYID[it.playerId]?.packId);
         if (!packId) continue;
         const via = asPackId(it.via);
-        collection.push(remapRetiredChaseCard({ uid: it.uid, playerId: it.playerId, rarity: it.rarity, packId, seq: typeof it.seq === "number" ? it.seq : collection.length + 1, ...(via && via !== packId ? { via } : {}), ...(validDynTier(it.dyn) ? { dyn: it.dyn } : {}), ...(typeof it.sn === "number" && it.sn >= 1 && it.sn <= 10 ? { sn: Math.floor(it.sn) } : {}) }));
+        collection.push(remapRetiredChaseCard({ uid: it.uid, playerId: it.playerId, rarity: it.rarity, packId, seq: typeof it.seq === "number" ? it.seq : collection.length + 1, ...(via && via !== packId ? { via } : {}), ...(validDynTier(it.dyn) ? { dyn: it.dyn } : {}), ...(typeof it.sn === "number" && it.sn >= 1 && it.sn <= 10 ? { sn: Math.floor(it.sn) } : {}), ...(it.rarity === "techno" && validTechnoStyle(it.ts) ? { ts: it.ts } : {}) }));
       }
     }
     const oc = zeroCounts();
@@ -2309,7 +2483,7 @@ function fromB64(s: string): string | null {
 function fullFromRow(c: Record<string, unknown>): string | null {
   if (!c || typeof c !== "object") return null;
   if ((c.v === 2 || c.v === 1) && Array.isArray(c.c) && !Array.isArray(c.collection)) {
-    const rows = (c.c as unknown[][]).map((a) => ({ uid: a[0], playerId: a[1], rarity: a[2], packId: a[3], seq: a[4], via: a[5], ...(a[6] !== undefined && a[6] !== null ? { dyn: a[6] } : {}), ...(typeof a[7] === "number" ? { sn: a[7] } : {}) }));
+    const rows = (c.c as unknown[][]).map((a) => ({ uid: a[0], playerId: a[1], rarity: a[2], packId: a[3], seq: a[4], via: a[5], ...(a[6] !== undefined && a[6] !== null ? { dyn: a[6] } : {}), ...(typeof a[7] === "number" ? { sn: a[7] } : {}), ...(a[2] === "techno" && validTechnoStyle(a[8]) ? { ts: a[8] } : {}) }));
     return JSON.stringify({ v: 2, collection: rows, openedCounts: c.o, soundOn: c.s !== 0, cardSeq: c.q, balance: c.b, pulls: c.p, supers: c.u, locked: c.l !== 0, readyPack: null, meta: c.m, rebirth: c.rb, bestPull: c.bp, bestCollection: c.bc, boosts: c.bo, stats: c.st, portfolio: c.pf, ...(c.sr !== undefined ? { stockRefund: c.sr } : {}) });
   }
   if (c.v === 2 || c.v === 1 || Array.isArray(c.collection)) return JSON.stringify(c);
@@ -2402,6 +2576,7 @@ const WASH: Record<RarityId, string> = {
   patch: "radial-gradient(circle at 50% 42%, rgba(255,240,190,0.82), rgba(220,180,80,0.42) 46%, rgba(20,50,120,0.3) 70%, transparent 86%)",
   black: "radial-gradient(circle at 50% 42%, rgba(255,226,150,0.8), rgba(200,150,50,0.4) 44%, rgba(0,0,0,0.5) 72%, transparent 88%)",
   downtown: "radial-gradient(circle at 50% 42%, rgba(255,220,160,0.85), rgba(255,120,70,0.45) 44%, rgba(120,50,150,0.32) 68%, transparent 86%)",
+  techno: "radial-gradient(circle at 50% 42%, rgba(25,244,255,.75), rgba(255,43,214,.4) 44%, rgba(70,20,140,.3) 68%, transparent 86%)",
   rauto: "radial-gradient(circle at 50% 42%, rgba(220,240,255,0.85), rgba(70,150,255,0.45) 44%, rgba(10,40,110,0.3) 68%, transparent 86%)",
 };
 const RAYS: Partial<Record<RarityId, [string, string, number, number]>> = {
@@ -2521,6 +2696,7 @@ const SCREEN_TINT: Record<RarityId, { bg: string; edge: string; spread: string; 
   patch: { bg: "radial-gradient(circle at 50% 45%, rgba(255,242,200,0.85), rgba(220,180,80,0.5) 45%, rgba(20,50,120,0.4) 100%)", edge: "rgba(255,225,150,0.85)", spread: "0 0 115px 42px", dur: 2.5 },
   black: { bg: "radial-gradient(circle at 50% 45%, rgba(255,230,160,0.85), rgba(200,150,50,0.5) 42%, rgba(0,0,0,0.6) 100%)", edge: "rgba(255,215,120,0.9)", spread: "0 0 125px 46px", dur: 2.8 },
   downtown: { bg: "radial-gradient(circle at 50% 45%, rgba(255,225,170,0.88), rgba(255,120,70,0.52) 44%, rgba(110,45,150,0.4) 100%)", edge: "rgba(255,170,100,0.9)", spread: "0 0 120px 44px", dur: 2.6 },
+  techno: { bg: "radial-gradient(circle at 50% 45%, rgba(25,244,255,.65), rgba(255,43,214,.4) 44%, rgba(10,10,40,.4) 100%)", edge: "rgba(25,244,255,.9)", spread: "0 0 120px 44px", dur: 2.7 },
   rauto: { bg: "radial-gradient(circle at 50% 45%, rgba(225,242,255,0.85), rgba(70,150,255,0.5) 44%, rgba(10,40,110,0.4) 100%)", edge: "rgba(140,200,255,0.85)", spread: "0 0 110px 40px", dur: 2.4 },
 };
 function ScreenFx(p: { r: RarityId; token: number; dal: boolean; boom?: boolean; bust?: boolean; chase?: boolean }): ReactNode {
@@ -2792,6 +2968,197 @@ h1[data-gl-title]::after{content:"LEGENDS 26";display:block;margin-top:6px;font-
 }
 @media(prefers-reduced-motion:reduce){.glj-card .glj-artshine:after{animation:none}}
 
+/* 2.75.00 Techno */
+.glt-card .glt-inner{height:100%;border:1px solid;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;position:relative;isolation:isolate}
+.glt-card .glt-head,.glt-card .glt-foot{display:flex;align-items:center;justify-content:space-between;flex:none;padding:0 9px;text-transform:uppercase;position:relative;z-index:2;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:8px;font-weight:700;letter-spacing:.6px}
+.glt-card .glt-head{height:22px}
+.glt-card .glt-foot{height:21px;font-size:7.5px}
+.glt-card .glt-art{height:148px;margin:0 6px;position:relative;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.glt-card .glt-ovr{position:absolute;left:5px;top:5px;z-index:3;min-width:28px;height:26px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;font-style:italic;padding:0 4px}
+.glt-card .glt-number{position:relative;z-index:2;color:#fff;font-size:62px;font-weight:900;font-style:italic;letter-spacing:-2px;line-height:.85;text-shadow:0 2px 0 rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.4)}
+.glt-card .glt-pos{position:absolute;left:6px;bottom:5px;z-index:3;font-size:11px;font-weight:900;letter-spacing:.6px;padding:4px 8px;line-height:1;background:var(--team);border:1px solid var(--team2)}
+.glt-card .glt-team{position:absolute;right:5px;bottom:4px;z-index:3;line-height:0}
+.glt-card .glt-badge{position:absolute;right:5px;top:5px;z-index:3;font-size:10px;font-weight:900;letter-spacing:1.4px;padding:4px 9px;line-height:1}
+.glt-card .glt-fx{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.glt-card .glt-t-name{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative}
+.glt-card .glt-name{font-size:25px;line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:.2px;white-space:nowrap}
+.glt-card .glt-sub{font-size:8px;line-height:1;letter-spacing:1.3px;font-weight:700}
+.glt-card .glt-value{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;text-align:right}
+.glt-card .glt-value small{font-size:7px;font-weight:800;letter-spacing:1.3px;line-height:1;margin-bottom:3px}
+.glt-card .glt-value>b{font-size:21px;line-height:1;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.glt-card.glt-t1:before,.glt-card.glt-t1:after{content:"";position:absolute;width:32px;height:32px;pointer-events:none;z-index:5}
+.glt-card.glt-t1:before{top:-1px;left:-1px;border-top:3px solid #19f4ff;border-left:3px solid #19f4ff;border-radius:11px 0 0 0}
+.glt-card.glt-t1:after{bottom:-1px;right:-1px;border-bottom:3px solid #ff2bd6;border-right:3px solid #ff2bd6;border-radius:0 0 11px 0}
+.glt-card.glt-t1 .glt-head{color:#a9faff}
+.glt-card.glt-t1 .glt-head span:last-child{color:#ff67e4}
+.glt-card.glt-t1 .glt-art{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:inset 0 0 0 1px #19f4ff80}
+.glt-card.glt-t1 .glt-number{text-shadow:0 0 3px #fff,0 0 10px #19f4ff,0 0 24px #00cfff,0 3px 0 #082039}
+.glt-card.glt-t1 .glt-ovr{background:#06101f;color:#19f4ff;border:1px solid #19f4ff;box-shadow:0 0 8px #19f4ff55;clip-path:polygon(0 0,100% 0,100% 75%,75% 100%,0 100%)}
+.glt-card.glt-t1 .glt-badge{background:linear-gradient(90deg,#19f4ff,#b1ffff);color:#03121f;clip-path:polygon(7px 0,100% 0,100% 100%,0 100%);box-shadow:0 0 10px #19f4ff}
+.glt-card.glt-t1 .glt-pos{border-color:#ff2bd6;color:#fff}
+.glt-card.glt-t1 .glt-kicker{display:flex;align-items:center;gap:8px;font-size:8px;letter-spacing:1.8px;font-weight:800;color:#c2cbd4;margin-bottom:4px}
+.glt-card.glt-t1 .glt-kicker span{width:43px;height:1px;background:linear-gradient(90deg,transparent,#19f4ff)}
+.glt-card.glt-t1 .glt-kicker span:last-child{transform:scaleX(-1)}
+.glt-card.glt-t1 .glt-name{font-style:italic;letter-spacing:.5px;text-shadow:0 0 12px #19f4ff70;margin-bottom:5px}
+.glt-card.glt-t1 .glt-sub{display:flex;align-items:center;gap:7px;color:#ff6ce4}
+.glt-card.glt-t1 .glt-sub i{width:3px;height:3px;background:var(--team2);transform:rotate(45deg)}
+.glt-card.glt-t1 .glt-power{height:43px;flex:none;margin:0 6px 5px;display:flex;align-items:center;gap:7px;padding:4px 9px 4px 5px;background:linear-gradient(100deg,#07283a,#091224 55%,#210c30);border:1px solid #167d91;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
+.glt-card .glt-chipicon{width:34px;height:34px;color:#19f4ff;filter:drop-shadow(0 0 3px #19f4ff)}
+.glt-card .glt-chipicon svg{width:100%;height:100%}
+.glt-card .glt-powerinfo{flex:1}
+.glt-card .glt-powerinfo>b{font-size:8px;letter-spacing:1.5px;color:#a4faff}
+.glt-card .glt-segments{display:flex;gap:2px;margin-top:6px}
+.glt-card .glt-segments i{height:7px;flex:1;background:#19f4ff;transform:skewX(-15deg);box-shadow:0 0 4px #19f4ff80}
+.glt-card .glt-segments i:nth-child(n+9){background:#ff2bd6;box-shadow:0 0 4px #ff2bd680}
+.glt-card.glt-t1 .glt-value{padding-left:9px;border-left:1px solid #ff2bd680;height:30px}
+.glt-card.glt-t1 .glt-value small{color:#ff72e5}
+.glt-card.glt-t1 .glt-value>b{color:#fff;text-shadow:0 0 9px #ff2bd6}
+.glt-card.glt-t1 .glt-value b span{color:#ffd75e;font-size:13px;vertical-align:2px}
+.glt-card.glt-t1 .glt-foot{color:#b8c4d2}
+.glt-card.glt-t1 .glt-foot span:first-child{color:#19f4ff}
+.glt-card.glt-t1 .glt-fx:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,#19f4ff12 50%,transparent 70%);animation:gltScan 4.5s linear infinite}
+.glt-card.glt-t2 .glt-head{color:#cfff9c;background:linear-gradient(90deg,#0a4036,var(--team) 65%,#06332e);margin:3px 6px 0;padding:0 7px;height:21px}
+.glt-card.glt-t2 .glt-head span:last-child{font-size:7px;color:#d7ff9e}
+.glt-card.glt-t2 .glt-art{border:1px solid #8eef46a0;background:#03251f}
+.glt-card.glt-t2 .glt-number{text-shadow:-2px 0 #b6ff3b80,2px 0 #00e5ff70,0 0 15px #b6ff3b90,0 3px 2px #001c15}
+.glt-card.glt-t2 .glt-ovr{background:#c5ff55;color:#06251d;border-radius:0;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-style:normal}
+.glt-card.glt-t2 .glt-badge{background:#031e1ee8;border:1px solid #c5ff55;color:#c5ff55;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+.glt-card.glt-t2 .glt-pos{background:var(--team);border-color:#b6ff3b;color:#eaffd4}
+.glt-card.glt-t2 .glt-fx{background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
+.glt-card.glt-t2 .glt-fx:after{content:"";position:absolute;left:0;right:0;height:25%;top:0;background:linear-gradient(180deg,transparent,#b6ff3b12 85%,#d5ff8b55 100%);animation:gltScan 4s linear infinite}
+.glt-card.glt-t2 .glt-t-name{align-items:flex-start;text-align:left;padding:0 10px;margin:4px 6px 5px;border-left:3px solid #c5ff55;background:linear-gradient(90deg,#b6ff3b18,transparent);flex-direction:column}
+.glt-card.glt-t2 .glt-name{font-size:24px;letter-spacing:1px;color:#f3ffe8;margin-bottom:4px}
+.glt-card.glt-t2 .glt-sub{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;color:#b6e99a;letter-spacing:.8px}
+.glt-card .glt-readout{height:59px;flex:none;margin:0 6px 5px;display:flex;border:1px solid #7bd94380;background:#01151cbb}
+.glt-card .glt-stats{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:4px 8px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+.glt-card .glt-stat{display:grid;grid-template-columns:58px 17px 1fr;align-items:center;gap:4px;font-size:7px;line-height:1;color:#c8e8c2}
+.glt-card .glt-stat b{font-size:10px;color:#fff;text-align:right}
+.glt-card .glt-stat>div{height:6px;background:#173c34;overflow:hidden}
+.glt-card .glt-stat i{display:block;height:100%;background:repeating-linear-gradient(90deg,#b6ff3b 0 5px,#53a934 5px 7px)}
+.glt-card.glt-t2 .glt-value{width:91px;align-items:center;justify-content:center;border-left:1px solid #7bd94380;background:linear-gradient(180deg,#c5ff55,#9ce536);color:#06251d}
+.glt-card.glt-t2 .glt-value small{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:7px;letter-spacing:.7px;margin:0}
+.glt-card.glt-t2 .glt-value>b{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:24px;letter-spacing:-1.5px;margin:4px 0 3px}
+.glt-card.glt-t2 .glt-foot{color:#a9c9b8}
+.glt-card.glt-t2 .glt-foot span:first-child{color:#c5ff55}
+.glt-card.glt-t3 .glt-head{height:23px;color:#fff;font-family:inherit;font-style:italic;font-weight:900;letter-spacing:1px}
+.glt-card.glt-t3 .glt-head span:last-child{color:#ffb6ee}
+.glt-card.glt-t3 .glt-art{border:1px solid #ff70df;box-shadow:0 0 10px #ff2bd650}
+.glt-card.glt-t3 .glt-number{text-shadow:-2.5px -1px 0 #19edff,2.5px 1px 0 #ff168f,0 4px 0 #35105e,0 8px 14px #10021f}
+.glt-card.glt-t3 .glt-ovr{background:#17052e;color:#fff27a;border:1px solid #fff27a;border-radius:3px;box-shadow:0 0 7px #17052e}
+.glt-card.glt-t3 .glt-badge{background:#17052e;color:#fff;border:1px solid #fff;font-style:italic;transform:skewX(-10deg);text-shadow:1px 0 #19edff,-1px 0 #ff2bd6;box-shadow:0 0 8px #ff2bd6}
+.glt-card.glt-t3 .glt-pos{background:#17052ee8;border-color:#4ff5ff;color:#9ffaff}
+.glt-card.glt-t3 .glt-fx:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px);mix-blend-mode:screen}
+.glt-card.glt-t3 .glt-t-name{margin:7px 7px 6px;background:linear-gradient(180deg,#fff 0%,#dce2ee 22%,#8995ad 48%,#343b55 50%,#e6eaf5 52%,#b9c3d5 78%,#fff 100%);color:#150b2c;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 #596078}
+.glt-card.glt-t3 .glt-name{position:relative;font-size:26px;font-style:italic;color:#160b30;letter-spacing:-.3px;text-shadow:-1.5px 0 #00cfe8,1.5px 0 #ff209f,0 1px 0 #fff;margin:3px 0 4px}
+.glt-card.glt-t3 .glt-name:before{content:"";position:absolute;left:-6px;top:7px;width:5px;height:2px;background:#00b8d4}
+.glt-card.glt-t3 .glt-name:after{content:"";position:absolute;right:-8px;top:17px;width:6px;height:2px;background:#ff209f}
+.glt-card.glt-t3 .glt-sub{font-size:7.5px;font-weight:900;color:#04234c;letter-spacing:1.5px}
+.glt-card .glt-sub2{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:7px;line-height:1;font-weight:800;letter-spacing:1px;color:#24133d}
+.glt-card .glt-synbottom{height:36px;flex:none;margin:0 7px 4px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;border-top:1px solid #ff4de080;border-bottom:1px solid #25eaff70;background:linear-gradient(90deg,#ff2bd61c,var(--team80) 60%,#25eaff14)}
+.glt-card .glt-synlogo{font-size:21px;line-height:.85;font-weight:1000;font-style:italic;letter-spacing:1px;color:#fff;text-shadow:-2px 0 #ff2bd6,2px 0 #19f4ff,0 0 10px #ff2bd6;animation:gltGlitch 5s steps(1,end) infinite}
+.glt-card .glt-synlogo span{display:block;font-size:6.5px;line-height:1;letter-spacing:1.8px;text-shadow:none;color:#ffb6ee;margin-top:3px;font-style:normal}
+.glt-card.glt-t3 .glt-value{flex-direction:column;align-items:flex-end}
+.glt-card.glt-t3 .glt-value small{color:#62f1ff;font-size:6.5px;margin-bottom:2px}
+.glt-card.glt-t3 .glt-value>b{font-size:20px;font-style:italic;color:#fff27a;text-shadow:0 0 8px #ffb52e66}
+.glt-card.glt-t3 .glt-value em{font-size:8px;font-style:normal;letter-spacing:.5px;color:#fff;text-shadow:none}
+.glt-card.glt-t3 .glt-foot{color:#e6c6f5}
+.glt-card.glt-t3 .glt-foot span:first-child{color:#ff7ce7}
+.glt-card .glt-art{height:132px}
+.glt-card.glt-t1 .glt-t-name{padding:2px 0}
+.glt-card.glt-t1 .glt-power{height:42px}
+.glt-card.glt-t2 .glt-readout{height:52px}
+.glt-card.glt-t2 .glt-name{font-size:23px}
+.glt-card.glt-t3 .glt-t-name{margin:6px 7px}
+.glt-card.glt-t3 .glt-synbottom{height:38px}
+.glt-card.glt-t3 .glt-name:before,.glt-card.glt-t3 .glt-name:after{content:attr(data-text);position:absolute;inset:0;left:0;top:0;width:100%;height:auto;background:none;text-shadow:none;pointer-events:none}
+.glt-card.glt-t3 .glt-name:before{color:#00b6d0;transform:translate(-3px,-1px);clip-path:polygon(0 18%,100% 18%,100% 35%,0 35%);z-index:-1}
+.glt-card.glt-t3 .glt-name:after{color:#f00091;transform:translate(3px,1px);clip-path:polygon(0 64%,100% 64%,100% 78%,0 78%);z-index:-1}
+.glt-card.glt-t3 .glt-name{isolation:isolate}
+.glt-card.glt-t3 .glt-number{filter:drop-shadow(0 2px 4px #18052f) drop-shadow(0 0 8px #25063eaa)}
+.glt-card.glt-t1 .glt-art{height:140px}
+.glt-card.glt-t1 .glt-head{background:linear-gradient(90deg,var(--team),#06101f 45%,#06101f 75%,var(--team));border-bottom:1px solid var(--team2)}
+.glt-card.glt-t1 .glt-head,.glt-card.glt-t3 .glt-head,.glt-card.glt-t2 .glt-head{height:22px}
+.glt-card.glt-t3 .glt-head{background:linear-gradient(90deg,var(--team),transparent 45%,transparent 75%,var(--team));}
+.glt-card.glt-t2 .glt-t-name:after{content:"DAL";position:absolute;right:8px;top:50%;transform:translateY(-50%) skewX(-10deg);padding:5px 9px;background:var(--team);border:1px solid var(--team2);color:#fff;font-size:12px;font-weight:900;letter-spacing:1px}
+.glt-card .glt-stat{grid-template-columns:58px 17px 1fr;gap:6px}
+
+.glt-card,.glt-card *{box-sizing:border-box}
+.glt-card{text-align:left;line-height:normal;font-style:normal;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;text-transform:none}
+.glt-card .glt-inner{flex:1;min-height:0;height:auto}
+.glt-artwork{position:absolute;inset:0;pointer-events:none;z-index:-1;background-size:100% 100%;background-repeat:no-repeat}
+.glt-card .glt-head{border-bottom:2px solid var(--team2)}
+.glt-card .glt-name{max-width:100%;width:100%;overflow:hidden;text-overflow:clip}
+.glt-card .glt-sub,.glt-card .glt-kicker{max-width:100%;white-space:nowrap;text-transform:uppercase}
+.glt-card.glt-t1 .glt-kicker{padding:0 6px;gap:5px;width:100%;justify-content:center}
+.glt-card.glt-t1 .glt-kicker span{flex:0 1 43px;min-width:5px}
+.glt-card .glt-t-name .glt-sub{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.glt-card .glt-sub i{background:var(--team2)}
+.glt-card.glt-t2 .glt-t-name:after{content:attr(data-team);background:var(--header);color:#fff;border-color:var(--team2)}
+.glt-card.glt-t2 .glt-t-name{border-left-color:var(--teamaccent)}
+.glt-card .glt-pos{background:var(--header);color:#fff;border-color:var(--team2);font-family:inherit}
+.glt-card .glt-foot{gap:3px;white-space:nowrap}
+.glt-card .glt-foot span:last-child{overflow:hidden;text-overflow:ellipsis}
+.glt-card .glt-teamline{height:2px;flex:none;margin:0 6px;background:linear-gradient(90deg,var(--team),var(--team2),var(--team))}
+.glt-stats{border-color:var(--team2)}
+@keyframes gltScan{0%{transform:translateY(-100%)}75%,100%{transform:translateY(450%)}}
+@keyframes gltPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.06)}}
+@keyframes gltGlitch{0%,92%,100%{transform:none;filter:none}93%{transform:translateX(2px);filter:brightness(1.3)}95%{transform:translateX(-1px)}96%{transform:none}}
+
+.glt-compact .glt-head,.glt-compact.glt-card .glt-head{height:15px;padding:0 4px;font-size:5.5px;letter-spacing:0;margin:0}
+.glt-compact.glt-card .glt-head span:last-child{font-size:5.5px}
+.glt-compact.glt-card .glt-art{height:72px;margin:0 4px}
+.glt-compact .glt-ovr,.glt-compact.glt-card .glt-ovr{left:2px;top:2px;min-width:16px;height:16px;font-size:9px;padding:0 2px}
+.glt-compact.glt-card .glt-badge{right:2px;top:2px;font-size:5.5px;letter-spacing:.3px;padding:2px 3px}
+.glt-compact.glt-card .glt-pos{left:2px;bottom:2px;font-size:6px;padding:2px 3px;letter-spacing:0}
+.glt-compact.glt-card .glt-team{right:2px;bottom:2px}
+.glt-compact.glt-card .glt-t-name{margin:2px 4px;padding:1px 3px}
+.glt-compact.glt-card .glt-name{margin:1px 0 2px;line-height:1.15;letter-spacing:0}
+.glt-compact.glt-card .glt-kicker{font-size:5px;letter-spacing:0;margin-bottom:1px;padding:0}
+.glt-compact.glt-card .glt-kicker span{display:none}
+.glt-compact.glt-card .glt-sub,.glt-compact.glt-card .glt-sub2{font-size:5px;letter-spacing:0;line-height:1.1}
+.glt-compact.glt-card .glt-sub{gap:2px}
+.glt-compact.glt-card .glt-sub i{display:none}
+.glt-compact.glt-card .glt-kicker{overflow:hidden;text-overflow:ellipsis;display:block;text-align:center}
+.glt-compact.glt-card.glt-t2 .glt-t-name:after{display:none}
+.glt-compact.glt-card .glt-power{height:23px;margin:0 4px 2px;padding:1px 3px;gap:3px}
+.glt-compact.glt-card .glt-chipicon{width:15px;height:15px}
+.glt-compact.glt-card .glt-powerinfo>b{display:none}
+.glt-compact.glt-card .glt-segments{margin-top:0;gap:1px}
+.glt-compact.glt-card .glt-segments i{height:5px}
+.glt-compact.glt-card .glt-value small{display:none}
+.glt-compact.glt-card .glt-value>b{font-size:10px;letter-spacing:0;margin:0}
+.glt-compact.glt-card .glt-value em,.glt-compact.glt-card .glt-value b span{display:none}
+.glt-compact.glt-card .glt-value{height:auto;padding-left:2px}
+.glt-compact.glt-card .glt-readout{height:29px;margin:0 4px 2px}
+.glt-compact.glt-card .glt-stats{padding:2px 3px;gap:2px;min-width:0}
+.glt-compact.glt-card .glt-stat{grid-template-columns:1fr 10px;font-size:4.8px;gap:1px}
+.glt-compact.glt-card .glt-stat b{font-size:5.5px}
+.glt-compact.glt-card .glt-stat>div{display:none}
+.glt-compact.glt-card .glt-stat:nth-child(3){display:none}
+.glt-compact.glt-card.glt-t2 .glt-value{width:44px;padding:0}
+.glt-compact.glt-card .glt-synbottom{height:23px;margin:0 4px 2px;padding:0 3px}
+.glt-compact.glt-card .glt-synlogo{font-size:10px;letter-spacing:0;text-shadow:-1px 0 #ff2bd6,1px 0 #19f4ff}
+.glt-compact.glt-card .glt-synlogo span{display:none}
+.glt-compact.glt-card .glt-foot{height:13px;padding:0 4px;font-size:5px;letter-spacing:0}
+.glt-compact.glt-card .glt-foot span:nth-child(2){display:none}
+.glt-compact.glt-card:before,.glt-compact.glt-card:after{width:15px;height:15px}
+
+.glt-card:not(.glt-compact){container-type:inline-size;container-name:glt}
+@container glt (max-width:260px){
+.glt-card .glt-name{letter-spacing:0}
+.glt-card .glt-kicker{letter-spacing:.8px;font-size:7px}
+.glt-card .glt-sub{letter-spacing:.5px;font-size:7px}
+.glt-card .glt-foot{font-size:6.5px;letter-spacing:0;padding:0 5px}
+.glt-card.glt-t2 .glt-t-name:after{right:4px;padding:3px 5px;font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.glt-card,.glt-card *,.glt-card:before,.glt-card:after,.glt-card *:before,.glt-card *:after{animation:none!important}}
+
+.glt-card.glt-t2:not(.glt-compact) .glt-name{width:calc(100% - 55px)}
+.glt-card.glt-t2:not(.glt-compact) .glt-sub{max-width:calc(100% - 55px)}
+@media (max-width:420px){.glt-card.glt-t2:not(.glt-compact) .glt-t-name:after{right:3px;padding:4px 6px;font-size:10px}}
+.glt-compact.glt-card.glt-t3 .glt-name{color:#fff;text-shadow:-.7px 0 #00cfe8,.7px 0 #ff209f,0 0 2px #160b30,0 1px 2px #160b30}
+.glt-card:not(.glt-compact).glt-t3 .glt-t-name{background:linear-gradient(180deg,#fff 0%,#dce2ee 20%,#b7c0d0 35%,#929db2 78%,#e6eaf5 90%,#fff 100%)}
+
 `;
 
 // ---- cards ----
@@ -2853,6 +3220,7 @@ const BADGE: Record<RarityId, [string, string]> = {
   patch: ["linear-gradient(135deg,#fff4c2,#c9a34a 40%,#fff1b0 70%,#a77c32)", "#161321"],
   black: ["linear-gradient(115deg,#ffe7a0,#b9872c 40%,#fff4c7 70%,#9e6c1e)", "#171005"],
   downtown: ["linear-gradient(110deg,#ffe5a3,#ffbb80)", "#161321"],
+  techno: ["linear-gradient(135deg,#123044,#3b124f)", "#19f4ff"],
   rauto: ["linear-gradient(135deg,#e8f7ff,#4aa3ff 40%,#ffffff 65%,#2877e8)", "#161321"],
 };
 const badgeStyle = (r: RarityId, c: boolean): CSSProperties => ({ display: "inline-block", padding: c ? "2px 5px" : "3px 7px", borderRadius: 4, fontSize: c ? 8 : 10, fontWeight: 800, letterSpacing: 0.6, lineHeight: 1, textTransform: "uppercase", color: BADGE[r][1], background: BADGE[r][0], border: "1px solid rgba(0,0,0,0.35)" });
@@ -2871,6 +3239,7 @@ function PosBadge(p: { pos: string; compact?: boolean }): ReactNode {
 }
 
 function chrome(card: Card, compact: boolean, font: string): { wrap: CSSProperties; inner: CSSProperties } {
+  if (card.rarity === "techno") return technoChrome(card, compact, font);
   if (card.rarity === "patch") {
     const col = jerseyColors(playerOf(card.playerId).team);
     const rgb = hexRgb(col.ink).join(",");
@@ -2925,7 +3294,7 @@ const FOIL: Partial<Record<RarityId, CSSProperties>> = {
 const FOIL_ANIM: Record<RarityId, [string, string, string]> = {
   base: ["", "", ""], kings: ["glHoloSweep", "2s ease-in-out", "6s ease-in-out"], walls: ["glHoloSweep", "2s ease-in-out", "6s ease-in-out"], phenom: ["glFoilDrift", "1.6s linear", "4.5s linear"], potw: ["glHoloSweep", "1.6s linear", "4.5s linear"], silver: ["glHoloSweep", "2.2s ease-in-out", "6s ease-in-out"], gold: ["glHoloSweep", "1.8s linear", "5.5s linear"],
   auto: ["glFoilDrift", "2.4s linear", "7s linear"], super: ["glPrism", "3s linear", "8s linear"],
-  holo: ["", "", ""], mosaic: ["", "", ""], patch: ["", "", ""], black: ["", "", ""], downtown: ["", "", ""], rauto: ["", "", ""],
+  holo: ["", "", ""], mosaic: ["", "", ""], patch: ["", "", ""], black: ["", "", ""], downtown: ["", "", ""], rauto: ["", "", ""], techno: ["", "", ""],
 };
 
 function PatchJerseyFace(p: { card: Card; compact: boolean }): ReactNode {
@@ -2991,6 +3360,86 @@ function PatchJerseyFace(p: { card: Card; compact: boolean }): ReactNode {
   );
 }
 
+function technoChrome(card: Card, compact: boolean, font: string): { wrap: CSSProperties; inner: CSSProperties } {
+  const team = playerOf(card.playerId).team;
+  const header = lum(team.primary) > 0.4 ? mixHex(team.primary, "#000000", 0.45) : team.primary;
+  const accent = lum(team.secondary) < 0.22 ? mixHex(team.primary, "#ffffff", 0.4) : team.secondary;
+  const styles: { frame: CSSProperties; inner: CSSProperties }[] = [{ frame: { padding: compact ? 4 : 6, borderRadius: "11px", background: "linear-gradient(135deg,#e0e8f2 0%,#596273 9%,#151923 23%,#343d4d 38%,#a5b0bf 48%,#242b38 51%,#11151e 70%,#7d8798 88%,#dbe3ed 100%)", boxShadow: "0 0 0 1px #111827,0 0 22px #00e5ff55,12px 0 35px -18px #ff2bd6", animation: "gltPulse 4s ease-in-out infinite" }, inner: { borderColor: "#07101d", background: `linear-gradient(90deg,${header} 0,transparent 30%,transparent 70%,${header}), repeating-linear-gradient(90deg,transparent 0 23px,#20eaff0c 23px 24px,transparent 24px 48px), linear-gradient(180deg,#050914,#080c18 60%,#10091d)`, boxShadow: "inset 0 0 0 1px #19f4ff70,inset 0 0 18px #000" } },
+{ frame: { padding: compact ? 4 : 6, borderRadius: "5px", background: "linear-gradient(145deg,#eaffd0,#a8b8b0 12%,#f5f7f2 25%,#869397 48%,#e8eee8 65%,#b6c1bb 85%,#f2ffe0)", boxShadow: "0 0 24px #aaff3b44" }, inner: { borderColor: "#15382b", borderRadius: "3px", background: "repeating-linear-gradient(0deg,#b6ff3b08 0 1px,transparent 1px 3px), radial-gradient(ellipse at 50% 0%,#0b4b3b,#03272a 45%,#02171f 100%)", boxShadow: "inset 0 0 0 1px #b6ff3b66,inset 0 0 22px #001015" } },
+{ frame: { padding: compact ? 4 : 6, borderRadius: "11px", background: "linear-gradient(120deg,#ff4fd8 0%,#ffe6fb 12%,#8e5bff 25%,#25eaff 43%,#f8ffff 50%,#ff70d9 65%,#7b2cff 82%,#ff9b62 100%)", boxShadow: "0 0 24px #ff2bd666,0 0 40px #7b2cff33" }, inner: { borderColor: "#21082f", background: "radial-gradient(ellipse at 50% 100%,#571064 0%,transparent 55%), linear-gradient(180deg,#16072e,#0d0520 70%,#041e42)", boxShadow: "inset 0 0 0 2px #16062b,inset 0 0 0 3px #ff4de066" } }];
+  const st = styles[technoStyleOf(card)] as { frame: CSSProperties; inner: CSSProperties };
+  return {
+    wrap: { width: "100%", height: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", position: "relative", color: "#ffffff", fontFamily: font, ...st.frame,
+      "--team": team.primary, "--team2": team.secondary, "--team80": team.primary + "80", "--header": header, "--teamaccent": accent } as CSSProperties,
+    inner: { flex: 1, minHeight: 0, ...st.inner },
+  };
+}
+function TechnoFace(p: { card: Card; compact: boolean }): ReactNode {
+  const theme = useGrokTheme();
+  const c = p.compact, card = p.card, player = playerOf(card.playerId), team = player.team;
+  const { wrap, inner } = chrome(card, c, theme.font.family);
+  const style = technoStyleOf(card);
+  const value = sellVal(card).toLocaleString("en-US");
+  const len = Math.max(1, player.name.length);
+  const nameSize = c ? Math.min(10, 125 / len) : Math.min(style === 2 ? 26 : 25, (style === 1 ? 270 : 335) / len);
+  const nameRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = nameRef.current, row = el?.parentElement;
+    if (!el || !row) return;
+    const fit = (): void => {
+      el.style.fontSize = nameSize + "px";
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const width = range.getBoundingClientRect().width;
+      const scale = el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 1;
+      const available = el.clientWidth - 4;
+      const actual = width / (scale || 1);
+      if (actual > available && available > 0) el.style.fontSize = (nameSize * available / actual) + "px";
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(fit);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [nameSize, player.name, style]);
+  const name = <div ref={nameRef} className="glt-name" title={player.name} data-text={player.name.toUpperCase()} style={{ fontSize: nameSize }}>{player.name}</div>;
+  return (
+    <div className={"glv-card glt-card glt-t" + (style + 1) + (c ? " glt-compact" : "")} data-techno-style={style} style={wrap}>
+      <div className="glt-inner" style={inner}>
+        <div className="glt-head"><span>{SET}</span><span>{style === 0 ? "SYS // " + YEAR : style === 1 ? "● LIVE SCAN" : YEAR}</span></div>
+        <div className="glv-artpanel glt-art">
+          <VariantArt card={card} compact={c} />
+          <div className="glt-ovr">{overallOf(player, card.rarity)}</div>
+          <div className="glt-number" data-text={String(player.num)} style={c ? { fontSize: 32, letterSpacing: -1, marginTop: 4 } : undefined}>{player.num}</div>
+          <div className="glt-pos">{player.pos}</div>
+          <div className="glt-team"><TeamBadge team={team} size={c ? 22 : 32} /></div>
+          <div className="glt-badge">{RB[card.rarity].name.toUpperCase()}</div>
+          <div className="glt-fx" />
+        </div>
+        <div className="glt-teamline" />
+        {style === 0 ? <>
+          <div className="glt-t-name"><div className="glt-kicker"><span />{team.name}<span /></div>{name}<div className="glt-sub">{player.pos}<i />#{player.num}<i />{c ? null : "RARE TECHNO INSERT"}</div></div>
+          <div className="glt-power">
+            <div className="glt-chipicon"><svg viewBox="0 0 32 32"><path d="M8 3v5m8-5v5m8-5v5M8 24v5m8-5v5m8-5v5M3 8h5m-5 8h5m-5 8h5m16 0h5m-5-8h5m-5-8h5" stroke="currentColor" strokeWidth="1.5"/><rect x="7" y="7" width="18" height="18" rx="2" fill="#071322" stroke="currentColor" strokeWidth="1.5"/><path d="M17 10l-5 7h4l-1 5 5-7h-4z" fill="currentColor"/></svg></div>
+            <div className="glt-powerinfo"><b>OVERCLOCKED</b><div className="glt-segments">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div></div>
+            <div className="glt-value"><small>VALUE</small><b><span>◉</span> {value}</b></div>
+          </div>
+        </> : style === 1 ? <>
+          <div className="glt-t-name" data-team={team.abbr}>{name}<div className="glt-sub">{team.name}{c ? "" : " // " + player.pos + " // " + player.num}</div></div>
+          <div className="glt-readout">
+            <div className="glt-stats">{gameAttrs(player, card.rarity).slice(0, 3).map((a) => <div className="glt-stat" key={a.label}><span>{a.label.replace("Route Running", "Routes").toUpperCase()}</span><b>{a.value}</b><div><i style={{ width: a.value + "%" }} /></div></div>)}</div>
+            <div className="glt-value"><small>MARKET VALUE</small><b data-techno-value={value}>{value}</b><small>COINS</small></div>
+          </div>
+        </> : <>
+          <div className="glt-t-name"><div className="glt-sub">★ {team.name} ★</div>{name}<div className="glt-sub2">{player.pos} / #{player.num}{c ? "" : " / ULTRA RARE"}</div></div>
+          <div className="glt-synbottom"><div className="glt-synlogo">TECHNO<span>FUTURE EDITION</span></div><div className="glt-value"><small>VALUE</small><b>{value} <em>COINS</em></b></div></div>
+        </>}
+        <div className="glt-foot"><span>TECHNO</span><span>{style === 1 ? "EVERY PACK" : "RARE INSERT"}</span><span>{c ? PB[originPack(card)].name.replace(" Pack", "") : PB[originPack(card)].name}</span></div>
+      </div>
+    </div>
+  );
+}
+
 function CardFace(p: { card: Card; compact?: boolean }): ReactNode {
   const theme = useGrokTheme();
   const c = p.compact === true, card = p.card, player = playerOf(card.playerId), r = skin(card), team = player.team;
@@ -2999,6 +3448,7 @@ function CardFace(p: { card: Card; compact?: boolean }): ReactNode {
   const row: CSSProperties = { display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: c ? 8 : 9, letterSpacing: 0.4, textTransform: "uppercase", color: r.ink };
   const vk = isVariant(card.rarity) ? card.rarity : null;
   if (card.rarity === "patch") return <PatchJerseyFace card={card} compact={c} />;
+  if (card.rarity === "techno") return <TechnoFace card={card} compact={c} />;
   return (
     <div className={vk ? "glv-card glv-" + vk : undefined} style={wrap}>
       <div style={inner}>
@@ -3052,7 +3502,7 @@ function CardStats(p: { card: Card; compact?: boolean }): ReactNode {
   const { wrap, inner } = chrome(card, c, theme.font.family);
   return (
     <div className={card.rarity === "patch" ? "glj-stats" : undefined} style={wrap}>
-      <div style={{ ...inner, padding: c ? "5px 6px 6px" : "7px 8px 8px", color: card.rarity === "patch" ? jerseyColors(player.team).ink : r.ink }}>
+      <div style={{ ...inner, padding: c ? "5px 6px 6px" : "7px 8px 8px", color: card.rarity === "techno" ? "#ffffff" : card.rarity === "patch" ? jerseyColors(player.team).ink : r.ink }}>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: c ? 8 : 9, fontWeight: theme.weight.semibold, letterSpacing: 0.4, textTransform: "uppercase", opacity: 0.85 }}><span>{SET}</span><span>{YEAR}</span></div>
         <div style={{ display: "flex", alignItems: "center", gap: c ? 6 : 8, marginTop: c ? 4 : 6 }}>
           <div style={{ minWidth: c ? 32 : 40, height: c ? 32 : 40, borderRadius: 8, background: "rgba(0,0,0,0.78)", border: "1px solid rgba(255,220,80,0.85)", color: "#ffe27a", fontWeight: 800, fontSize: c ? 14 : 18, display: "flex", alignItems: "center", justifyContent: "center" }}>{overallOf(player, card.rarity)}</div>
@@ -3065,14 +3515,14 @@ function CardStats(p: { card: Card; compact?: boolean }): ReactNode {
         <div style={{ fontSize: c ? 8 : 10, marginTop: c ? 4 : 6, opacity: 0.85, lineHeight: 1.35 }}>
           <div>{player.team.name}</div>
           <div><span style={badgeStyle(card.rarity, c)}>{RB[card.rarity].short}</span> {r.name} · {PB[originPack(card)].name} · {overallOf(player, card.rarity)} OVR</div>
-          <div>Value {money(sellVal(card))}<MarketTag name={player.name} /> · Pull chance {chanceText(card)}</div>
+          <div>Value {money(sellVal(card))}<MarketTag card={card} /> · Pull chance {chanceText(card)}</div>
         </div>
         <div style={{ marginTop: c ? 6 : 8, fontSize: c ? 8 : 9, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase" }}>Game ratings</div>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: c ? 3 : 5, marginTop: 4 }}>
           {gameAttrs(player, card.rarity).map((a) => (
             <div key={a.label} style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <div style={{ width: c ? 78 : 96, fontSize: c ? 8 : 10, fontWeight: 700, lineHeight: 1.15 }}>{a.label}</div>
-              <div style={{ flex: 1, height: c ? 6 : 8, borderRadius: 99, background: "rgba(0,0,0,0.14)", overflow: "hidden" }}><div style={{ width: a.value + "%", height: "100%", borderRadius: 99, background: card.rarity === "patch" ? jerseyColors(player.team).ink : r.ink }} /></div>
+              <div style={{ flex: 1, height: c ? 6 : 8, borderRadius: 99, background: "rgba(0,0,0,0.14)", overflow: "hidden" }}><div style={{ width: a.value + "%", height: "100%", borderRadius: 99, background: card.rarity === "techno" ? "#19f4ff" : card.rarity === "patch" ? jerseyColors(player.team).ink : r.ink }} /></div>
               <div style={{ width: 20, fontSize: c ? 9 : 11, fontWeight: 800, textAlign: "right" }}>{a.value}</div>
             </div>
           ))}
@@ -3230,7 +3680,7 @@ function ChaseRow(p: { packId: PackId; supers: string[]; season?: SeasonId }): R
               <div style={{ height: 196, borderRadius: 12, boxShadow: gone || locked ? "none" : "0 0 0 2px #ffd76a, 0 0 22px rgba(255,80,200,0.7), 0 0 36px rgba(80,200,255,0.45)", animation: gone || locked ? undefined : "glChaseGlow " + sp("1.8s", "3.6s") + " ease-in-out infinite" }}><CardFace card={card} compact /></div>
               <div style={{ marginTop: 6, textAlign: "center", fontSize: 10, lineHeight: 1.35 }}>
                 <div style={{ fontWeight: 800 }}><span style={{ color: "#ffd76a" }}>★</span> 1 of 1 · {gone ? "Pulled" : locked ? "Rebirth " + rebirthChaseUnlockAt(pl.id) + " to unlock" : "Available"}</div>
-                <div style={{ opacity: 0.85 }}>{locked ? "Exclusive Rebirth chase" : money(sellVal(card)) + (marketTag(playerOf(card.playerId).name) ? " " + marketTag(playerOf(card.playerId).name) : "") + " · " + formatPct(pullChance(card))}</div>
+                <div style={{ opacity: 0.85 }}>{locked ? "Exclusive Rebirth chase" : money(sellVal(card)) + (cardMarketTag(card) ? " " + cardMarketTag(card) : "") + " · " + formatPct(pullChance(card))}</div>
               </div>
             </div>
           );
@@ -3248,10 +3698,10 @@ function MiniCard(p: { upgrade?: ReactNode; card: Card; count?: number; onRemove
         <div style={{ height: 196, borderRadius: 12, animation: isChaseCard(p.card) ? "glChaseGlow " + sp("1.8s", "3.6s") + " ease-in-out infinite" : p.card.rarity === "phenom" ? "glPhenomGlow " + sp("1.6s", "3.2s") + " ease-in-out infinite" : undefined }}><CardFace card={p.card} compact /></div>
       </button>
       {p.count !== undefined && p.count > 1 ? <div style={{ position: "absolute", top: -6, right: -4, minWidth: 22, height: 22, padding: "0 5px", borderRadius: 11, background: "#041E42", color: "#fff", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.3)" }}>×{p.count}</div> : null}
-      <div style={{ fontSize: 10, textAlign: "center", marginTop: 4, lineHeight: 1.3, opacity: 0.85 }}>{name}<div style={{ fontSize: 9, marginTop: 2, opacity: 0.75 }}>Value {money(sellVal(p.card))}<MarketTag name={playerOf(p.card.playerId).name} /> · Tap to enlarge</div><div style={{ fontSize: 9, marginTop: 2, fontWeight: 700, opacity: 0.9 }}>{chanceText(p.card)}</div></div>
+      <div style={{ fontSize: 10, textAlign: "center", marginTop: 4, lineHeight: 1.3, opacity: 0.85 }}>{name}<div style={{ fontSize: 9, marginTop: 2, opacity: 0.75 }}>Value {money(sellVal(p.card))}<MarketTag card={p.card} /> · Tap to enlarge</div><div style={{ fontSize: 9, marginTop: 2, fontWeight: 700, opacity: 0.9 }}>{chanceText(p.card)}</div></div>
       {p.upgrade}
       {p.onRemove ? <button type="button" className="gl-sell" onClick={() => p.onRemove?.(p.card)}>Remove</button> : null}
-      {p.onQuickSell ? <button type="button" className="gl-sell" aria-label={(p.quickConfirm ? "Confirm sell " : "Sell ") + name + " for " + money(sellVal(p.card))} onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); p.onQuickSell?.(p.card); }}>{(p.quickConfirm ? "Confirm sell · " : "Sell ") + money(sellVal(p.card))}<MarketTag name={playerOf(p.card.playerId).name} /></button> : null}
+      {p.onQuickSell ? <button type="button" className="gl-sell" aria-label={(p.quickConfirm ? "Confirm sell " : "Sell ") + name + " for " + money(sellVal(p.card))} onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); p.onQuickSell?.(p.card); }}>{(p.quickConfirm ? "Confirm sell · " : "Sell ") + money(sellVal(p.card))}<MarketTag card={p.card} /></button> : null}
       {p.onQuickSell && p.quickConfirm ? <button type="button" className="gl-sell" onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); p.onQuickCancel?.(); }}>Cancel</button> : null}
     </div>
   );
@@ -3281,7 +3731,7 @@ function InspectModal(p: { upgradeNote?: string; card: Card; onClose: () => void
         <div style={{ textAlign: "center", marginTop: 10, color: "#eef7fb", fontSize: 12, fontWeight: 600, fontFamily: theme.font.family }}>Tap the card to flip between the front and game ratings</div>
         <PriceTrend card={p.card} />
         {p.upgradeNote ? <div data-gl-upgrade-note="1" style={{ textAlign: "center", marginTop: 10, color: "#eef7fb", fontSize: 12 }}>{p.upgradeNote}</div> : null}
-        <div style={{ display: "flex", justifyContent: "center", gap: 8, flexWrap: "wrap", marginTop: 10 }}>{p.onUpgrade && p.upgradeLabel ? <Button label={p.upgradeLabel} variant="primary" disabled={p.canUpgrade === false} onClick={() => p.onUpgrade?.(p.card)} /> : null}<Button label={(ask ? "Confirm sell · " : "Sell · ") + money(sellVal(p.card)) + (marketTag(playerOf(p.card.playerId).name) ? " " + marketTag(playerOf(p.card.playerId).name) : "")} onClick={() => { if (!ask) { setAsk(true); return; } p.onSell(p.card); }} />{ask ? <Button label="Cancel" onClick={() => setAsk(false)} /> : null}<Button label="Close" onClick={onClose} /></div>
+        <div style={{ display: "flex", justifyContent: "center", gap: 8, flexWrap: "wrap", marginTop: 10 }}>{p.onUpgrade && p.upgradeLabel ? <Button label={p.upgradeLabel} variant="primary" disabled={p.canUpgrade === false} onClick={() => p.onUpgrade?.(p.card)} /> : null}<Button label={(ask ? "Confirm sell · " : "Sell · ") + money(sellVal(p.card)) + (cardMarketTag(p.card) ? " " + cardMarketTag(p.card) : "")} onClick={() => { if (!ask) { setAsk(true); return; } p.onSell(p.card); }} />{ask ? <Button label="Cancel" onClick={() => setAsk(false)} /> : null}<Button label="Close" onClick={onClose} /></div>
       </div>
     </div>
   );
@@ -3542,7 +3992,7 @@ function readTab(): TabId {
 }
 
 // ---- page ----
-const PULLED_RARITY_ORDER: RarityId[] = ["base", "silver", "holo", "gold", "mosaic", "auto", "rauto", "patch", "downtown", "black", "super", "potw", "kings", "walls", "phenom"];
+const PULLED_RARITY_ORDER: RarityId[] = ["base", "silver", "holo", "gold", "mosaic", "auto", "rauto", "patch", "downtown", "techno", "black", "super", "potw", "kings", "walls", "phenom"];
 
 function PulledRarities(p: { count: (r: RarityId) => number; chases: number }): ReactNode {
   const theme = useGrokTheme();
@@ -3551,7 +4001,7 @@ function PulledRarities(p: { count: (r: RarityId) => number; chases: number }): 
     id: r.id as string,
     label: r.name,
     value: p.count(r.id),
-    swatch: r.id === "super" ? RAINBOW : (VARIANT[r.id]?.frame ?? r.frame),
+    swatch: r.id === "base" ? "linear-gradient(135deg, #CD7F32, #8C5A2B)" : r.id === "super" ? RAINBOW : (VARIANT[r.id]?.frame ?? r.frame),
     color: r.frame,
   }));
   const sum = rows.reduce((n, r) => n + r.value, 0);
@@ -3897,7 +4347,7 @@ export default function GridironLegends() {
     const token = Date.now();
     setFx({ token, rarity, boom, bust, chase });
     if (uid) setBurstUid(uid);
-    const wait = { base: 1300, silver: 1700, kings: 1800, walls: 1800, phenom: 2800, gold: 2000, potw: 2400, auto: 2600, super: 3200, holo: 1800, mosaic: 2100, rauto: 2600, patch: 2700, downtown: 2700, black: 3000 }[rarity] + (boom ? 700 : 0);
+    const wait = { base: 1300, silver: 1700, kings: 1800, walls: 1800, phenom: 2800, gold: 2000, potw: 2400, auto: 2600, super: 3200, holo: 1800, mosaic: 2100, rauto: 2600, patch: 2700, downtown: 2700, techno: 2800, black: 3000 }[rarity] + (boom ? 700 : 0);
     window.setTimeout(() => {
       setFx((prev) => (prev && prev.token === token ? null : prev));
       if (uid) setBurstUid((cur) => (cur === uid ? null : cur));
@@ -4101,7 +4551,7 @@ export default function GridironLegends() {
     const gen = genRef.current;
     const r = reveal.rarity;
     setChargeUid(r === "gold" || isIns(r) || r === "potw" || r === "auto" || r === "super" ? reveal.uid : null);
-    const delay = rm() ? (r === "super" || r === "phenom" ? 700 : 280) : { base: 620, silver: 700, kings: 820, walls: 820, phenom: 1400, gold: 800, potw: 900, auto: 950, super: 2000, holo: 750, mosaic: 820, rauto: 950, patch: 1000, downtown: 1000, black: 1200 }[r] + (sourceOf(reveal) === "boom" && (r === "auto" || r === "super") ? 500 : 0);
+    const delay = rm() ? (r === "super" || r === "phenom" ? 700 : 280) : { base: 620, silver: 700, kings: 820, walls: 820, phenom: 1400, gold: 800, potw: 900, auto: 950, super: 2000, holo: 750, mosaic: 820, rauto: 950, patch: 1000, downtown: 1000, techno: 1100, black: 1200 }[r] + (sourceOf(reveal) === "boom" && (r === "auto" || r === "super") ? 500 : 0);
     const t = window.setTimeout(() => { if (genRef.current === gen) flipNow(); }, delay);
     return () => window.clearTimeout(t);
   }, [stage, reveal, flipNow]);
@@ -4288,7 +4738,7 @@ export default function GridironLegends() {
       if (use) { left -= 1; boosted += 1; }
     }
     const first = cards[0];
-    const upCount = cards.filter((c) => marketChange(playerOf(c.playerId).name) > 0).length;
+    const upCount = cards.filter((c) => cardMarketChange(c) > 0).length;
     const nextCol = latestRef.current.collection.filter((c) => !ids.has(c.uid));
     const nextBal = Math.round(latestRef.current.balance + total);
     const nextBoosts: Boosts = { ...latestRef.current.boosts, coinSells: left };
@@ -4614,7 +5064,7 @@ export default function GridironLegends() {
   const rateRows = RARITIES.map((r) => {
     let expected = 0;
     for (const id of PIDS) if (packFilter === "ALL" || packFilter === id) {
-      const t = r.id === "rauto" ? RB.auto.tenths[id] * rookieAutoShareOf(id) : r.id === "auto" ? RB.auto.tenths[id] * (1 - rookieAutoShareOf(id)) : RB[r.id].tenths[id];
+      const t = r.id === "techno" ? technoTenths(id) : r.id === "rauto" ? RB.auto.tenths[id] * rookieAutoShareOf(id) : r.id === "auto" ? RB.auto.tenths[id] * (1 - rookieAutoShareOf(id)) : Math.max(0, RB[r.id].tenths[id] - (r.id === (RB.base.tenths[id] > 0 ? "base" : "silver") ? technoTenths(id) : 0));
       expected += (openedCounts[id] * t) / 1000;
     }
     const pulled = pulledOf(r.id);
@@ -5076,9 +5526,9 @@ export default function GridironLegends() {
                 </div>
               ) : null}
               {reveal.flipped && isBust(reveal) ? <div style={{ position: "relative", zIndex: 2, textAlign: "center", marginTop: 6, fontSize: 11, fontWeight: 700, letterSpacing: 3, textTransform: "uppercase", opacity: 0.5 }}>Bust</div> : null}
-              {reveal.flipped ? <div style={{ position: "relative", zIndex: 2, textAlign: "center", marginTop: 8, fontSize: 12, fontWeight: 600, color: theme.text.secondary }}>Value {money(sellVal(reveal))}<MarketTag name={playerOf(reveal.playerId).name} /> · {chanceText(reveal)}</div> : null}
+              {reveal.flipped ? <div style={{ position: "relative", zIndex: 2, textAlign: "center", marginTop: 8, fontSize: 12, fontWeight: 600, color: theme.text.secondary }}>Value {money(sellVal(reveal))}<MarketTag card={reveal} /> · {chanceText(reveal)}</div> : null}
               <div style={{ position: "relative", zIndex: 2, display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12, justifyContent: "center" }}>
-                {reveal.flipped ? <div style={{ display: "flex", gap: 8, justifyContent: "center", width: "100%", flexWrap: "wrap" }}><Button label="✓ Keep" variant="primary" onClick={keepRevealed} /><Button label={(confirmSell === "rev" ? "Confirm sell · " : "Sell · ") + money(sellVal(reveal)) + (marketTag(playerOf(reveal.playerId).name) ? " " + marketTag(playerOf(reveal.playerId).name) : "")} onClick={() => { if (confirmSell !== "rev") { setConfirmSell("rev"); return; } sellRevealed(); }} /></div> : null}
+                {reveal.flipped ? <div style={{ display: "flex", gap: 8, justifyContent: "center", width: "100%", flexWrap: "wrap" }}><Button label="✓ Keep" variant="primary" onClick={keepRevealed} /><Button label={(confirmSell === "rev" ? "Confirm sell · " : "Sell · ") + money(sellVal(reveal)) + (cardMarketTag(reveal) ? " " + cardMarketTag(reveal) : "")} onClick={() => { if (confirmSell !== "rev") { setConfirmSell("rev"); return; } sellRevealed(); }} /></div> : null}
                 {packId !== "free" ? <Button label="Open another" onClick={() => backToStore(true)} disabled={opening} /> : null}
                 <Button label="Back to store" onClick={() => backToStore(false)} disabled={opening} />
               </div>
@@ -5094,7 +5544,7 @@ export default function GridironLegends() {
                   {multi.map((c) => <div key={c.uid} style={{ animation: RB[c.rarity].rank >= 3 ? "glGlowPulse 1.6s ease-in-out 2" : undefined }}><MiniCard card={c} onInspect={setInspectCard} />
                     <div style={{ display: "flex", flexDirection: "column" }}>
                       <button type="button" className="gl-sell" disabled={kept.includes(c.uid)} style={{ background: "#1f9d55", color: "#ffffff", opacity: kept.includes(c.uid) ? 0.7 : 1 }} onClick={() => keepOne(c)}>{kept.includes(c.uid) ? "Kept ✓" : "✓ Keep"}</button>
-                      <button type="button" className="gl-sell" onClick={() => sellCards([c])}>Sell {money(sellVal(c))}<MarketTag name={playerOf(c.playerId).name} /></button>
+                      <button type="button" className="gl-sell" onClick={() => sellCards([c])}>Sell {money(sellVal(c))}<MarketTag card={c} /></button>
                     </div>
                   </div>)}
                 </div>
@@ -5442,7 +5892,7 @@ export default function GridironLegends() {
                         <div style={{ fontSize: 12, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.name}</div>
                         <div style={{ fontSize: 11, opacity: 0.8 }}>{RB[it.card.rarity].short} · {new Set(it.copies.map((c) => sourceOf(c))).size > 1 ? "Mixed packs" : PB[sourceOf(it.card)].name.replace(" Pack", "")}</div>
                         <div style={{ fontSize: 11, fontWeight: 700, marginTop: 3, display: "flex", justifyContent: "space-between", gap: 4 }}>
-                          <span>{money(sellVal(it.card))}<MarketTag name={pl.name} /></span>
+                          <span>{money(sellVal(it.card))}<MarketTag card={it.card} /></span>
                           <span style={{ color: it.count <= 1 ? "#fca5a5" : "#ffe27a" }}>{it.count <= 1 ? "Last copy" : "×" + it.count}</span>
                         </div>
                         {dailyKeys.has(it.key) && betterIds.has(it.card.playerId) ? <div data-gl-better="1" style={{ display: "inline-block", marginTop: 4, fontSize: 10, fontWeight: 900, padding: "2px 7px", borderRadius: 999, background: "linear-gradient(180deg, #ffe27a, #d4a72c)", color: "#1a1200" }}>★ Better deals{projectedPct(playerOf(it.card.playerId).name) > 0 ? " · ▲" + Math.round(projectedPct(playerOf(it.card.playerId).name)) + "%" : ""}</div> : null}
@@ -5485,7 +5935,7 @@ export default function GridironLegends() {
                             <div>
                               <div style={{ fontSize: 13, fontWeight: 800 }}>{pl.name} {isNew ? <span style={{ fontSize: 10, padding: "2px 6px", borderRadius: 999, background: "rgba(31,157,85,0.28)", color: "#86efac", marginLeft: 4 }}>New player</span> : null}</div>
                               <div style={{ fontSize: 11, opacity: 0.8 }}>{pl.team.name} · {pl.pos} · {RB[of.rarity].name} · {PB[of.packId].name}</div>
-                              <div style={{ fontSize: 12, fontWeight: 700, marginTop: 2 }}>Sell value {money(sellVal(of))}<MarketTag name={pl.name} /></div>
+                              <div style={{ fontSize: 12, fontWeight: 700, marginTop: 2 }}>Sell value {money(sellVal(of))}<MarketTag card={of} /></div>
                               {cardVal(of) > cardVal(active.card) ? <div data-gl-good-deal="1" style={{ display: "inline-block", marginTop: 4, fontSize: 11, fontWeight: 900, padding: "2px 8px", borderRadius: 999, background: "linear-gradient(180deg, #ffe27a, #d4a72c)", color: "#1a1200" }}>★ Good deal · +{money(Math.max(0, sellVal(of) - sellVal(active.card)))} (+{Math.round((sellVal(of) / sellVal(active.card) - 1) * 100)}%)</div> : null}
                             </div>
                             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
