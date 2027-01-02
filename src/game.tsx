@@ -49,7 +49,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.85.00"; // visible version label
+const VERSION = "2.86.00"; // visible version label
 const YEAR = "2027";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -6059,14 +6059,26 @@ export default function GridironLegends() {
   }, []);
 
   const saveNow = (): void => {
-    const ok = writeSave(snapshot(), true);
+    let data = snapshot();
+    if (stage === "multi" || stage === "reveal" || stage === "tearing") {
+      // All pulled cards are already stored in the collection. Finish the reveal without adding them again.
+      genRef.current += 1;
+      const ready = { packId };
+      setStage("idle"); setReveal(null); setMulti([]); setKept([]); setFx(null); setTeamFx(null);
+      setChargeUid(null); setBurstUid(null); setTearHot(false); setCowboysHit(0); setConfirmSell(""); setInspectCard(null);
+      clearBusy();
+      setReadyPack(ready); setSelectedPack(packId);
+      data = { ...latestRef.current, readyPack: ready };
+      latestRef.current = data;
+    }
+    const ok = writeSave(data, true);
     setPersistOk(ok);
     const t = Date.now();
     if (ok) { setSavedAt({ t, manual: true }); setNotice("Saved ✓"); }
     else {
       void askStorageAccess().then((granted) => {
         if (!granted) return;
-        const ok2 = writeSave(snapshot(), true);
+        const ok2 = writeSave(latestRef.current, true);
         setPersistOk(ok2);
         if (ok2) { setSavedAt({ t: Date.now(), manual: true }); setNotice("Saved ✓"); }
       });
