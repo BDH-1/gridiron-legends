@@ -49,7 +49,7 @@ function addBoostUses(s: LifeStats, id: ShopId, n: number): LifeStats {
 interface Save { v: 2; collection: Card[]; openedCounts: Record<PackId, number>; soundOn: boolean; cardSeq: number; readyPack: { packId: PackId } | null; balance: number; pulls: Record<string, number>; supers: string[]; locked: boolean; meta: Meta; rebirth: number; bestPull: BestPull | null; bestCollection: number; boosts: Boosts; stats: LifeStats; portfolio?: Portfolio; stockRefund?: number }
 
 const SET = "Gridiron Legends";
-const VERSION = "2.86.00"; // visible version label
+const VERSION = "2.87.00"; // visible version label
 const YEAR = "2027";
 const HOME: HomeId[] = ["rookie", "stars", "legends"];
 const SEASON_IDS: SeasonId[] = ["superbowl", "rookies", "halloween", "thanksgiving", "christmas"];
@@ -4800,8 +4800,14 @@ function MiniCard(p: { upgrade?: ReactNode; card: Card; count?: number; onRemove
   );
 }
 
-function InspectModal(p: { upgradeNote?: string; card: Card; onClose: () => void; onSell: (c: Card) => void; upgradeLabel?: string; onUpgrade?: (c: Card) => void; canUpgrade?: boolean }): ReactNode {
-  const [ask, setAsk] = useState(false);
+function InspectModal(p: { upgradeNote?: string; card: Card; onClose: () => void; onSell: (c: Card) => void; upgradeLabel?: string; onUpgrade?: (c: Card) => void; canUpgrade?: boolean; onNavigate?: (dir: -1 | 1) => void }): ReactNode {
+  const [askUid, setAskUid] = useState<string | null>(null);
+  const ask = askUid === p.card.uid;
+  const setAsk = (v: boolean): void => setAskUid(v ? p.card.uid : null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const navigateRef = useRef(p.onNavigate);
+  navigateRef.current = p.onNavigate;
+  const navigable = !!p.onNavigate;
   const theme = useGrokTheme();
   const onClose = p.onClose;
   useEffect(() => {
@@ -4817,8 +4823,76 @@ function InspectModal(p: { upgradeNote?: string; card: Card; onClose: () => void
       body.style.overflow = prevBody;
     };
   }, [onClose]);
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (!el || !navigable) return;
+    let start: { x: number; y: number; id: number } | null = null;
+    let suppressClickUntil = 0;
+    el.style.touchAction = "pan-y pinch-zoom";
+    const onStart = (e: TouchEvent): void => {
+      suppressClickUntil = 0;
+      const target = e.target as Element | null;
+      if (e.touches.length !== 1 || target?.closest?.('[data-gl-trend-scrub="1"]')) { start = null; return; }
+      const t = e.touches[0];
+      start = { x: t.clientX, y: t.clientY, id: t.identifier };
+    };
+    const onMove = (e: TouchEvent): void => {
+      if (!start) return;
+      if (e.touches.length !== 1) { start = null; return; }
+      const t = e.touches[0];
+      const dx = t.clientX - start.x, dy = t.clientY - start.y;
+      if (Math.abs(dx) > 15 || Math.abs(dy) > 15) suppressClickUntil = Date.now() + 600;
+      // Once the gesture is clearly vertical, leave it to scrolling for the rest of this touch.
+      if (Math.abs(dy) > 15 && Math.abs(dy) > Math.abs(dx)) start = null;
+    };
+    const onEnd = (e: TouchEvent): void => {
+      if (!start) return;
+      const st = start;
+      start = null;
+      let end: Touch | undefined;
+      for (let i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === st.id) end = e.changedTouches[i];
+      if (!end) return;
+      const dx = end.clientX - st.x, dy = end.clientY - st.y;
+      if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        suppressClickUntil = Date.now() + 600;
+        if (e.cancelable) e.preventDefault();
+        navigateRef.current?.(dx < 0 ? 1 : -1);
+      }
+    };
+    const onCancel = (): void => { start = null; };
+    const onClick = (e: MouseEvent): void => {
+      if (Date.now() < suppressClickUntil) {
+        suppressClickUntil = 0;
+        e.preventDefault(); e.stopPropagation();
+      }
+    };
+    const onKey = (e: globalThis.KeyboardEvent): void => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest?.("input, textarea, select, [contenteditable=true]")) return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        navigateRef.current?.(e.key === "ArrowRight" ? 1 : -1);
+      }
+    };
+    el.addEventListener("touchstart", onStart, { passive: true });
+    el.addEventListener("touchmove", onMove, { passive: true });
+    el.addEventListener("touchend", onEnd, { passive: false });
+    el.addEventListener("touchcancel", onCancel, { passive: true });
+    el.addEventListener("click", onClick, true);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      el.removeEventListener("touchstart", onStart);
+      el.removeEventListener("touchmove", onMove);
+      el.removeEventListener("touchend", onEnd);
+      el.removeEventListener("touchcancel", onCancel);
+      el.removeEventListener("click", onClick, true);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [navigable]);
+
   return (
-    <div role="dialog" aria-modal="true" aria-label={"Card details for " + playerOf(p.card.playerId).name} onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 80, background: "rgba(4,14,24,0.82)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", overflowY: "auto", padding: "max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))" }}>
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={"Card details for " + playerOf(p.card.playerId).name} onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 80, background: "rgba(4,14,24,0.82)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", overflowY: "auto", padding: "max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))" }}>
       <div onClick={(e: { stopPropagation: () => void }) => e.stopPropagation()} style={{ width: "min(300px, 92vw)", position: "relative", margin: "auto 0" }}>
         <FlipCard card={{ ...p.card, flipped: true }} inspect />
         <div style={{ textAlign: "center", marginTop: 10, color: "#eef7fb", fontSize: 12, fontWeight: 600, fontFamily: theme.font.family }}>Tap the card to flip between the front and game ratings</div>
@@ -6445,7 +6519,29 @@ export default function GridironLegends() {
         const ready = groups.some((g) => g.count >= g.need && !g.blocked);
         const count = collection.filter((c) => c.playerId === inspectCard.playerId && c.rarity === inspectCard.rarity).length;
         const uLabel = ui && count > 1 ? (groups.some((g) => g.blocked) ? "Ascend (1/1 already obtained)" : ready ? "Ascend → " + RB[ui.to].short : "Ascend (" + Math.max(0, ...groups.map((g) => g.count)) + "/" + ui.need + ")") : undefined;
-        return <InspectModal card={inspectCard} upgradeNote={ui ? undefined : upgradeBlockedText(inspectCard)} onClose={() => setInspectCard(null)} onSell={(c: Card) => { sellCards([c]); setInspectCard(null); }} upgradeLabel={uLabel} canUpgrade={true} onUpgrade={(c: Card) => requestUpgrade(c, true)} />;
+        const inCollection = tab === "collection";
+        const inspectList = inCollection ? (binderView === "chase" ? ownedChaseGroups.flatMap((g) => g.stacks.map((st) => st.card)) : binder.map((e) => e.card)) : [];
+        const idx = inspectList.findIndex((c) => c.uid === inspectCard.uid);
+        const navigate = (dir: -1 | 1): void => {
+          if (idx < 0) return;
+          const next = inspectList[idx + dir];
+          if (next) setInspectCard(next);
+        };
+        const sellInspected = (c: Card): void => {
+          if (!inCollection) { sellCards([c]); setInspectCard(null); return; }
+          if (!latestRef.current.collection.some((x) => x.uid === c.uid)) return;
+          sellCards([c]);
+          const remaining = latestRef.current.collection;
+          const isRemaining = (x: Card): boolean => x.uid !== c.uid && remaining.some((r) => r.uid === x.uid);
+          const next = idx >= 0 ? inspectList[idx + 1] : undefined;
+          if (next && isRemaining(next)) { setInspectCard(next); return; }
+          // At the last position, show the previous card; close only when the current view is empty.
+          const previous = idx > 0 ? inspectList[idx - 1] : undefined;
+          if (previous && isRemaining(previous)) { setInspectCard(previous); return; }
+          const duplicate = remaining.slice().reverse().find((x) => x.playerId === c.playerId && x.rarity === c.rarity && isChaseCard(x) === isChaseCard(c));
+          setInspectCard(duplicate ?? null);
+        };
+        return <InspectModal card={inspectCard} onNavigate={inCollection && idx >= 0 ? navigate : undefined} upgradeNote={ui ? undefined : upgradeBlockedText(inspectCard)} onClose={() => setInspectCard(null)} onSell={sellInspected} upgradeLabel={uLabel} canUpgrade={true} onUpgrade={(c: Card) => requestUpgrade(c, true)} />;
       })() : null}
       {upgradeAsk && upgradeInfoOf(upgradeAsk.card) ? (() => {
         const c = upgradeAsk.card;
